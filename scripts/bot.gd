@@ -26,10 +26,28 @@ func _physics_process(dt: float) -> void:
 	if m.state != "pelea": c.move = Vector2.ZERO; return
 	if think <= 0.0: think = [0.24, 0.15, 0.09][lvl] * randf_range(.8, 1.3); _think()
 	c.move = c.move.lerp(mv, 0.35)
+	if f.dangle:   # colgado del dulce: no soltar, y patear al que se acerque
+		c.held["grab"] = true; c.move = Vector2(sin(m.round_time * 3.0), 0) * .5
+		if randf() < [0.05, 0.12, 0.2][lvl]: c.mash += 1
+		if act_cd > 0.0: return
+		for o in m.fighters:
+			if o.alive and f.enemy_of(o) and not o.is_limp() and o.center().distance_to(f.pos()) < 1.7: c.press("punch"); act_cd = [1.8, 1.1, .8][lvl]; break
+		return
+	if f.climb or not f.mant.is_empty():   # trepar hasta arriba y pegarle al que moleste
+		c.held["grab"] = true; var w: Vector3 = -f.wall_n; if plan.has("climb"): w = w.lerp(plan.climb, .3)
+		c.move = c.move.lerp(Vector2(w.x, w.z).normalized(), .5)
+		if act_cd > 0.0 or lvl == 0: return
+		for o in m.fighters:
+			if not o.alive or not f.enemy_of(o): continue
+			var d: Vector3 = o.center() - f.center()
+			if d.length() < 1.9: c.press("head" if d.y < -.7 else "punch"); act_cd = randf_range(.7, 1.4); break
+		return
 	if f._hanging():
 		c.held["grab"] = true
 		if f.hang_t > [0.8, 0.4, 0.2][lvl]: c.press("jump"); c.held["grab"] = false
 		return
+	if plan.has("climb") and f.can_act() and f.carry == null: c.held["grab"] = true; c.move = Vector2(plan.climb.x, plan.climb.z); return
+	if plan.get("reach", false) and f.can_act() and f.carry == null: c.held["grab"] = true; return
 	if not f.grounded and f.air_t > 0.25 and not m.arena.ground_at(f.pos()):   # salvarse agarrando el borde
 		var s: Vector3 = m.arena.safe_point() - f.pos(); c.move = Vector2(s.x, s.z).normalized(); f.facing = f.facing.lerp(Vector3(s.x, 0, s.z).normalized(), .3).normalized(); c.held["grab"] = lvl > 0 or f.air_t > 0.5; return
 	if grab_t > 0.0 and f.carry == null: grab_t -= dt; c.held["grab"] = true
@@ -53,6 +71,8 @@ func _think() -> void:
 	if plan.has("tgt") and is_instance_valid(plan.tgt) and plan.tgt.alive: tgt = plan.tgt; to = tgt.pos() - p; best = to.length(); goal = p + to
 	if plan.has("flee"): var fl: Vector3 = p - plan.flee; fl.y = 0; goal = p + (fl.normalized() if fl.length() > .1 else Vector3.RIGHT) * 3.0 - Vector3(p.x, 0, p.z) * .25
 	if plan.has("go"): goal = plan.go
+	elif tgt and lvl > 0 and tgt.grounded and tgt.pos().y > p.y + 1.6 and to.length() < 5.0 and f.can_climb():   # se subió a un techo: ir a buscarlo
+		var cd := Vector3(to.x, 0, to.z).normalized(); if not f.wall_probe(cd, .42, 1.1).is_empty(): plan["climb"] = cd
 	if obj and (not is_instance_valid(obj) or obj.has_meta("held")): obj = null
 	if f.weapon == "" and f.fury_t <= 0.0 and f.rubber_t <= 0.0 and not plan.get("calm", false):
 		if obj == null and f.carry == null and lvl > 0 and not plan.has("go") and randf() < .035: obj = f.grab_target(4.5); if obj is Fighter or obj is Weapons.Ice: obj = null
@@ -64,7 +84,8 @@ func _think() -> void:
 	for d in m.arena.dangers:   # esquivar avisos de peligro
 		var a: Vector3 = p - d.p; a.y = 0
 		if a.length() < d.r + 0.7 and randf() < [0.45, 0.8, 0.97][lvl]: want = (a.normalized() if a.length() > .1 else Vector3.RIGHT) * 1.5; break
-	want = _safe_dir(p, want); mv = Vector2(want.x, want.z).limit_length()
+	if not plan.get("free", false): want = _safe_dir(p, want)
+	mv = Vector2(want.x, want.z).limit_length()
 	if f.blind_t > 0.0 and lvl > 0: mv = -mv if randf() < [0, .5, .8][lvl] else mv
 	if randf() < 0.012: c.press("jump")
 	if plan.get("grab", false) and f.carry == null: c.press("grab")

@@ -30,10 +30,12 @@ var demo := false
 var forced := ""
 var last_winner = null
 var modo: Modo
+var sorp: Sorpresa; var intro := 3.0
 var sudden := false; var rate_n := 1.0
 var zoom_p := Vector3.ZERO; var zoom_t := 0.0
 var stage: Node3D
 const HILL_GOAL := 20.0
+const TIMED := ["colina", "corona", "escalada"]   # se ganan sumando segundos
 
 func _ready() -> void:
 	mode = "clasico" if demo else Game.cfg.mode; Game.test_mode(self); camr = Camera3D.new(); camr.fov = 42; camr.far = 220; camr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(camr); camr.current = true
@@ -41,10 +43,10 @@ func _ready() -> void:
 	for p in Game.players: p.reset_stats()
 	next_round()
 
-func _exit_tree() -> void: Engine.time_scale = 1.0; Fx.root = null
+func _exit_tree() -> void: Engine.time_scale = 1.0; Fx.root = null; Sorpresa.reset(self)
 
 func pick_arena() -> String:
-	if mode in Arena.COURTS: return mode
+	if Arena.fixed(mode) != "": return Arena.fixed(mode)
 	if forced != "": return forced
 	if Game.cfg.arena != "azar" and not demo: return Game.cfg.arena
 	if bag.is_empty(): bag = Arena.LIST.keys(); bag.shuffle(); if bag.size() > 1 and bag[-1] == arena_id: bag.push_front(bag.pop_back())
@@ -54,7 +56,7 @@ func next_round() -> void:
 	round_n += 1; Engine.time_scale = 1.0; slow_until = 0; stop_until = 0
 	if world: world.queue_free(); remove_child(world)
 	if stage: stage.queue_free(); stage = null
-	world = Node3D.new(); add_child(world); Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); hill = null; modo = null; sudden = false; rate_n = 1.0; zoom_t = 0.0; last_out = null
+	world = Node3D.new(); add_child(world); Sorpresa.reset(self); sorp = null; Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); hill = null; modo = null; sudden = false; rate_n = 1.0; zoom_t = 0.0; last_out = null
 	arena_id = pick_arena(); arena = Arena.make(arena_id, Game.arena_size(Game.players.size()) if not demo else 1.35); arena.m = self; world.add_child(arena); arena.build(); arena.cam.max *= lerpf(1.0, arena.Z, .45); arena.cam.min *= lerpf(1.0, arena.Z, .15); Look.setup(arena, arena.look); arena.reset_physics_interpolation()
 	weapons = Weapons.new(); weapons.m = self; world.add_child(weapons)
 	var ps: Array = Game.players.duplicate(); var sp: Array
@@ -65,6 +67,8 @@ func next_round() -> void:
 	if mode == "colina": hill = Fx.disc(hill_r, Color("#ffd42e"), 0.86); hill.material_override.set_shader_parameter("fill", 1.0); world.add_child(hill); _hill_deco(); move_hill(Vector3(0, arena.top_y, 0))
 	modo = Modo.make(mode)
 	if modo: modo.m = self; world.add_child(modo); modo.start()
+	if not demo and (Game.cfg.sorpresa == 2 or Game.cfg.sorpresa == 1 and randf() < .45): sorp = Sorpresa.new(); sorp.m = self; sorp.id = Game.get_meta("sorpresa") if Game.has_meta("sorpresa") else Sorpresa.pick(mode); world.add_child(sorp)
+	intro = 3.0 if sorp == null else 4.8
 	for p in Game.players: p.kth = 0.0
 	drop_t = 2.5; round_time = 0.0; state = "intro"; st = 0.0; trauma = 0.0; cam_f = arena.cam.center; cam_d = arena.cam.max * 1.35; Pads.flush()
 	camr.fov = arena.cam.fov; hud.round_start()
@@ -92,7 +96,7 @@ func _physics_process(dt: float) -> void:
 	match state:
 		"intro":
 			for f in fighters: f.ctl.move = Vector2.ZERO; f.ctl.just.clear(); f.ctl.held.clear()
-			if st > 3.0 or demo and st > 0.6: state = "pelea"; st = 0.0; hud.go(); Pads.flush()
+			if st > intro or demo and st > 0.6: state = "pelea"; st = 0.0; hud.go(); Pads.flush()
 		"pelea": _fight(dt)
 		"fin":
 			if st > (3.4 if not demo else 2.0): _after_round()
@@ -112,7 +116,7 @@ func _fight(dt: float) -> void:
 	if state != "pelea": return
 	if _respawning(): _respawn(dt)
 	if mode == "colina": _hill(dt)
-	if mode in ["colina", "corona"] and rate() > rate_n and not demo: rate_n = rate(); hud.alert("¡TIEMPO DOBLE!" if rate_n < 3.0 else "¡TIEMPO x4!"); Sfx.play("gong"); Sfx.song(arena.song, 1.06 if rate_n < 3.0 else 1.12)
+	if mode in TIMED and rate() > rate_n and not demo: rate_n = rate(); hud.alert("¡TIEMPO DOBLE!" if rate_n < 3.0 else "¡TIEMPO x4!"); Sfx.play("gong"); Sfx.song(arena.song, 1.06 if rate_n < 3.0 else 1.12)
 	elif modo == null or modo.last_standing():
 		var s := sides_alive()
 		if s.size() <= 1 and st > 0.5: end_round(s.values()[0] if s.size() == 1 else null)
@@ -186,10 +190,10 @@ func _after_round() -> void:
 func _loser():
 	var w = last_winner; var l: Array = Game.players.filter(func(p): return p != w and (w.team < 0 or p.team != w.team)); if l.is_empty(): return null
 	if last_out and last_out in l: return last_out
-	l.sort_custom(func(a, b): return (a.kth if mode in ["colina", "corona"] else float(a.stats.goals)) > (b.kth if mode in ["colina", "corona"] else float(b.stats.goals))); return l[0] if mode in ["colina", "corona"] else l[-1]
+	l.sort_custom(func(a, b): return (a.kth if mode in TIMED else float(a.stats.goals)) > (b.kth if mode in TIMED else float(b.stats.goals))); return l[0] if mode in TIMED else l[-1]
 
 func _remate(champ) -> void:
-	state = "remate"; Engine.time_scale = 1.0; slow_until = 0; stop_until = 0; world.queue_free(); remove_child(world); world = Node3D.new(); add_child(world); Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); modo = null; hill = null
+	state = "remate"; Engine.time_scale = 1.0; slow_until = 0; stop_until = 0; world.queue_free(); remove_child(world); world = Node3D.new(); add_child(world); Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); modo = null; hill = null; sorp = null; Sorpresa.reset(self)
 	stage = load("res://scripts/remate.gd").new(); stage.m = self; stage.win = last_winner; stage.lose = _loser(); stage.last = champ != null; stage.done.connect(func(): state = "carga"; _go_on(champ)); world.add_child(stage)
 
 func _go_on(champ) -> void:
@@ -208,6 +212,7 @@ func _process(dt: float) -> void:
 
 ## Encuadre: busca el foco y la distancia que dejan a todos dentro de la zona libre de la pantalla (sin la barra de nombres de abajo).
 const SAFE := Rect2(-.86, -.64, 1.72, 1.42)
+const SAFE_TALL := Rect2(-.86, -.66, 1.72, 1.24)   # en la torre los avisos van arriba de todo, sin tapar el dulce
 func _span(pts: Array, f: Vector3, d: float) -> Rect2:
 	var pi_ := deg_to_rad(arena.cam.pitch); var fw := -Vector3(0, sin(pi_), cos(pi_)); var up := Vector3(0, cos(pi_), -sin(pi_)); var th := tan(deg_to_rad(camr.fov) * .5); var c := f - fw * d; var r := Rect2(); var first := true
 	for q in pts:
@@ -219,26 +224,31 @@ func _span(pts: Array, f: Vector3, d: float) -> Rect2:
 func _fit(pts: Array) -> Array:
 	var th := tan(deg_to_rad(camr.fov) * .5); var sn := sin(deg_to_rad(arena.cam.pitch)); var f := Vector3.ZERO; var d: float = cam_d; var top: float = arena.cam.max * 1.22
 	for q in pts: f += q / pts.size()
-	f.y = lerpf(arena.cam.center.y, f.y, .5)
+	var sf := SAFE_TALL if arena.cam.has("tall") else SAFE
+	var tall: bool = arena.cam.has("tall"); var cs := cos(deg_to_rad(arena.cam.pitch))   # en la torre se encuadra subiendo y bajando, no alejándose
+	if tall: f.z = arena.cam.center.z
+	else: f.y = lerpf(arena.cam.center.y, f.y, .5)
 	for i in 7:
-		var r := _span(pts, f, d); var off := r.get_center() - SAFE.get_center(); f.x += off.x * d * th * 1.778; f.z -= off.y * d * th / sn; d = clampf(d * lerpf(1.0, maxf(r.size.x / SAFE.size.x, r.size.y / SAFE.size.y), .8), arena.cam.min, top)
-	f = f.lerp(Vector3(arena.cam.center.x, f.y, arena.cam.center.z), .2)
+		var r := _span(pts, f, d); var off := r.get_center() - sf.get_center(); f.x += off.x * d * th * 1.778; f.z -= 0.0 if tall else off.y * d * th / sn; f.y += off.y * d * th / cs if tall else 0.0; d = clampf(d * lerpf(1.0, maxf(r.size.x / sf.size.x, r.size.y / sf.size.y), .8), arena.cam.min, top)
+	f = f.lerp(Vector3(arena.cam.center.x, f.y if not tall else arena.cam.center.y, arena.cam.center.z), .2)
 	for i in 2:   # lo que haya quedado afuera por mirar hacia el centro
-		var r := _span(pts, f, d); var ov := Vector2(maxf(0, r.end.x - SAFE.end.x) - maxf(0, SAFE.position.x - r.position.x), maxf(0, r.end.y - SAFE.end.y) - maxf(0, SAFE.position.y - r.position.y)); f.x += ov.x * d * th * 1.778; f.z -= ov.y * d * th / sn
+		var r := _span(pts, f, d); var ov := Vector2(maxf(0, r.end.x - sf.end.x) - maxf(0, sf.position.x - r.position.x), maxf(0, r.end.y - sf.end.y) - maxf(0, sf.position.y - r.position.y)); f.x += ov.x * d * th * 1.778; f.z -= 0.0 if tall else ov.y * d * th / sn; f.y += ov.y * d * th / cs if tall else 0.0
 	return [f, d]
 func _camera(dt: float) -> void:
-	var pts := []; var n := 0
+	var pts := []; var n := 0; var mx := .5 if arena.cam.has("tall") else 4.0
 	for f in fighters:
 		if not f.alive: continue
 		var p := f.center(); if p.y < arena.kill_y * .5: continue
-		pts.append(p.clamp(Vector3(-arena.bounds.x - 4, -2, -arena.bounds.y - 3), Vector3(arena.bounds.x + 4, 6, arena.bounds.y + 3))); n += 1
+		pts.append(p.clamp(Vector3(-arena.bounds.x - mx, -2 if mx > 3.0 else 0, -arena.bounds.y - 3), Vector3(arena.bounds.x + mx, arena.cam.get("top", 6.0), arena.bounds.y + 3))); n += 1
 	var foc: Vector3 = arena.cam.center; var dist: float = arena.cam.max
 	if n > 0:
 		if modo: pts.append_array(modo.focus())
 		var ft := _fit(pts); foc = ft[0]; dist = ft[1]
 	if zoom_t > 0.0: zoom_t -= dt; foc = foc.lerp(zoom_p, .4); dist *= .74
 	if state == "intro": dist = lerpf(arena.cam.max * 1.35, dist, smoothstep(0.2, 2.6, st)); foc = arena.cam.center.lerp(foc, smoothstep(.5, 2.6, st))
-	if state == "fin" and n > 0: dist = maxf(arena.cam.min * .62, 6.5)
+	if state == "fin" and n > 0:
+		dist = maxf(arena.cam.min * .62, 6.5)
+		if arena.cam.has("tall"): for f in fighters: if f.alive and f.pd == last_winner: foc = f.center() + Vector3(0, .8, 0)
 	var k := 1.0 - exp(-(3.2 if dist < cam_d else 5.0) * dt); cam_f = cam_f.lerp(foc, 1.0 - exp(-4.5 * dt)); cam_d = lerpf(cam_d, dist, k)
 	var pi_ := deg_to_rad(arena.cam.pitch); var off := Vector3(cam_f.x * -.012, sin(pi_), cos(pi_)); trauma = maxf(0, trauma - dt * 1.7); var s := trauma * trauma; var tm := Time.get_ticks_msec() * .001
 	camr.position = cam_f + off * cam_d; camr.look_at(cam_f + Vector3(0, .3, 0)); camr.position += (camr.basis.x * sin(tm * 47.0) + camr.basis.y * sin(tm * 53.0 + 2.0)) * s * .6; camr.rotate_object_local(Vector3.BACK, sin(tm * 41.0) * s * .035)

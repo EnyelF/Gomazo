@@ -17,7 +17,7 @@ func _left(w) -> String:
 	var n: int = Game.cfg.rounds - w.score; return "¡Y se lleva el combate!" if n <= 0 else ("Le falta 1 ronda" if n == 1 else "Le faltan %d rondas" % n)
 func feed(f, k, why: String) -> void:
 	var v := {"ballena": "terminó en la ballena", "caida": "cayó solo"}; feed_l.append({"a": k.pd if k else null, "b": f.pd, "w": v.get(why, why), "t": 4.0}); if feed_l.size() > 5: feed_l.pop_front()
-	alert(m.arena.fall_word if why != "ballena" else "¡ÑAM!")
+	if al_t <= .2 or not m._respawning(): alert(m.arena.fall_word if why != "ballena" else "¡ÑAM!")
 func wipe(cb: Callable) -> void: wipe_t = 0.0; wipe_cb = cb; wiped = false
 func _process(dt: float) -> void:
 	var r := dt / maxf(Engine.time_scale, .01); r = minf(r, .05); t += r; al_t -= r; go_t -= r; gl_t -= r; if ban_t >= 0: ban_t += r
@@ -34,14 +34,16 @@ func _draw_all() -> void:
 		if m.stage and is_instance_valid(m.stage): m.stage.paint(c)
 		if wipe_t >= 0: draw_wipe(c, wipe_t)
 		return
-	_tags(); _score(); _feed()
+	_tags(); if m.modo and m.state == "pelea": m.modo.draw_hud(self)
+	_score(); _feed(); var tall: bool = m.arena.cam.has("tall")
 	if m.modo is Sport: _sport()
-	elif m.rate_n > 1.0 and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70), "TIEMPO x%d" % int(m.rate_n), 34, Color(Kit.YEL, .75 + .25 * sin(t * 6)), 12)
+	elif m.rate_n > 1.0 and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70) if not tall else Vector2(170, 112 if m.sorp else 70), "TIEMPO x%d" % int(m.rate_n), 34, Color(Kit.YEL, .75 + .25 * sin(t * 6)), 12)
 	elif m.sudden and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70), "MUERTE SÚBITA", 34, Color(Kit.RED, .7 + .3 * sin(t * 6)), 12)
-	if al_t > 0 and al != "": var k := Kit.back((1.8 - al_t) * 5); Kit.text(c, Kit.big(), Vector2(960, 190), al, int(maxf(1, 62 * k)), Color(Kit.YEL, minf(1, al_t * 3)), 18, Color(Kit.INK, minf(1, al_t * 3)))
-	if m.state == "intro": var n := ceili(3.0 - m.st); if n > 0 and n <= 3: var u := fmod(m.st, 1.0); Kit.text(c, Kit.big(), Vector2(960, 640), str(n), int(210 * (1.35 - .35 * Kit.ease_out(u * 3))), [Kit.RED, Kit.YEL, Kit.MINT][n - 1], 44)
-	if go_t > 0: Kit.text(c, Kit.big(), Vector2(960, 560), ("¡A JUGAR!" if m.modo is Sport else "¡A PELEAR!"), int(150 * Kit.back((1 - go_t) * 4)) + 1, Color(Kit.RED, minf(1, go_t * 4)), 40, Color(Kit.INK, minf(1, go_t * 4)))
+	if al_t > 0 and al != "": var k := Kit.back((1.8 - al_t) * 5); Kit.text(c, Kit.big(), Vector2(960, 190 if not tall else 78), al, int(maxf(1, (62 if not tall else 54) * k)), Color(Kit.YEL, minf(1, al_t * 3)), 18, Color(Kit.INK, minf(1, al_t * 3)))
+	if m.state == "intro": var n := ceili(m.intro - m.st); if n > 0 and n <= 3: var u := 1.0 - fmod(m.intro - m.st, 1.0); Kit.text(c, Kit.big(), Vector2(960, 640), str(n), int(210 * (1.35 - .35 * Kit.ease_out(u * 3))), [Kit.RED, Kit.YEL, Kit.MINT][n - 1], 44)
+	if go_t > 0: Kit.text(c, Kit.big(), Vector2(960, 560), ("¡A JUGAR!" if m.modo is Sport else ("¡A TREPAR!" if m.mode == "escalada" else "¡A PELEAR!")), int(150 * Kit.back((1 - go_t) * 4)) + 1, Color(Kit.RED, minf(1, go_t * 4)), 40, Color(Kit.INK, minf(1, go_t * 4)))
 	if ban_t >= 0: _banner()
+	if m.sorp and is_instance_valid(m.sorp): m.sorp.paint(self)
 	if wipe_t >= 0: draw_wipe(c, wipe_t)
 ## Cortina de caramelos rayada: 0→1 tapa, 1→2 destapa.
 static func draw_wipe(cv: CanvasItem, k: float) -> void:
@@ -56,7 +58,7 @@ func _score() -> void:
 	var ps: Array = Game.players; var n := ps.size(); var w := minf(226, 1800.0 / n - 10); var x := 960 - (w + 10) * n * .5 + 5; var goal: int = Game.cfg.rounds
 	for p in ps:
 		var on: bool = m.fighters.any(func(f): return f.alive and f.pd == p); var r := Rect2(x, 978, w, 78); Kit.rrect(c, r, (p.color().lerp(Kit.INK, .30) if on else Color("#4a3a55")), 18, 4, Kit.INK, 5); c.draw_circle(r.position + Vector2(38, 34), 37, Kit.INK); c.draw_circle(r.position + Vector2(38, 34), 33, p.color().lightened(.35) if on else Color("#7a6a85")); c.draw_texture_rect(Portraits.tex[p.chr], Rect2(r.position + Vector2(-4, -12), Vector2(84, 84)), false, Color.WHITE if on else Color(.55, .5, .6)); Kit.text(c, Kit.big(), r.position + Vector2(82, 25), p.name, Kit.fit(Kit.big(), p.name, 21, w - 94), Kit.CREAM, 6, Kit.INK, -1)
-		var kg: float = {"colina": m.HILL_GOAL, "corona": 18.0}.get(m.mode, 0.0); var sp: bool = m.modo is Sport
+		var kg: float = {"colina": m.HILL_GOAL, "corona": 18.0, "escalada": Escalada.GOAL}.get(m.mode, 0.0); var sp: bool = m.modo is Sport
 		if kg > 0.0 and m.state != "fin": var b := Rect2(r.position + Vector2(82, 48), Vector2(w - 96, 14)); Kit.rrect(c, b, Kit.INK, 7); Kit.rrect(c, Rect2(b.position, Vector2(maxf(14, b.size.x * clampf(p.kth / kg, 0, 1)), 14)), Kit.YEL, 7)
 		elif sp: Kit.text(c, Kit.ui(), r.position + Vector2(82, 55), "%d %s" % [p.stats.goals, ("punto" if m.mode == "basquet" else "gol") if p.stats.goals == 1 else ("puntos" if m.mode == "basquet" else "goles")], 24, Kit.CREAM, 5, Kit.INK, -1)
 		else: var g := minf(22.0, (w - 92) / goal); for i in goal: Kit.candy(c, r.position + Vector2(94 + i * g, 55), minf(7.5, g * .32), Kit.YEL, i < p.score, Color(1, 1, 1, .28))
@@ -74,6 +76,7 @@ func _tags() -> void:
 	for f in m.fighters:
 		if not f.alive or f.b.is_empty(): continue
 		var wp: Vector3 = f.b.head.get_global_transform_interpolated().origin + Vector3(0, .62 if f.pd.chr != "mago" else .92, 0); if f.carried_by: wp.y += .15
+		if f.dangle: wp = f.pos() - Vector3(0, .85, 0)   # el dulce tapa la cabeza: el nombre va abajo
 		if cam.is_position_behind(wp): continue
 		var p := cam.unproject_position(wp); var q := Vector2(clampf(p.x, 80, 1840), clampf(p.y, 60, 950)); L.append({"f": f, "p": q, "w": Kit.width(Kit.big(), f.pd.name, fs) + 12, "off": p.distance_to(q) > 60, "raw": p})
 	for g in m.ghosts: if is_instance_valid(g): var gp: Vector3 = g.global_position + Vector3(0, .6, 0); if not cam.is_position_behind(gp): Kit.text(c, Kit.big(), cam.unproject_position(gp), g.pd.name, 17, Color(g.pd.color().lightened(.4), .8), 6, Color(Kit.INK, .7))
@@ -89,6 +92,8 @@ func _tags() -> void:
 			var full: bool = f.pd.sup >= Fighter.SUP; var yb := p.y + (28 if f.stamina < 99 and not f.ko else 17)
 			if full: var k2 := 1.0 + .12 * sin(t * 12.0); Kit.text(c, Kit.big(), Vector2(p.x, yb + 3), "¡SÚPER!", int(19 * k2), Color("#ffd42e"), 9)
 			else: for i in 6: Kit.rrect(c, Rect2(p.x - 34 + i * 11.6, yb - 3, 10, 7), Kit.INK, 3); if f.pd.sup > i: c.draw_rect(Rect2(p.x - 32.5 + i * 11.6, yb - 1.5, 7.0 * clampf(f.pd.sup - i, 0, 1), 4), Color("#ffb01f"))
+		if f.grip_e < .97 and not f.ko:   # fuerza de las manos
+			var gp := p + Vector2(e.w * .5 + 20, 0); var low: bool = f.grip_e < .3; c.draw_circle(gp, 14, Kit.INK); c.draw_arc(gp, 8.5, -PI / 2, -PI / 2 + TAU * f.grip_e, 24, Color("#6fdcff") if not low or fmod(t, .3) < .15 else Kit.RED, 6, true)
 		_hint(f, p)
 		if f.weapon != "" and f.ammo > 0: for i in f.ammo: c.draw_circle(p + Vector2((i - (f.ammo - 1) * .5) * 15, -24), 6.5, Kit.INK); c.draw_circle(p + Vector2((i - (f.ammo - 1) * .5) * 15, -24), 4.5, Weapons.DB[f.weapon].col)
 		if not f.pd.bot and f.pd.dev > -9 and (f.ko or f.box is Weapons.Ice or f.carried_by != null): Kit.glyph(c, p + Vector2(0, -40 - absf(sin(t * 16)) * 9), 20, f.pd.dev, "jump"); Kit.text(c, Kit.ui(), p + Vector2(0, -82), "¡RÁPIDO!", 24, Kit.YEL, 8)
@@ -99,6 +104,9 @@ func _hint(f, p: Vector2) -> void:
 	var a := ""; var tx := ""; var id := ""
 	if f.carry is Fighter or f.carry is Prop: a = "punch"; tx = "LANZAR" if not f.carry is Ball else ("TIRAR AL ARO" if m.mode == "basquet" else "LANZAR"); id = "t"
 	elif f.pd.sup >= Fighter.SUP and f._sup_target() and f.weapon == "": a = "punch"; tx = "SÚPER"; id = "s"
+	elif f.dangle: a = "grab"; tx = "¡NO SUELTES!"; id = "n"
+	elif m.modo is Escalada and m.modo.who == null and f.center().distance_to(m.modo.node.position) < Escalada.REACH + .4: a = "grab"; tx = "¡EL DULCE!"; id = "d"
+	elif f.wall_hint and f.grounded and f.pd.tips.get("w", 0) <= 3 and f.near_t == null: a = "grab"; tx = "TREPAR"; id = "w"
 	elif f.weapon == "" and f.hold_f == null:
 		var g = f.grab_target(1.35); if g and not g is Fighter or g is Fighter and g.is_limp(): a = "grab"; tx = "AGARRAR"; id = "g"
 	if a == "": tip_t[f.pd] = ""; return

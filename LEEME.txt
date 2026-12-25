@@ -1,4 +1,4 @@
-¡GOMAZO! 1.1  -  pelea de gomitas para 2 a 8 jugadores en una misma PC
+¡GOMAZO! 1.2  -  pelea de gomitas para 2 a 8 jugadores en una misma PC
 ==================================================================
 
 COMO JUGAR
@@ -25,8 +25,13 @@ Volver (menús)      B / View    Círculo       Esc          Esc
 - SÚPER GOMAZO: cada golpe acertado llena la barra amarilla que está bajo tu
   nombre. Cuando dice ¡SÚPER!, el próximo puño manda a volar a cualquiera.
 - AGARRAR: un toque frente a una caja, barril, silla, yunque, TNT o rival lo
-  levanta. GOLPEAR lo lanza y AGARRAR otra vez lo suelta. También sirve para
-  trepar o colgarte del borde.
+  levanta. GOLPEAR lo lanza y AGARRAR otra vez lo suelta. También te salva si
+  alcanzas el borde al caer.
+- TREPAR: mantén AGARRAR y camina contra una pared más alta que tú. La palanca
+  te mueve por ella, SALTAR toma impulso, SALTAR con la palanca hacia afuera te
+  despega y CABEZAZO patea al que venga subiendo. El circulito junto a tu
+  nombre es la fuerza de las manos: descansa de pie para recuperarla. Se puede
+  trepar en todas las arenas, menos en los deportes.
 - Si te atrapan, te congelan o te noquean: SALTAR muchas veces para zafar.
 - Si te eliminan, vuelves como fantasma y puedes tirar tomates.
 - REMATE: cuando cae el último rival, el ganador tiene 6 segundos para elegir
@@ -39,6 +44,13 @@ MODOS
 - Papa caliente: pega para pasarle la bomba a otro antes de que explote.
 - Roba la corona: quien la lleva suma tiempo; un buen golpe se la hace soltar.
   En colina y corona, si la ronda se alarga, el tiempo vale doble y luego x4.
+- El dulce de la cima: trepa la torre de pastel, cuélgate del dulce volador con
+  AGARRAR y suma 15 segundos. No hace falta que sean seguidos. El dulce tiene
+  sus humores: baja hasta donde están los demás, gira, sube y baja, se unta de
+  mantequilla (SALTAR rápido para no resbalar) o vale doble. Colgado puedes
+  patear con GOLPEAR. Si te pegan fuerte, lo sueltas. Además sube chocolate,
+  ruedan bolas de chicle, sopla viento, salen gelatinas para rebotar y a veces
+  una capa queda enjabonada y no se puede trepar.
 - Fútbol: GOLPEAR patea, el CABEZAZO la levanta y la PATADA VOLADORA es un
   cañonazo. Agarrar la pelota con las manos es falta.
 - Básquet: AGARRA la pelota, salta y lanza con GOLPEAR en lo más alto. De lejos
@@ -46,6 +58,12 @@ MODOS
 - Hockey: como el fútbol, pero sobre hielo y con disco.
 Los deportes se juegan en 2 equipos. En las reglas también se elige el TAMAÑO
 de la arena: en automático crece según cuántos jueguen.
+
+RULETA DE SORPRESAS
+Antes de la ronda puede salir una regla loca para todos: gravedad lunar, turbo,
+cabezones, golpes dobles, pies de resorte, piso enjabonado, se corta la luz y
+otras más. Funciona en todos los modos. En las reglas se elige A VECES, EN CADA
+RONDA o NO.
 
 CONECTAR CONTROLES
 - USB: enchufar y listo, también con el juego abierto.

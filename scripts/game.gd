@@ -15,6 +15,7 @@ const MODES := {
 	"colina": {"name": "REY DE LA COLINA", "unit": "RONDAS PARA GANAR", "tip": "Hay que quedarse solo dentro del círculo dorado. El primero en sumar 20 segundos gana la ronda."},
 	"bomba": {"name": "PAPA CALIENTE", "unit": "RONDAS PARA GANAR", "tip": "Alguien lleva la bomba en la cabeza. Se pasa con un golpe, y cuando explota se lleva a quien la tenga."},
 	"corona": {"name": "ROBA LA CORONA", "unit": "RONDAS PARA GANAR", "tip": "Quien lleva la corona suma tiempo. Un buen golpe se la hace soltar. Gana el primero en llegar a 18 segundos."},
+	"escalada": {"name": "EL DULCE DE LA CIMA", "unit": "RONDAS PARA GANAR", "tip": "Trepa la torre de pastel y cuélgate del dulce volador. Hay que sumar 15 segundos sin que te bajen, y el dulce no se queda quieto."},
 	"futbol": {"name": "FÚTBOL", "unit": "GOLES PARA GANAR", "sport": true, "court": "EL CARAMELAZO", "time": 180.0, "tip": "2 equipos. GOLPEAR patea fuerte, el CABEZAZO la levanta y la PATADA VOLADORA es un cañonazo. Vale pegarle al rival."},
 	"basquet": {"name": "BÁSQUET", "unit": "PUNTOS PARA GANAR", "sport": true, "court": "EL GOMÓDROMO", "time": 180.0, "goals": {1: 6, 2: 11, 3: 15, 5: 21, 7: 31}, "tip": "2 equipos. AGARRA la pelota, salta y lanza con GOLPEAR en lo más alto del salto. Cerca del aro es clavada."},
 	"hockey": {"name": "HOCKEY", "unit": "GOLES PARA GANAR", "sport": true, "court": "PISTA DE HIELO", "time": 180.0, "tip": "Como el fútbol, pero en hielo: el disco no para, y tú tampoco."}}
@@ -30,10 +31,10 @@ func arena_size(n: int) -> float:
 class PlayerData:
 	var name := ""; var chr := "chile"; var dev := 0; var bot := false; var team := -1; var ctrl: Pads.Ctrl; var score := 0; var stats := {}; var slot := 0; var kth := 0.0; var guid := ""; var sup := 0.0; var tips := {}
 	func color() -> Color: return TEAMS[team].col if team >= 0 else CHARS[chr].col
-	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
+	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "dulce": 0.0, "sab": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
 
 var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false}
-var cfg := {"mode": "clasico", "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2}
+var cfg := {"mode": "clasico", "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1}
 var names := {}              # último nombre usado por dispositivo
 var players: Array = []
 var font_big: Font

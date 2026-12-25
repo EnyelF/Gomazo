@@ -281,6 +281,36 @@ def amistad(): return rev(mix(*[at(bell(hz(n), .6, 6) * .6, i * .14) for i, n in
 @s
 def corona(): return rev(mix(*[at(bell(hz(n), .5, 8), i * .045) for i, n in enumerate(('C6', 'E6', 'G6', 'C7'))], brass('C5', .4) * .25), .4, .2)
 E = [(0, 0), (.1, 1), (.7, .8), (1, 0)]
+# ---- 1.2: escalada, torre de pastel y ruleta
+@s
+def agarra_pared(): d = .16; return mix(thump(d, 240, 110, 34) * .9, bp(noise(d), 500, 2600) * dec(d, 48) * 1.1, at(sin(lin(.06, (0, 380), (1, 520))) * dec(.06, 40) * .4, .03))
+@s
+def escala(): d = .11; return bp(noise(d), 350, 1700) * ad(d, .008, 52) * 1.2 + thump(d, 210, 120, 46) * .7
+@s
+def resbala_mano(): d = .34; f = lin(d, (0, 1150), (.3, 900), (.6, 1050), (1, 620)); return add(f, d, (1, .5, .3, .2)) * lin(d, (0, 0), (.08, .8), (.8, .6), (1, 0)) * (.7 + .3 * np.sin(2 * np.pi * 34 * T(d))) * .6 + bp(noise(d), 1800, 5200) * ad(d, .02, 9) * .3
+@s
+def dulce(): return rev(mix(*[at(bell(hz(n), .6, 8), i * .06) for i, n in enumerate(('C6', 'E6', 'G6', 'C7'))], boing(.35, 420, .4, 18, 8) * .5), .5, .22)
+@s
+def dulce_baja(): return rev(mix(slide(.7, 980, 260, .05) * .8, *[at(bell(hz(n), .35, 12) * .6, i * .13) for i, n in enumerate(('G6', 'E6', 'C6', 'G5', 'E5'))]), .4, .2)
+@s
+def dulce_gana(): return rev(mix(crackle(.3, 26, 1200, 6000, 7) * 1.3, at(thump(.18, 420, 160, 26), .02), *[at(bell(hz(n), .7, 6), .16 + i * .07) for i, n in enumerate(('C6', 'E6', 'G6', 'C7', 'E7'))]), .6, .25)
+@s
+def aletea(): return mix(*[at(bp(noise(.09), 260, 1500) * np.sin(np.pi * np.linspace(0, 1, int(.09 * SR))) * (1 - i * .1), i * .085) for i in range(7)]) * 1.6
+@s
+def gelatina(): return mix(boing(.6, 150, .6, 10, 5), lp(noise(.12), 900) * dec(.12, 40) * .6, at(boing(.35, 240, .5, 15, 8) * .4, .08))
+@s
+def choco():
+    r = np.random.default_rng(3); return rev(mix(lp(noise(1.6), 320) * lin(1.6, (0, 0), (.3, 1), (1, 0)) * 2.4, *[at(sin(lin(.13, (0, f), (1, f * 2.1))) * dec(.13, 18) * .8, .08 + i * .13) for i, f in enumerate(r.uniform(90, 260, 11))]), .5, .15)
+@s
+def viento(): d = 2.4; return sweep_bp(noise(d), lin(d, (0, 300), (.25, 900), (.5, 520), (.75, 1050), (1, 280)), 3.5) * lin(d, (0, 0), (.15, 1), (.8, .8), (1, 0)) * 2 + lp(noise(d), 260) * lin(d, (0, 0), (.3, .8), (1, 0))
+@s
+def jabon():
+    r = np.random.default_rng(9); return mix(slide(.3, 500, 1500, .04) * .4, *[at(sin(lin(.05, (0, f), (1, f * 1.8))) * dec(.05, 45) * .7, .05 + i * .06) for i, f in enumerate(r.uniform(700, 2300, 12))])
+@s
+def ruleta_tic(): d = .06; return sin(1500, d) * dec(d, 90) + sin(2600, d) * dec(d, 130) * .5 + bp(noise(d), 2000, 7000) * dec(d, 150) * .7
+@s
+def ruleta_fin(): return rev(mix(*[at(bell(hz(n), .8, 5), i * .09) for i, n in enumerate(('G5', 'B5', 'D6', 'G6'))], *[at(brass(n, .55) * .11, .28) for n in ('G4', 'B4', 'D5')], thump(.25, 300, 90, 18)), .6, .25)
+
 VO = {'jump': [(.17, [(0, 250), (1, 430)], [(0, 'u'), (.5, 'a'), (1, 'u')], {}), (.2, [(0, 280), (.6, 460), (1, 400)], [(0, 'o'), (1, 'e')], {})],
  'punch': [(.2, [(0, 330), (.3, 400), (1, 260)], [(0, 'i'), (.35, 'a'), (1, 'a')], dict(breath=.2)), (.18, [(0, 300), (1, 230)], [(0, 'u'), (.3, 'a'), (1, 'o')], dict(breath=.25))],
  'kick': [(.28, [(0, 320), (.4, 500), (1, 420)], [(0, 'i'), (.3, 'a'), (1, 'a')], dict(breath=.15)), (.26, [(0, 280), (.5, 460), (1, 300)], [(0, 'u'), (.3, 'a'), (1, 'i')], dict(breath=.15))],
@@ -289,7 +319,7 @@ VO = {'jump': [(.17, [(0, 250), (1, 430)], [(0, 'u'), (.5, 'a'), (1, 'u')], {}),
  'fear': [(.6, [(0, 420), (.2, 560), (.4, 480), (.6, 590), (.8, 500), (1, 560)], [(0, 'u'), (.2, 'a'), (1, 'a')], dict(rough=.35)), (.55, [(0, 500), (.25, 620), (.5, 520), (.75, 640), (1, 540)], [(0, 'i'), (.3, 'i'), (1, 'e')], dict(rough=.25))],
  'rage': [(.7, [(0, 150), (.4, 260), (1, 180)], [(0, 'o'), (.3, 'a'), (1, 'a')], dict(rough=1.0)), (.65, [(0, 180), (.5, 300), (1, 210)], [(0, 'e'), (.3, 'a'), (1, 'o')], dict(rough=.9))],
  'scream': [(1.25, [(0, 480), (.12, 720), (.5, 600), (1, 230)], [(0, 'u'), (.1, 'a'), (1, 'a')], dict(rough=.2)), (1.2, [(0, 420), (.15, 660), (.45, 700), (1, 210)], [(0, 'o'), (.15, 'a'), (.7, 'a'), (1, 'o')], dict(rough=.3))]}
-PK = {'lift': .38, 'slip': .55, 'ko': .62, 'out': .7, 'ui_move': .4, 'ui_ok': .5, 'ui_back': .45, 'key': .5, 'tick': .5, 'whoosh': .5, 'whoosh_s': .42, 'jump': .45, 'land': .55, 'bigpunch': .97, 'boom': .97, 'whale': .97, 'grab': .5, 'servo': .35, 'beam': .5, 'ufo': .5, 'go': .55, 'balloon': .45, 'clack': .55, 'scratch': .6, 'knife': .6, 'hole': .8, 'lava': .7, 'paso': .30, 'paso_hielo': .28, 'swing_head': .5, 'swing_kick': .6, 'crit': .97, 'super_hit': .99, 'super_carga': .7, 'super_listo': .6, 'grab_obj': .6, 'suelta': .5, 'cuelga': .55, 'trepa': .5, 'zafa': .6, 'tira_arma': .5, 'tick_bomba': .55, 'martillo': .95, 'hoyo_t': .55, 'banana_t': .5, 'bumeran': .5, 'mecha': .45, 'bote': .6, 'red': .55, 'silbato': .5, 'gol': .9, 'uuh': .6, 'gong': .9, 'drama': .9, 'aplasta': .97, 'pop_grande': .95, 'desliza': .5, 'infla': .55, 'amistad': .6, 'estira': .7}
+PK = {'agarra_pared': .5, 'escala': .30, 'resbala_mano': .45, 'dulce': .65, 'dulce_baja': .7, 'dulce_gana': .9, 'aletea': .45, 'gelatina': .6, 'choco': .75, 'viento': .6, 'jabon': .5, 'ruleta_tic': .4, 'ruleta_fin': .75, 'lift': .38, 'slip': .55, 'ko': .62, 'out': .7, 'ui_move': .4, 'ui_ok': .5, 'ui_back': .45, 'key': .5, 'tick': .5, 'whoosh': .5, 'whoosh_s': .42, 'jump': .45, 'land': .55, 'bigpunch': .97, 'boom': .97, 'whale': .97, 'grab': .5, 'servo': .35, 'beam': .5, 'ufo': .5, 'go': .55, 'balloon': .45, 'clack': .55, 'scratch': .6, 'knife': .6, 'hole': .8, 'lava': .7, 'paso': .30, 'paso_hielo': .28, 'swing_head': .5, 'swing_kick': .6, 'crit': .97, 'super_hit': .99, 'super_carga': .7, 'super_listo': .6, 'grab_obj': .6, 'suelta': .5, 'cuelga': .55, 'trepa': .5, 'zafa': .6, 'tira_arma': .5, 'tick_bomba': .55, 'martillo': .95, 'hoyo_t': .55, 'banana_t': .5, 'bumeran': .5, 'mecha': .45, 'bote': .6, 'red': .55, 'silbato': .5, 'gol': .9, 'uuh': .6, 'gong': .9, 'drama': .9, 'aplasta': .97, 'pop_grande': .95, 'desliza': .5, 'infla': .55, 'amistad': .6, 'estira': .7}
 def one(n):
     import zlib, lib; lib.rng = np.random.default_rng(zlib.crc32(n.encode())); globals()['rng'] = lib.rng
     if n[:2] == 'v_': d, f, v, o = VO[n[2:-1]][int(n[-1])]; save(n, voz(d, f, v, E, **o), .75)

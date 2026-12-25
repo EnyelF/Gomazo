@@ -350,7 +350,7 @@ class Rocket extends Node3D:
 	func _physics_process(dt: float) -> void:
 		t += dt
 		if not is_instance_valid(f) or not f.alive or f.box != null or f.rocket != self: queue_free(); return
-		var st := Vector3(f.ctl.move.x, 0, f.ctl.move.y); d = d.rotated(Vector3.UP, ((1.4 + sin(t * 4.0) * 2.6) * wob) * dt); if st.length() > .3: d = d.slerp(st.normalized(), 1.5 * dt) if d.dot(st.normalized()) > -.95 else d.rotated(Vector3.UP, dt)
+		var st := Vector3(f.ctl.move.x, 0, f.ctl.move.y); d = d.rotated(Vector3.UP, ((1.4 + sin(t * 4.0) * 2.6) * wob) * dt); if st.length() > .3: d = Fighter.turn(d, st, 1.5 * dt)
 		d.y = 0; d = d.normalized(); f.limp_t = maxf(f.limp_t, .15); f.jump_cd = .1; f.last_hit_by = own; f.last_hit_t = 0.0
 		var up := 3.2 if t < .3 else sin(t * 8.0) * 1.4 + (.6 if f.pos().y < w.m.arena.top_y + 1.1 else -.4)
 		for r in f.all: r.linear_velocity = r.linear_velocity.lerp(d * 10.0 + Vector3.UP * up, .16) + Vector3.UP * 16.0 * dt

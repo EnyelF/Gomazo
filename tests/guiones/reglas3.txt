@@ -1,0 +1,21 @@
+# reglas del modo de escalar y la ruleta de sorpresas; después la pantalla de controles
+wait .4
+cfg mode "escalada"
+b 0 0
+wait 1.6
+shot
+b 0 11
+b 0 11
+wait .4
+shot
+b 0 1
+wait 1.2
+print titulo
+b 0 12 2
+wait .3
+b 0 0
+wait 1.2
+shot
+b 0 0
+wait .6
+shot

@@ -1,0 +1,36 @@
+# partida de la torre con remate y ruleta: ronda → remate de un bot o una persona → otra ronda → resultados
+eval G.set_meta("con_remate",1)
+cfg mode "escalada"
+cfg teams 0
+cfg rounds 2
+cfg bots 3
+cfg sorpresa 2
+cfg remate 2
+wait .4
+b 0 0
+wait 1.4
+b 0 6
+wait 1.4
+b 0 0 2
+b 0 6
+wait .3
+b 0 0
+wait 3.2
+shot
+wait 4
+eval main.match_.fighters[1].pd.set("kth",14.0)
+eval main.match_.fighters[2].pd.set("kth",14.0)
+eval main.match_.fighters[3].pd.set("kth",14.0)
+wait 12
+shot
+eval main.match_.state
+wait 5
+shot
+b 0 2
+wait 3
+shot
+eval main.match_.state
+wait 14
+eval main.match_.state
+eval main.match_.round_n
+shot

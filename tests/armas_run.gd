@@ -2,7 +2,7 @@ extends Node
 # Prueba cada arma en un duelo controlado y comprueba su efecto. args: lista de armas (o vacío = todas)
 var M; var G; var A; var B; var ok := 0; var bad := 0
 func _ready() -> void:
-	G = get_node("/root/Game"); G.test = true; G.cfg.weapons = 0; G.cfg.rounds = 99; G.cfg.mode = "clasico"; G.cfg.teams = 0; seed(4)
+	G = get_node("/root/Game"); G.test = true; G.cfg.sorpresa = 0; G.cfg.weapons = 0; G.cfg.rounds = 99; G.cfg.mode = "clasico"; G.cfg.teams = 0; seed(4)
 	for i in 2: var p = G.PlayerData.new(); p.name = ["ANA", "BETO"][i]; p.chr = ["chile", "pato"][i]; p.slot = i; p.dev = -9; p.ctrl = load("res://scripts/pads.gd").Ctrl.new(); G.players.append(p)
 	M = load("res://scripts/match.gd").new(); M.forced = "granja"; add_child(M)
 	var L := OS.get_cmdline_user_args(); if L.is_empty(): L = Weapons.DB.keys() + ["patada", "super", "agarrar_obj", "agarrar_rival", "tnt", "yunque"]

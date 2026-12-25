@@ -3,6 +3,8 @@ class_name FighterVisual extends Node3D
 
 const BN := ["hips", "chest", "head", "uarm_l", "farm_l", "hand_l", "uarm_r", "farm_r", "hand_r", "thigh_l", "shin_l", "thigh_r", "shin_r"]
 static var _skin: Skin
+static var big := 1.0        # tamaño de las cabezas (sorpresa CABEZONES)
+var head_k := 1.0
 var f: Fighter
 var sk: Skeleton3D
 var mi: MeshInstance3D
@@ -71,7 +73,8 @@ func sync() -> void:
 		var n: String = BN[i]
 		if n.begins_with("hand"): continue
 		var x := _xf(n); x.origin -= o
-		if n in Fighter.CORE: x.basis = x.basis * Basis.from_scale(sq)
+		if n in Fighter.CORE: x.basis = x.basis * Basis.from_scale(sq * (head_k if n == "head" else 1.0))
+		if n == "head" and head_k > 1.0: x.origin += x.basis.y.normalized() * (head_k - 1.0) * .22
 		sk.set_bone_pose(i, x)
 	for s in 2:
 		var hi := 5 if s == 0 else 8; var fx := _xf("farm_l" if s == 0 else "farm_r"); var st: float = f.stretch[s]; var hs := 1.0 + (0.25 if f.fury_t > 0.0 else 0.0) + minf(st, 1.0) * 0.55 + (0.35 if f.punch_t > 0.05 and f.punch_side == s else 0.0) + (sup_a if s == 1 else 0.0)
@@ -81,12 +84,14 @@ func sync() -> void:
 			sk.set_bone_pose(hi - 2, Transform3D(bas * Basis.from_scale(Vector3(w, len * 0.5 / 0.264, w)), sh + d * len * 0.25 + wob - o)); sk.set_bone_pose(hi - 1, Transform3D(bas * Basis.from_scale(Vector3(w, len * 0.46 / 0.24, w)), sh + d * len * 0.74 - wob - o))
 			sk.set_bone_pose(hi, Transform3D(bas * Basis.from_scale(Vector3.ONE * hs), sh + d * len - o))
 		else: sk.set_bone_pose(hi, Transform3D(fx.basis * Basis.from_scale(Vector3.ONE * hs), fx * (f.rest.farm_l.affine_inverse() * Fighter.HA if s == 0 else f.rest.farm_r.affine_inverse() * Fighter.mirror(Fighter.HA)) - o))
-	for p in parts: var x := _xf(p); parts[p].global_transform = Transform3D(x.basis * Basis.from_scale(sq * shrink), o + (x.origin - o) * shrink)
+	for p in parts:
+		var x := _xf(p); var hk := head_k if p == "head" else 1.0; if hk > 1.0: x.origin += x.basis.y.normalized() * (hk - 1.0) * .22
+		parts[p].global_transform = Transform3D(x.basis * Basis.from_scale(sq * shrink * hk), o + (x.origin - o) * shrink)
 
 func _process(dt: float) -> void:
 	if f == null or not f.alive: return
 	squash_v += (-squash * 380.0 - squash_v * 16.0) * dt; squash = clampf(squash + squash_v * dt, -0.35, 0.35); flat = move_toward(flat, 0.0, dt * 0.7) if f.limp_t < 1.0 else flat
-	sync(); _face(dt); _held(); _status(dt)
+	head_k = move_toward(head_k, big, dt * 2.5); sync(); _face(dt); _held(); _status(dt)
 
 func _face(dt: float) -> void:
 	var hb: Basis = f.b.head.global_basis; var v: Vector3 = f.b.head.linear_velocity; var a := hb.inverse() * (last_v - v); last_v = v

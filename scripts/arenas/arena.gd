@@ -12,6 +12,9 @@ const LIST := {
 
 ## Canchas de los modos deportivos (todas salen de cancha.gd).
 const COURTS := ["futbol", "basquet", "hockey"]
+## Modos con escenario propio que no son deportes.
+const FIXED := {"escalada": "torre"}
+const EXTRA := {"torre": {"name": "LA TORRE DE PASTEL", "tip": "Mantén AGARRAR contra la pared y camina hacia ella"}}
 
 var m
 var id := ""
@@ -26,11 +29,15 @@ var dangers: Array = []              # [{p, r, t}] para que los bots esquiven
 var look := {}
 var song := "batalla1"
 var fall_word := "¡AFUERA!"
+var climb_k := 1.0                   # qué tan rápido se trepa acá
+var climb_tire := 1.0                # y qué tan rápido se cansan las manos
 var _mats := {}
 
 static func make(id: String, z := 1.5) -> Arena: var a: Arena = load("res://scripts/arenas/%s.gd" % ("cancha" if id in COURTS else id)).new(); a.id = id; a.Z = z; return a
-static func title_of(id: String) -> String: return LIST[id].name if LIST.has(id) else Game.MODES[id].court
-static func tip_of(id: String) -> String: return LIST[id].tip if LIST.has(id) else "Primer equipo en llegar a %d" % Game.goal()
+## Escenario obligado del modo, o "" si se puede elegir.
+static func fixed(mode: String) -> String: return mode if mode in COURTS else FIXED.get(mode, "")
+static func title_of(id: String) -> String: return LIST[id].name if LIST.has(id) else (EXTRA[id].name if EXTRA.has(id) else Game.MODES[id].court)
+static func tip_of(id: String) -> String: return LIST[id].tip if LIST.has(id) else EXTRA[id].tip if EXTRA.has(id) else "Primer equipo en llegar a %d" % Game.goal()
 ## Estira un punto del plano según el tamaño de la arena.
 func zz(v: Vector3) -> Vector3: return Vector3(v.x * Z, v.y, v.z * Z)
 ## Modelo estirado solo a lo ancho: el piso crece y el grosor queda igual.
@@ -51,7 +58,7 @@ func portal_exit(from: Vector3) -> Dictionary:
 	var s := 1.0 if from.x >= 0.0 else -1.0; return {"pos": Vector3(s * (bounds.x + 0.5), top_y + 4.0, clampf(from.z, -2, 2)), "dir": Vector3(s, 0, 0)}
 func fall_fx(_f: Fighter) -> void: pass
 ## Modos en los que la arena se tiene que recomponer porque los jugadores vuelven a entrar.
-func koth_ok() -> bool: return m.mode in ["colina", "corona"]
+func koth_ok() -> bool: return m.mode in m.TIMED
 
 func ground_hit(p: Vector3, len := 6.0) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p - Vector3(0, len, 0), Fighter.L_WORLD))

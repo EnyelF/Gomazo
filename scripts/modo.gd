@@ -5,6 +5,7 @@ static func make(id: String) -> Modo:
 	match id:
 		"bomba": return load("res://scripts/modo_bomba.gd").new()
 		"corona": return load("res://scripts/modo_corona.gd").new()
+		"escalada": return load("res://scripts/modo_escalada.gd").new()
 		"futbol", "basquet", "hockey": return load("res://scripts/sport.gd").new()
 	return null
 func start() -> void: pass
