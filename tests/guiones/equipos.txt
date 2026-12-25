@@ -1,0 +1,31 @@
+cfg teams 2
+cfg rounds 2
+cfg bots 5
+cfg mode "colina"
+cfg arena "pinball"
+wait .4
+b 0 0
+wait 1.4
+b 0 6
+wait 1.4
+b 0,1,2 0
+b 0,1,2 0
+b 0,1,2 6
+b 2 14
+wait .3
+shot
+b 0 0
+wait 1.6
+shot
+wait 12
+print jugando
+shot
+wait 5
+shot
+eval main.match_.end_round(G.players[0])
+wait 1
+shot
+wait 3.0
+shot
+wait 1
+shot

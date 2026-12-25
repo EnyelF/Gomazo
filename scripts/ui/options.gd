@@ -1,0 +1,40 @@
+extends Screen
+## Opciones. Los cambios se aplican al instante.
+var from_pause := false; var bump := 0.0
+var rows := [["quality", "CALIDAD", ["BAJA", "MEDIA", "ALTA"], "Baja para PC viejas. Alta suaviza bordes y sombras."], ["music", "MÚSICA", 10, ""], ["sfx", "EFECTOS", 10, ""], ["fullscreen", "PANTALLA COMPLETA", null, ""], ["rumble", "VIBRACIÓN", null, "Solo en controles que la tienen."], ["shake", "TEMBLOR DE CÁMARA", null, ""], ["more_pads", "MÁS DE 4 CONTROLES XBOX", null, "Windows limita los controles de Xbox a 4. Actívalo si conectas 5 o más. El juego se reinicia al volver."]]
+func opened() -> void: if from_pause: rows.pop_back()
+func act(_d: int, a: String) -> void:
+	match a:
+		"up": sel = posmod(sel - 1, rows.size() + 1); snd()
+		"down": sel = posmod(sel + 1, rows.size() + 1); snd()
+		"left": _ch(-1)
+		"right": _ch(1)
+		"jump":
+			if sel == rows.size(): _bye()
+			else: _ch(1, true)
+		"head", "start": _bye()
+func _bye() -> void:
+	snd("ui_back"); Game.save_cfg()
+	if not from_pause and main.relaunch(): return
+	main.back(self)
+func hover(i) -> void: if i >= 0 and sel != i: sel = i
+func click(i) -> void: sel = i; act(0, "jump")
+func _ch(d: int, wrap := false) -> void:
+	if sel >= rows.size(): return
+	var k: String = rows[sel][0]; var v = Game.opt[k]; bump = 1
+	if v is bool: v = not v
+	else: var mx: int = rows[sel][2] if rows[sel][2] is int else rows[sel][2].size() - 1; v = posmod(v + d, mx + 1) if wrap or not rows[sel][2] is int else clampi(v + d, 0, mx)
+	Game.opt[k] = v; snd()
+	if k in ["music", "sfx"]: Sfx.volumes()
+	if k in ["quality", "fullscreen"]: Game.apply_video()
+	if k == "sfx": Sfx.play("ui_ok")
+	if k == "rumble" and v: for q in Pads.connected(): Pads.rumble(q, .7, .7, .25)
+func step(dt: float) -> void: bump = maxf(0, bump - dt * 5)
+func paint() -> void:
+	draw_rect(Rect2(0, 0, W, H), Color("#0f6b58")) if from_pause else Kit.stripes(self, size, Color("#0f6b58"), Color("#127863"), t); title("OPCIONES")
+	for i in rows.size():
+		var r = rows[i]; var on := sel == i; var y := 200.0 + i * 92; var bx := Rect2(360, y, 1200, 78); Kit.rrect(self, bx, Kit.CREAM if on else Color("#0a4d40"), 20, 5 if on else 0, Kit.YEL, 7); Kit.text(self, Kit.ui(), Vector2(405, y + 39), r[1], 36, Kit.INK if on else Kit.CREAM, 0, Kit.INK, -1); hot.append([bx, i]); var v = Game.opt[r[0]]
+		if r[2] is int: for n in 10: Kit.candy(self, Vector2(1050 + n * 47, y + 39), 13 * (1 + (.35 * bump if on and n == v - 1 else 0.0)), Kit.RED if on else Kit.YEL, n < v)
+		else: Kit.text(self, Kit.big(), Vector2(1262, y + 39), ("SÍ" if v else "NO") if v is bool else r[2][v], int(34 * (1 + bump * .12 * float(on))), Kit.RED if on else Kit.YEL, 0 if on else 6)
+	var on2 := sel == rows.size(); var b := Rect2(710, 200 + rows.size() * 92 + 12, 500, 92); Kit.wrapper(self, b, Kit.RED if on2 else Kit.RED.darkened(.35), 14); Kit.text(self, Kit.big(), b.get_center(), "VOLVER", 42, Kit.CREAM, 12); hot.append([b, rows.size()])
+	if sel < rows.size() and rows[sel][3] != "": Kit.text(self, Kit.ui(), Vector2(960, 1010), rows[sel][3], 32, Kit.CREAM, 8)

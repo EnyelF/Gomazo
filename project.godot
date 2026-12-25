@@ -1,0 +1,53 @@
+config_version=5
+
+[application]
+config/name="¡GOMAZO!"
+config/version="1.1.0"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://main.tscn"
+boot_splash/bg_color=Color(0.169, 0.071, 0.188, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Gomazo"
+
+[autoload]
+Game="*res://scripts/game.gd"
+Pads="*res://scripts/pads.gd"
+Sfx="*res://scripts/sfx.gd"
+Portraits="*res://scripts/ui/portraits.gd"
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[physics]
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+common/max_physics_steps_per_frame=4
+3d/default_gravity=16.0
+jolt_physics_3d/simulation/velocity_steps=10
+jolt_physics_3d/simulation/position_steps=4
+jolt_physics_3d/limits/max_bodies=2048
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=false
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+environment/defaults/default_clear_color=Color(0.169, 0.071, 0.188, 1)
+
+[debug]
+gdscript/warnings/untyped_declaration=0
+gdscript/warnings/integer_division=0
+gdscript/warnings/shadowed_variable=0
+gdscript/warnings/shadowed_variable_base_class=0
+gdscript/warnings/unused_parameter=0
+gdscript/warnings/narrowing_conversion=0
+gdscript/warnings/confusable_local_declaration=0

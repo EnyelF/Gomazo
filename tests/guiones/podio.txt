@@ -1,0 +1,38 @@
+cfg teams 0
+cfg rounds 1
+cfg bots 4
+cfg arena "disco"
+wait .4
+b 0 0
+wait 1.4
+shot
+b 0 12
+b 0 14
+wait .3
+b 0 6
+wait 1.4
+b 0,1 0
+wait .3
+shot
+b 0,1 0
+b 0,1 6
+wait .3
+b 0 0
+wait 2
+print jugando
+eval main.match_.end_round(G.players[1])
+wait 4
+eval main.match_._fight(0.01)
+eval main.match_.end_round(G.players[1])
+wait .8
+shot
+wait 4.4
+print fin
+shot
+wait 1.5
+shot
+b 0 14
+b 0 0
+wait 1.6
+print revancha-lobby
+shot

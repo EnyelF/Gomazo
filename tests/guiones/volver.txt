@@ -1,0 +1,33 @@
+# en cada menú: captura y vuelve con un botón distinto (B, SELECT, ESC, ratón)
+wait .5
+b 0 0
+wait 1.6
+shot
+b 0 1
+wait 1.6
+print B_en_reglas
+b 0 0
+wait 1.6
+b 0 4
+wait 1.6
+print SELECT_en_reglas
+b 0 0
+wait 1.6
+key Escape
+wait 1.6
+print ESC_en_reglas
+b 0 0
+wait 1.6
+mouse 180 82
+wait 1.6
+print RATON_en_reglas
+b 0 0
+wait 1.6
+b 0 6
+wait 1.6
+b 0 0
+wait .4
+shot
+mouse 180 82
+wait 1.6
+print RATON_en_personajes

@@ -1,0 +1,31 @@
+cfg bots 3
+cfg arena "volcan"
+wait .4
+b 0 0
+wait 1.6
+b 0 6
+wait 1.6
+b 0 0 2
+b 0 6
+wait .5
+b 0 0
+wait 2
+print jugando
+wait 4
+b 0 6
+wait .6
+shot
+b 0 12
+b 0 0
+wait .6
+shot
+b 0 1
+wait .6
+shot
+mouse 180 82
+wait .6
+print cerro_pausa
+eval main.over.size()
+eval main.get_tree().paused
+wait 2
+shot

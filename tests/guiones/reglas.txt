@@ -1,0 +1,22 @@
+wait .5
+key Enter
+wait 1.6
+shot
+key Down
+key Down
+key Down
+key Right
+wait .4
+shot
+key Right
+wait .4
+shot
+key Right
+wait .4
+shot
+key Right
+wait .4
+shot
+key Right
+wait .4
+shot

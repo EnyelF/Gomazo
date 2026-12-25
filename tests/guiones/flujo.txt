@@ -1,0 +1,41 @@
+# partida completa con remate: ronda → remate elegido por una persona → ronda → remate de un bot (se salta con START) → resultados
+eval G.set_meta("con_remate",1)
+cfg teams 0
+cfg rounds 2
+cfg bots 3
+cfg arena "disco"
+wait .4
+b 0 0
+wait 1.4
+b 0 6
+wait 1.4
+b 0 0 2
+b 0 6
+wait .3
+b 0 0
+wait 2.4
+print jugando
+eval [main.match_.state, main.match_.round_n]
+wait 2.5
+eval main.match_.end_round(G.players[0])
+wait 5.5
+eval [main.match_.state, main.match_.stage.win.name, main.match_.stage.lose.name]
+shot
+b 0 2
+wait 1
+shot
+wait 3
+shot
+wait 10
+eval [main.match_.state, main.match_.round_n, main.match_.stage, main.match_.fighters.size(), main.match_.world.get_child_count()]
+shot
+wait 3
+eval [main.match_.state, main.match_.round_n]
+eval main.match_.end_round(G.players[0])
+wait 5.5
+eval [main.match_.state, main.match_.round_n]
+b 0 6
+wait 3
+print tras_saltar
+eval main.over.size()
+shot

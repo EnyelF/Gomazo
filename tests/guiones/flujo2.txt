@@ -1,0 +1,32 @@
+# deporte completo: gana un equipo de bots → remate automático → resultados
+eval G.set_meta("con_remate",1)
+cfg mode "futbol"
+cfg bots 3
+wait .4
+b 0 0
+wait 1.4
+shot
+b 0 6
+wait 1.4
+b 0 0 2
+shot
+b 0 6
+wait .3
+b 0 0
+wait 2.4
+eval [main.match_.state, main.match_.arena_id, G.players[0].team, G.players[1].team]
+wait 4
+eval main.match_.modo._score(1, 3)
+wait .7
+shot
+eval [main.match_.state, main.match_.modo.goals]
+eval main.match_.end_match(G.players[1])
+wait 5.5
+eval [main.match_.state, main.match_.stage.win.name, main.match_.stage.lose.name]
+wait 4
+shot
+wait 13
+print final
+shot
+wait 2
+shot

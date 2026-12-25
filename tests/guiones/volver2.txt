@@ -1,0 +1,20 @@
+wait .5
+b 0 12
+b 0 0
+wait 1.6
+shot
+b 0 15
+wait .4
+b 0 14
+wait .5
+shot
+mouse 180 82
+wait 1.6
+print RATON_en_controles
+b 0 12 2
+b 0 0
+wait 1.6
+shot
+mouse 180 82
+wait 1.6
+print RATON_en_opciones

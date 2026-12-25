@@ -1,0 +1,20 @@
+extends Screen
+const IT := [["seguir", "CONTINUAR"], ["controls", "CONTROLES Y ARMAS"], ["options", "OPCIONES"], ["lobby", "CAMBIAR JUGADORES"], ["title", "MENÚ PRINCIPAL"]]
+func act(_d: int, a: String) -> void:
+	match a:
+		"up": sel = posmod(sel - 1, IT.size()); snd()
+		"down": sel = posmod(sel + 1, IT.size()); snd()
+		"jump": click(sel)
+		"start", "head": snd("ui_back"); main.close(self)
+func hover(i) -> void: if sel != i: sel = i; snd()
+func click(i) -> void:
+	snd("ui_ok")
+	match IT[i][0]:
+		"seguir": main.close(self)
+		"lobby", "title": main.go(IT[i][0])
+		_: main.overlay(IT[i][0])
+func paint() -> void:
+	draw_rect(Rect2(0, 0, W, H), Color(Kit.INK, .66 * minf(1, t * 6))); var k := Kit.back(t * 4); var pr := Rect2(960 - 380 * k, 170, 760 * k, 740); Kit.wrapper(self, pr, Color("#5a2a80"), 17); if k < .6: return
+	Kit.text(self, Kit.big(), Vector2(960, 250), "PAUSA", 84, Kit.YEL, 24)
+	if main.lost != "": Kit.text(self, Kit.ui(), Vector2(960, 326), "Se desconectó el control de %s. Vuelve a conectarlo." % main.lost, 27, Kit.YEL, 8)
+	for i in IT.size(): var on := sel == i; var r := Rect2(960 - 290, 368 + i * 102, 580, 80); Kit.wrapper(self, r, [Kit.MINT, Kit.PURP, Kit.SKY, Kit.PINK, Kit.RED][i] if on else Color("#3d1a58"), 12); Kit.text(self, Kit.big(), r.get_center(), IT[i][1], 34 if on else 30, Kit.CREAM, 11); hot.append([r, i])

@@ -1,0 +1,16 @@
+# caché de Godot (se regenera al abrir el proyecto)
+.godot/
+# ejecutables y zips exportados
+builds/
+salida/*
+!salida/.gdignore
+# caché de Python
+__pycache__/
+*.pyc
+# claves y configuración local
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+export_credentials.cfg

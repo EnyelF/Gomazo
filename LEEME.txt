@@ -1,0 +1,69 @@
+¡GOMAZO! 1.1  -  pelea de gomitas para 2 a 8 jugadores en una misma PC
+==================================================================
+
+COMO JUGAR
+1. Descomprime el zip y abre GOMAZO.exe (no hay que instalar nada).
+2. Si Windows muestra "Windows protegió su PC": Más información > Ejecutar de
+   todas formas. Aparece porque el programa no tiene firma digital comercial.
+3. JUGAR > elige las reglas > cada jugador presiona SALTAR para unirse, elige
+   personaje, escribe su nombre con el teclado en pantalla y marca LISTO.
+4. Si faltan jugadores, presiona TIRAR EL ARMA (Y / triángulo) en esa pantalla
+   para sumar bots.
+
+CONTROLES           Xbox        PlayStation   Teclado 1    Teclado 2
+Mover               Palanca     Palanca       W A S D      Flechas
+Saltar              A           X             Espacio      Enter
+Golpear/usar arma   X           Cuadrado      F            K
+Cabezazo            B           Círculo       H            J
+Agarrar / soltar    RT          R2            G            L
+Tirar el arma       Y           Triángulo     R            O
+Pausa               Menú        Options       Esc          Borrar
+Volver (menús)      B / View    Círculo       Esc          Esc
+                    También se puede hacer clic en VOLVER, arriba a la izquierda.
+
+- PATADA VOLADORA: salta y presiona GOLPEAR en el aire. Si conecta, es crítico.
+- SÚPER GOMAZO: cada golpe acertado llena la barra amarilla que está bajo tu
+  nombre. Cuando dice ¡SÚPER!, el próximo puño manda a volar a cualquiera.
+- AGARRAR: un toque frente a una caja, barril, silla, yunque, TNT o rival lo
+  levanta. GOLPEAR lo lanza y AGARRAR otra vez lo suelta. También sirve para
+  trepar o colgarte del borde.
+- Si te atrapan, te congelan o te noquean: SALTAR muchas veces para zafar.
+- Si te eliminan, vuelves como fantasma y puedes tirar tomates.
+- REMATE: cuando cae el último rival, el ganador tiene 6 segundos para elegir
+  una gomalidad. Hay cinco, una por botón. Se salta con PAUSA y se puede
+  desactivar en las reglas (REMATE FINAL).
+
+MODOS
+- Último en pie: gana la ronda el último que quede sobre la arena.
+- Rey de la colina: quédate solo dentro del círculo dorado hasta sumar 20 s.
+- Papa caliente: pega para pasarle la bomba a otro antes de que explote.
+- Roba la corona: quien la lleva suma tiempo; un buen golpe se la hace soltar.
+  En colina y corona, si la ronda se alarga, el tiempo vale doble y luego x4.
+- Fútbol: GOLPEAR patea, el CABEZAZO la levanta y la PATADA VOLADORA es un
+  cañonazo. Agarrar la pelota con las manos es falta.
+- Básquet: AGARRA la pelota, salta y lanza con GOLPEAR en lo más alto. De lejos
+  vale 3 y cerca del aro es clavada.
+- Hockey: como el fútbol, pero sobre hielo y con disco.
+Los deportes se juegan en 2 equipos. En las reglas también se elige el TAMAÑO
+de la arena: en automático crece según cuántos jueguen.
+
+CONECTAR CONTROLES
+- USB: enchufar y listo, también con el juego abierto.
+- Bluetooth: empareja el control en Configuración > Bluetooth de Windows.
+- Genéricos: si el juego no reconoce el modelo, abre solo un asistente que pide
+  cada botón una vez y lo recuerda. Si los botones quedaron cruzados:
+  CONTROLES > mantener un botón 2 segundos para volver a configurarlo.
+- Muchos genéricos tienen un interruptor o combinación para el modo "X-Input"
+  o "PC"; si no aparece, prueba ese modo.
+- Más de 4 controles de Xbox: OPCIONES > MÁS DE 4 CONTROLES XBOX > SÍ.
+  Windows limita ese tipo de control a 4 y esta opción evita el límite.
+- Si un control se desconecta, el juego se pausa y se lo devuelve a su dueño
+  cuando vuelve.
+
+SI VA LENTO
+OPCIONES > CALIDAD > BAJA. Necesita Windows 10 u 11 de 64 bits y una placa de
+video (o gráficos integrados) con OpenGL 3.3.
+
+ARCHIVOS
+Las opciones y los nombres se guardan en %APPDATA%\Gomazo.
+Licencias del motor y las tipografías: LICENCIAS.txt

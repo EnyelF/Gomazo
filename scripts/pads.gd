@@ -1,0 +1,142 @@
+extends Node
+## Entrada para hasta 8 jugadores: controles (Xbox, PlayStation, genéricos USB/Bluetooth) y 2 personas en el teclado.
+## Cada dispositivo se identifica con un número: 0..15 = control, -1 = teclado izquierdo, -2 = teclado derecho.
+
+signal action(dev: int, act: String)      # pulsación nueva (incluye left/right/up/down con repetición)
+signal raw(dev: int, ev: InputEvent)      # evento crudo, para el asistente de configuración
+signal pads_changed()
+
+const ACTS := ["jump", "punch", "head", "grab", "drop", "start", "select"]
+const ACT_NAMES := {"jump": "SALTAR", "punch": "GOLPEAR / USAR ARMA", "head": "CABEZAZO / PATADA", "grab": "AGARRAR", "drop": "SOLTAR ARMA", "start": "PAUSA"}
+const DEF := {"jump": [["b", 0]], "head": [["b", 1]], "punch": [["b", 2]], "drop": [["b", 3]], "select": [["b", 4]], "start": [["b", 6]],
+	"grab": [["b", 9], ["b", 10], ["a", 4, 1], ["a", 5, 1]], "left": [["a", 0, -1], ["b", 13]], "right": [["a", 0, 1], ["b", 14]], "up": [["a", 1, -1], ["b", 11]], "down": [["a", 1, 1], ["b", 12]]}
+const KEYS := {
+	-1: {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "jump": KEY_SPACE, "punch": KEY_F, "head": KEY_H, "grab": KEY_G, "drop": KEY_R, "start": KEY_ESCAPE, "select": KEY_TAB},
+	-2: {"left": KEY_LEFT, "right": KEY_RIGHT, "up": KEY_UP, "down": KEY_DOWN, "jump": KEY_ENTER, "punch": KEY_K, "head": KEY_J, "grab": KEY_L, "drop": KEY_O, "start": KEY_BACKSPACE, "select": KEY_DELETE}}
+
+class Ctrl:
+	var move := Vector2.ZERO
+	var held := {}
+	var just := {}
+	var mash := 0
+	func press(a: String) -> void: just[a] = true; held[a] = true
+	func hit(a: String) -> bool:
+		if just.get(a, false): just[a] = false; return true
+		return false
+	func on(a: String) -> bool: return held.get(a, false)
+
+var ctrl := {}           # dev -> Ctrl
+var last := -9           # último dispositivo usado (para dibujar el botón correcto en los menús)
+var custom := {}         # guid -> mapa propio
+var _ax := {}            # dev -> {eje: valor}
+var _dig := {}           # dev -> {acción: bool}
+var _rep := {}           # dev -> [acción, tiempo]
+var muted := {}          # dispositivos cuyo mapa se está configurando
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS; process_physics_priority = -100
+	Input.joy_connection_changed.connect(func(d, on):
+		if not on: reset(d); ctrl.erase(d)
+		pads_changed.emit())
+
+func get_ctrl(dev: int) -> Ctrl:
+	if not ctrl.has(dev): ctrl[dev] = Ctrl.new()
+	return ctrl[dev]
+
+var fake = null   # solo para pruebas: {número: guid}
+func connected() -> Array: return Input.get_connected_joypads() if fake == null else fake.keys()
+
+func guid(dev: int) -> String: return fake.get(dev, "") if fake != null else Input.get_joy_guid(dev) if Input.get_connected_joypads().has(dev) else ""
+
+func map_of(dev: int) -> Dictionary: return custom.get(guid(dev), DEF)
+
+## Un control sin mapa conocido puede tener los botones cruzados: conviene configurarlo.
+func needs_setup(dev: int) -> bool: return dev >= 0 and not custom.has(guid(dev)) and not Input.is_joy_known(dev)
+
+## "xbox", "ps", "gen" o "key": define qué dibujo de botón se muestra.
+func kind(dev: int) -> String:
+	if dev < 0: return "key"
+	if dev >= 100: return ["xbox", "ps"][dev - 100]      # muestra para la pantalla de ayuda
+	if custom.has(guid(dev)): return "gen"
+	var n := Input.get_joy_name(dev).to_lower()
+	for k in ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony", "wireless controller"]:
+		if k in n and not "xbox" in n: return "ps"
+	return "xbox"
+
+func xinput_count() -> int:
+	var c := 0
+	for d in connected():
+		if Input.get_joy_info(d).has("xinput_index"): c += 1
+	return c
+
+func _put(dev: int, a: String, on: bool) -> void:
+	if not _dig.has(dev): _dig[dev] = {}
+	if _dig[dev].get(a, false) == on: return
+	_dig[dev][a] = on; var c := get_ctrl(dev); c.held[a] = on
+	if on:
+		c.just[a] = true; c.mash += 1; last = dev; action.emit(dev, a)
+		if a in ["left", "right", "up", "down"]: _rep[dev] = [a, 0.38]
+	elif _rep.has(dev) and _rep[dev][0] == a: _rep.erase(dev)
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey:
+		if ev.echo: return
+		for d in KEYS:
+			for a in KEYS[d]:
+				if KEYS[d][a] == ev.physical_keycode or (ev.physical_keycode == 0 and KEYS[d][a] == ev.keycode): _put(d, a, ev.pressed)
+			var g: Dictionary = _dig.get(d, {}); get_ctrl(d).move = Vector2(float(g.get("right", false)) - float(g.get("left", false)), float(g.get("down", false)) - float(g.get("up", false))).limit_length()
+	elif ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+		var d := ev.device; raw.emit(d, ev)
+		if muted.has(d): return
+		if not _ax.has(d): _ax[d] = {}
+		var m := map_of(d)
+		if ev is InputEventJoypadMotion: _ax[d][ev.axis] = ev.axis_value
+		for a in m:
+			for b in m[a]:
+				var mine: bool = (ev is InputEventJoypadButton and b[0] == "b" and b[1] == ev.button_index) or (ev is InputEventJoypadMotion and b[0] == "a" and b[1] == ev.axis)
+				if mine: _refresh(d, a, m[a], ev, b)
+		var mv := Vector2(_axis(d, m["right"], m["left"]), _axis(d, m["down"], m["up"]))
+		if mv.length() < 0.25: mv = Vector2.ZERO
+		var g2: Dictionary = _dig.get(d, {})
+		if mv == Vector2.ZERO: mv = Vector2(float(g2.get("right", false)) - float(g2.get("left", false)), float(g2.get("down", false)) - float(g2.get("up", false)))
+		get_ctrl(d).move = mv.limit_length()
+
+var _btn := {}
+func _refresh(d: int, a: String, binds: Array, ev: InputEvent, _b: Array) -> void:
+	if ev is InputEventJoypadButton: _btn[Vector2i(d, ev.button_index)] = ev.pressed
+	var on := false; var was: bool = _dig.get(d, {}).get(a, false)
+	for b in binds:
+		if b[0] == "b": on = on or _btn.get(Vector2i(d, b[1]), false)
+		else: on = on or float(_ax[d].get(b[1], 0.0)) * b[2] > (0.35 if was else 0.55)
+	_put(d, a, on)
+
+func _axis(d: int, pos: Array, neg: Array) -> float:
+	var v := 0.0
+	for b in pos:
+		if b[0] == "a": v += maxf(0.0, float(_ax[d].get(b[1], 0.0)) * b[2])
+	for b in neg:
+		if b[0] == "a": v -= maxf(0.0, float(_ax[d].get(b[1], 0.0)) * b[2])
+	return v
+
+func _process(dt: float) -> void:
+	var rdt := dt / maxf(Engine.time_scale, 0.01)
+	for d in _rep.keys():
+		_rep[d][1] -= rdt
+		if _rep[d][1] <= 0.0: _rep[d][1] = 0.11; action.emit(d, _rep[d][0])
+
+## Olvida lo que estaba presionado (al cambiar el mapa de un control).
+func reset(dev: int) -> void:
+	_dig.erase(dev); _ax.erase(dev); _rep.erase(dev)
+	for k in _btn.keys(): if k.x == dev: _btn.erase(k)
+	if ctrl.has(dev): ctrl[dev].held.clear(); ctrl[dev].just.clear(); ctrl[dev].move = Vector2.ZERO
+func any_pressed(dev: int) -> bool:
+	for k in _btn: if k.x == dev and _btn[k]: return true
+	return false
+func active(dev: int) -> bool: return any_pressed(dev) or get_ctrl(dev).move != Vector2.ZERO
+
+func flush() -> void:
+	for d in ctrl: ctrl[d].just.clear()
+
+func rumble_all(weak: float, strong: float, t: float) -> void: for p in Game.players: if not p.bot: rumble(p.dev, weak, strong, t)
+func rumble(dev: int, weak: float, strong: float, t: float) -> void:
+	if dev >= 0 and Game.opt.rumble: Input.start_joy_vibration(dev, weak, strong, t)

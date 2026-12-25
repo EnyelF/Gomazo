@@ -1,0 +1,22 @@
+# pantalla de reglas con cada modo
+wait .4
+b 0 0
+wait 1.6
+b 0 14
+wait .5
+shot
+b 0 14 2
+wait .5
+shot
+b 0 14
+wait .5
+shot
+b 0 14
+wait .5
+shot
+b 0 14
+wait .5
+shot
+b 0 12 4
+wait .4
+shot
