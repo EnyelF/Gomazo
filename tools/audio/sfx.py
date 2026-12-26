@@ -311,6 +311,40 @@ def ruleta_tic(): d = .06; return sin(1500, d) * dec(d, 90) + sin(2600, d) * dec
 @s
 def ruleta_fin(): return rev(mix(*[at(bell(hz(n), .8, 5), i * .09) for i, n in enumerate(('G5', 'B5', 'D6', 'G6'))], *[at(brass(n, .55) * .11, .28) for n in ('G4', 'B4', 'D5')], thump(.25, 300, 90, 18)), .6, .25)
 
+# ---- 1.3: despertar, sujetar y minijuegos nuevos
+@s
+def combo_ok(): return mix(bell(880, .22, 16) * .8, pop_(900) * .5, bell(1760, .15, 26) * .3)
+@s
+def combo_mal(): d = .22; t = T(d); return lp(np.sign(sin(lin(d, (0, 190), (1, 120)))), 1400) * ad(d, .004, 14) * .7 + thump(d, 160, 80, 22) * .6
+@s
+def despierta(): return rev(mix(*[at(bell(hz(n), .5, 9) * .8, i * .06) for i, n in enumerate(('C5', 'E5', 'G5', 'C6'))], at(boing(.35, 330, .5, 16, 8) * .6, .10), at(thump(.2, 420, 160, 18) * .7, .22)), .4, .18)
+@s
+def forcejeo(): d = .16; t = T(d); f = lin(d, (0, 300), (.5, 420), (1, 340)); p = ph(f); return bp(np.sign(np.sin(p)) * .5 + noise(d) * .4, 500, 2600) * ad(d, .01, 20)
+@s
+def galleta_c(): return mix(crackle(.16, 14, 1200, 6500, 21) * 1.4, thump(.10, 220, 120, 40) * .5)
+@s
+def galleta_r(): return rev(mix(crackle(.32, 40, 700, 5500, 22) * 1.7, thump(.24, 240, 70, 17) * 1.1, bp(noise(.2), 900, 3600) * dec(.2, 30) * 1.0), .25, .12)
+@s
+def pared(): d = 1.1; return mix(lp(noise(d), 380) * lin(d, (0, 0), (.4, 1), (1, 0)) * 2.0, slide(.8, 120, 210, .05) * .5, wh(d, 200, 900, 2, .6) * .7)
+@s
+def plaf(): d = .34; return sat(mix(bp(noise(.16), 500, 4200) * dec(.16, 32) * 1.9, thump(d, 260, 60, 13) * 1.2, at(boing(.3, 150, .4, 15, 10) * .5, .05)), 2.2)
+@s
+def dulce_in(): return rev(mix(pop_(760) * .8, at(bell(hz('B5'), .35, 13) * .7, .04), at(bell(hz('E6'), .4, 11) * .6, .10)), .3, .12)
+@s
+def robo(): return mix(*[at(bell(hz(n), .22, 18) * .7, i * .055) for i, n in enumerate(('G5', 'Eb5', 'C5', 'A4'))], wh(.25, 1800, 500, 2) * .5)
+@s
+def carrito(): return mix(*[at(thump(.07, 300, 170, 45) * .6 + bp(noise(.07), 1500, 5000) * dec(.07, 80) * .5, t) for t in (0, .09)], at(bell(2300, .15, 30) * .12, .05))
+@s
+def pato_n(): b = voz(.17, [(0, 300), (.3, 360), (1, 290)], [(0, 'e'), (.5, 'a'), (1, 'a')], [(0, 0), (.1, 1), (.7, .8), (1, 0)], rough=.9, shift=1.15, tilt=.4); return mix(b, thump(.15, 200, 90, 22) * .5)
+@s
+def pato_s(): b = voz(.62, [(0, 260), (.15, 400), (.5, 350), (1, 210)], [(0, 'e'), (.2, 'a'), (1, 'a')], [(0, 0), (.05, 1), (.75, .9), (1, 0)], rough=1.3, shift=.85, tilt=.3); return rev(sat(mix(b * 1.6, thump(.5, 200, 50, 8) * 1.1), 1.8), .5, .22)
+@s
+def pato_r(): d = .42; t = T(d); return rev(mix(sin(np.geomspace(2600, 180, len(t)) * (1 + .06 * np.sin(2 * np.pi * 45 * t))) * dec(d, 7), at(thump(.3, 420, 70, 13) * 1.1 + crackle(.2, 16, 1500, 7000, 23)[:int(.3 * SR)] * .8, .08)), .3, .15)
+@s
+def atrapa(): return rev(mix(bp(noise(.09), 700, 3500) * dec(.09, 45) * 1.8 + thump(.09, 330, 150, 34), *[at(bell(hz(n), .45, 10) * .7, .07 + i * .06) for i, n in enumerate(('E5', 'A5', 'C#6'))]), .35, .15)
+@s
+def quemado(): return rev(mix(sat(thump(.4, 460, 70, 11) * 1.3 + bp(noise(.4), 800, 5000) * dec(.4, 34) * 1.6, 2.2), at(crackle(.4, 30, 1500, 7000, 24) * .7, .05), at(slide(.4, 900, 260, .04) * .5, .08)), .35, .15)
+
 VO = {'jump': [(.17, [(0, 250), (1, 430)], [(0, 'u'), (.5, 'a'), (1, 'u')], {}), (.2, [(0, 280), (.6, 460), (1, 400)], [(0, 'o'), (1, 'e')], {})],
  'punch': [(.2, [(0, 330), (.3, 400), (1, 260)], [(0, 'i'), (.35, 'a'), (1, 'a')], dict(breath=.2)), (.18, [(0, 300), (1, 230)], [(0, 'u'), (.3, 'a'), (1, 'o')], dict(breath=.25))],
  'kick': [(.28, [(0, 320), (.4, 500), (1, 420)], [(0, 'i'), (.3, 'a'), (1, 'a')], dict(breath=.15)), (.26, [(0, 280), (.5, 460), (1, 300)], [(0, 'u'), (.3, 'a'), (1, 'i')], dict(breath=.15))],
@@ -319,7 +353,7 @@ VO = {'jump': [(.17, [(0, 250), (1, 430)], [(0, 'u'), (.5, 'a'), (1, 'u')], {}),
  'fear': [(.6, [(0, 420), (.2, 560), (.4, 480), (.6, 590), (.8, 500), (1, 560)], [(0, 'u'), (.2, 'a'), (1, 'a')], dict(rough=.35)), (.55, [(0, 500), (.25, 620), (.5, 520), (.75, 640), (1, 540)], [(0, 'i'), (.3, 'i'), (1, 'e')], dict(rough=.25))],
  'rage': [(.7, [(0, 150), (.4, 260), (1, 180)], [(0, 'o'), (.3, 'a'), (1, 'a')], dict(rough=1.0)), (.65, [(0, 180), (.5, 300), (1, 210)], [(0, 'e'), (.3, 'a'), (1, 'o')], dict(rough=.9))],
  'scream': [(1.25, [(0, 480), (.12, 720), (.5, 600), (1, 230)], [(0, 'u'), (.1, 'a'), (1, 'a')], dict(rough=.2)), (1.2, [(0, 420), (.15, 660), (.45, 700), (1, 210)], [(0, 'o'), (.15, 'a'), (.7, 'a'), (1, 'o')], dict(rough=.3))]}
-PK = {'agarra_pared': .5, 'escala': .30, 'resbala_mano': .45, 'dulce': .65, 'dulce_baja': .7, 'dulce_gana': .9, 'aletea': .45, 'gelatina': .6, 'choco': .75, 'viento': .6, 'jabon': .5, 'ruleta_tic': .4, 'ruleta_fin': .75, 'lift': .38, 'slip': .55, 'ko': .62, 'out': .7, 'ui_move': .4, 'ui_ok': .5, 'ui_back': .45, 'key': .5, 'tick': .5, 'whoosh': .5, 'whoosh_s': .42, 'jump': .45, 'land': .55, 'bigpunch': .97, 'boom': .97, 'whale': .97, 'grab': .5, 'servo': .35, 'beam': .5, 'ufo': .5, 'go': .55, 'balloon': .45, 'clack': .55, 'scratch': .6, 'knife': .6, 'hole': .8, 'lava': .7, 'paso': .30, 'paso_hielo': .28, 'swing_head': .5, 'swing_kick': .6, 'crit': .97, 'super_hit': .99, 'super_carga': .7, 'super_listo': .6, 'grab_obj': .6, 'suelta': .5, 'cuelga': .55, 'trepa': .5, 'zafa': .6, 'tira_arma': .5, 'tick_bomba': .55, 'martillo': .95, 'hoyo_t': .55, 'banana_t': .5, 'bumeran': .5, 'mecha': .45, 'bote': .6, 'red': .55, 'silbato': .5, 'gol': .9, 'uuh': .6, 'gong': .9, 'drama': .9, 'aplasta': .97, 'pop_grande': .95, 'desliza': .5, 'infla': .55, 'amistad': .6, 'estira': .7}
+PK = {'combo_ok': .5, 'combo_mal': .5, 'despierta': .7, 'forcejeo': .32, 'galleta_c': .34, 'galleta_r': .55, 'pared': .5, 'plaf': .85, 'dulce_in': .5, 'robo': .5, 'carrito': .3, 'pato_n': .6, 'pato_s': .9, 'pato_r': .8, 'atrapa': .8, 'quemado': .9, 'agarra_pared': .5, 'escala': .30, 'resbala_mano': .45, 'dulce': .65, 'dulce_baja': .7, 'dulce_gana': .9, 'aletea': .45, 'gelatina': .6, 'choco': .75, 'viento': .6, 'jabon': .5, 'ruleta_tic': .4, 'ruleta_fin': .75, 'lift': .38, 'slip': .55, 'ko': .62, 'out': .7, 'ui_move': .4, 'ui_ok': .5, 'ui_back': .45, 'key': .5, 'tick': .5, 'whoosh': .5, 'whoosh_s': .42, 'jump': .45, 'land': .55, 'bigpunch': .97, 'boom': .97, 'whale': .97, 'grab': .5, 'servo': .35, 'beam': .5, 'ufo': .5, 'go': .55, 'balloon': .45, 'clack': .55, 'scratch': .6, 'knife': .6, 'hole': .8, 'lava': .7, 'paso': .30, 'paso_hielo': .28, 'swing_head': .5, 'swing_kick': .6, 'crit': .97, 'super_hit': .99, 'super_carga': .7, 'super_listo': .6, 'grab_obj': .6, 'suelta': .5, 'cuelga': .55, 'trepa': .5, 'zafa': .6, 'tira_arma': .5, 'tick_bomba': .55, 'martillo': .95, 'hoyo_t': .55, 'banana_t': .5, 'bumeran': .5, 'mecha': .45, 'bote': .6, 'red': .55, 'silbato': .5, 'gol': .9, 'uuh': .6, 'gong': .9, 'drama': .9, 'aplasta': .97, 'pop_grande': .95, 'desliza': .5, 'infla': .55, 'amistad': .6, 'estira': .7}
 def one(n):
     import zlib, lib; lib.rng = np.random.default_rng(zlib.crc32(n.encode())); globals()['rng'] = lib.rng
     if n[:2] == 'v_': d, f, v, o = VO[n[2:-1]][int(n[-1])]; save(n, voz(d, f, v, E, **o), .75)

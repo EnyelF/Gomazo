@@ -1,4 +1,4 @@
-¡GOMAZO! 1.2  -  pelea de gomitas para 2 a 8 jugadores en una misma PC
+¡GOMAZO! 1.3  -  pelea de gomitas para 2 a 8 jugadores en una misma PC
 ==================================================================
 
 COMO JUGAR
@@ -24,45 +24,74 @@ Volver (menús)      B / View    Círculo       Esc          Esc
 - PATADA VOLADORA: salta y presiona GOLPEAR en el aire. Si conecta, es crítico.
 - SÚPER GOMAZO: cada golpe acertado llena la barra amarilla que está bajo tu
   nombre. Cuando dice ¡SÚPER!, el próximo puño manda a volar a cualquiera.
-- AGARRAR: un toque frente a una caja, barril, silla, yunque, TNT o rival lo
-  levanta. GOLPEAR lo lanza y AGARRAR otra vez lo suelta. También te salva si
+- AGARRAR COSAS: un toque frente a una caja, barril, silla, yunque o TNT la
+  levanta. GOLPEAR la lanza y AGARRAR otra vez la suelta. También te salva si
   alcanzas el borde al caer.
+- CARGAR A ALGUIEN: mantén AGARRAR para sujetarlo. Si está despierto hay que
+  aguantar un segundo y medio, y puede soltarse apretando SALTAR muchas veces;
+  si está noqueado se levanta enseguida. Con alguien encima se camina más lento,
+  y si tardas en lanzarlo se escapa.
+- NOQUEADO O CARGADO: arriba de tu personaje aparece una combinación de botones
+  al azar. Si la completas te levantas o te sueltas. Si te equivocas, empieza de
+  nuevo.
 - TREPAR: mantén AGARRAR y camina contra una pared más alta que tú. La palanca
   te mueve por ella, SALTAR toma impulso, SALTAR con la palanca hacia afuera te
   despega y CABEZAZO patea al que venga subiendo. El circulito junto a tu
-  nombre es la fuerza de las manos: descansa de pie para recuperarla. Se puede
-  trepar en todas las arenas, menos en los deportes.
-- Si te atrapan, te congelan o te noquean: SALTAR muchas veces para zafar.
+  nombre es la fuerza de las manos: descansa de pie para recuperarla. En las
+  canchas no se puede trepar.
+- Si te congelan o te atrapan con un arma: SALTAR muchas veces para zafar.
 - Si te eliminan, vuelves como fantasma y puedes tirar tomates.
-- REMATE: cuando cae el último rival, el ganador tiene 6 segundos para elegir
-  una gomalidad. Hay cinco, una por botón. Se salta con PAUSA y se puede
-  desactivar en las reglas (REMATE FINAL).
+- REMATE: al terminar, quien gana tiene 6 segundos para hacerle una gomalidad a
+  quien va en segundo puesto. Hay cinco, una por botón. Se salta con PAUSA y se
+  puede desactivar en las reglas (REMATE FINAL).
 
-MODOS
-- Último en pie: gana la ronda el último que quede sobre la arena.
+¡FIESTA! (el modo que viene elegido)
+Cada ronda toca un minijuego al azar, y cuando alguien gana viene uno distinto.
+No se repite ninguno hasta haberlos jugado todos. Los individuales se alternan
+con los de equipo; en estos, los equipos se arman solos y cambian cada vez (si
+son impares entra un SUPLENTE). Gana quien junte más rondas; si varios llegan a
+la vez, hay desempate. En las reglas, MINIJUEGOS permite dejar solo los
+individuales o solo los de equipo, y MODO permite jugar siempre al mismo.
+
+Antes de cada mapa, una pantalla explica en 10 segundos qué hay que hacer, con
+qué botones y quién juega con quién. Si todos presionan SALTAR empieza antes, y
+con PAUSA se salta.
+
+MINIJUEGOS INDIVIDUALES
+- Último en pie: gana el último que quede sobre la arena.
 - Rey de la colina: quédate solo dentro del círculo dorado hasta sumar 20 s.
 - Papa caliente: pega para pasarle la bomba a otro antes de que explote.
 - Roba la corona: quien la lleva suma tiempo; un buen golpe se la hace soltar.
-  En colina y corona, si la ronda se alarga, el tiempo vale doble y luego x4.
 - El dulce de la cima: trepa la torre de pastel, cuélgate del dulce volador con
-  AGARRAR y suma 15 segundos. No hace falta que sean seguidos. El dulce tiene
-  sus humores: baja hasta donde están los demás, gira, sube y baja, se unta de
-  mantequilla (SALTAR rápido para no resbalar) o vale doble. Colgado puedes
-  patear con GOLPEAR. Si te pegan fuerte, lo sueltas. Además sube chocolate,
-  ruedan bolas de chicle, sopla viento, salen gelatinas para rebotar y a veces
-  una capa queda enjabonada y no se puede trepar.
+  AGARRAR y suma 15 segundos. El dulce baja, gira, se unta de mantequilla
+  (SALTAR rápido para no resbalar) o vale doble. Colgado puedes patear con
+  GOLPEAR, y si te pegan fuerte lo sueltas.
+- Lluvia de dulces: júntalos con solo tocarlos. Los golpes hacen que se caigan.
+- Piso de galleta: la galleta que pisas se rompe. No te quedes quieto.
+- ¡Pared a la vista!: ponte frente al hueco o salta la parte baja.
+- Un, dos, tres... ¡pato!: llega a la meta, pero quieto cuando el pato mira.
+- Sube el chocolate: trepa la torre antes de que el chocolate te alcance.
+
+MINIJUEGOS EN EQUIPO
 - Fútbol: GOLPEAR patea, el CABEZAZO la levanta y la PATADA VOLADORA es un
   cañonazo. Agarrar la pelota con las manos es falta.
 - Básquet: AGARRA la pelota, salta y lanza con GOLPEAR en lo más alto. De lejos
   vale 3 y cerca del aro es clavada.
 - Hockey: como el fútbol, pero sobre hielo y con disco.
-Los deportes se juegan en 2 equipos. En las reglas también se elige el TAMAÑO
-de la arena: en automático crece según cuántos jueguen.
+- Guerra de pintura: camina para pintar el piso de tu color. Los baldes salpican.
+- Quemados: agarra una pelota y lánzala. Cada quien aguanta dos pelotazos; si
+  presionas AGARRAR justo a tiempo la atrapas, y pierde quien la lanzó.
+- Robo de dulces: lleva dulces gigantes a tu círculo y roba los del rival.
+- Empuja el carrito: avanza hacia el lado rival si tu equipo tiene más gente
+  cerca.
+
+En las reglas también se elige el TAMAÑO de la arena: en automático crece según
+cuántos jueguen.
 
 RULETA DE SORPRESAS
 Antes de la ronda puede salir una regla loca para todos: gravedad lunar, turbo,
 cabezones, golpes dobles, pies de resorte, piso enjabonado, se corta la luz y
-otras más. Funciona en todos los modos. En las reglas se elige A VECES, EN CADA
+otras más. Funciona en todos los minijuegos. En las reglas se elige A VECES, EN CADA
 RONDA o NO.
 
 CONECTAR CONTROLES

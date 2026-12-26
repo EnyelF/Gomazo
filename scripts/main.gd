@@ -71,6 +71,7 @@ func back(s: Screen) -> void:
 	else: go("title")
 func _act(_d: int, a: String) -> void: if a == "start" and cur == "match" and not busy and over.is_empty() and match_ and not get_tree().paused:
 		if match_.stage: match_.stage.skip()
+		elif match_.state in ["info", "arma"]: match_.skip_info()
 		else: pause()
 func pause() -> void: get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; Sfx.play("ui_ok"); open(make("pause"))
 func _pads() -> void:

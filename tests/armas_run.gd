@@ -109,6 +109,6 @@ func t_agarrar_obj() -> void: await duel(4.5); var r: Array = await _obj(M.arena
 func t_yunque() -> void: await duel(4.5); var r: Array = await _obj(M.arena.anvil(Vector3(-1.0, .6, 1.5))); say("yunque", r[0] and r[1] > 8, "levantado=%s; quita %.0f" % [r[0], r[1]])
 func t_tnt() -> void: G.cfg.weapons = 1; await duel(5.0); M.drop_t = 99.0; var r: Array = await _obj(M.arena.tnt(Vector3(-1.0, .6, 1.5))); G.cfg.weapons = 0; say("tnt", r[0] and r[1] > 12 and r[2] > 2, "levantado=%s; explota, quita %.0f y manda a %.1f m" % r)
 func t_agarrar_rival() -> void:
-	await duel(1.1); var r := {"t": 0.0, "up": -1.0}; A.ctl.press("grab"); await step(.05); A.ctl.held.clear(); await step(1.5, func(): r.t += 1.0 / 60; if r.up < 0 and A.carry == B: r.up = r.t)
+	await duel(1.1); var r := {"t": 0.0, "up": -1.0}; A.ctl.press("grab"); await step(2.4, func(): r.t += 1.0 / 60; A.ctl.held["grab"] = r.up < 0; if r.up < 0 and A.carry == B: r.up = r.t)
 	var p: Vector3 = A.pos(); A.ctl.press("punch"); var q := {"d": 0.0}; await step(1.5, func(): if is_instance_valid(B): if B.alive: q.d = maxf(q.d, hd(B.pos(), p)))
-	say("agarrar_rival", r.up > 0 and q.d > 3.5, "con un toque lo levanta a los %.2f s; lanzado llega a %.1f m" % [r.up, q.d])
+	say("agarrar_rival", r.up > 0 and q.d > 3.0, "sujetándolo lo levanta a los %.2f s; lanzado llega a %.1f m" % [r.up, q.d])

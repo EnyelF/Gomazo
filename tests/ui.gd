@@ -2,7 +2,7 @@ extends SceneTree
 # Recorre el juego real con 8 controles simulados. args: lista de pasos "botón dispositivo" en un guion. Saca capturas.
 var G; var main; var shot := 0; var out := "/tmp/ui_" + OS.get_environment("OUT")
 func _init() -> void:
-	await process_frame; G = root.get_node("Game"); G.test = true; G.cfg.sorpresa = 0; var a := OS.get_cmdline_user_args(); seed(3)
+	await process_frame; G = root.get_node("Game"); G.test = true; G.cfg.sorpresa = 0; G.cfg.mode = "clasico"; var a := OS.get_cmdline_user_args(); seed(3)
 	if DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = false
 	main = load("res://main.tscn").instantiate(); root.add_child(main); await wait(.3)
 	for step in FileAccess.get_file_as_string(a[0]).split("\n"):

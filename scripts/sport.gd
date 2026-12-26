@@ -1,9 +1,12 @@
 class_name Sport extends Modo
 ## Fútbol, básquet y hockey: pelota, tantos, reloj, gol de oro y saque del medio.
-var ball: Ball; var goals := [0, 0]; var clock := 180.0; var golden := false; var ph := "juego"; var pt := 0.0; var kind := ""; var prev := Vector3.ZERO; var last_t := -1; var hold_t := 0.0; var over := false; var secs := 99; var roles := {}; var role_t := 0.0; var pop := [0.0, 0.0]; var freed := 0.0
+var ball: Ball; var goals := [0, 0]; var ph := "juego"; var pt := 0.0; var kind := ""; var prev := Vector3.ZERO; var last_t := -1; var hold_t := 0.0; var over := false; var roles := {}; var role_t := 0.0; var pop := [0.0, 0.0]; var freed := 0.0
 func respawns() -> bool: return true
+func side_score() -> Array: return goals
+func clock_tx() -> String: return "A %d" % Game.goal() if not golden else "EL PRÓXIMO GANA"
+func value_tx(p) -> String: var n := int(p.kth); return "%d %s" % [n, ("punto" if kind == "basquet" else "gol") if n == 1 else ("puntos" if kind == "basquet" else "goles")]
 func start() -> void:
-	kind = m.mode; clock = Game.MODES[kind].time; for p in Game.players: p.score = 0
+	kind = m.mode; clock = Game.MODES[kind].ptime if m.party else Game.MODES[kind].time; if not m.party: for p in Game.players: p.score = 0
 	new_ball(3.0)
 func new_ball(h := 6.0, p := Vector3.ZERO) -> void:
 	if ball and is_instance_valid(ball): _loose(); ball.queue_free()
@@ -45,7 +48,9 @@ func tick(dt: float) -> void:
 	prev = p
 func _hoops(dt: float, p: Vector3) -> void:
 	var h := holder()
-	if h: hold_t += dt; if hold_t > 9.0: hold_t = 0.0; Fx.word(h.head_pos() + Vector3(0, 1.2, 0), "¡SUÉLTALA!", Color("#ff3355"), 1.0); Sfx.play("silbato", null, 0, -6); h._drop_carry(-h.facing * 3.0 + Vector3.UP * 4.0); h.hang_cd = 1.2; h.grab_latch = 0.0
+	if h:
+		hold_t += dt
+		if hold_t > 9.0: hold_t = 0.0; Fx.word(h.head_pos() + Vector3(0, 1.2, 0), "¡SUÉLTALA!", Color("#ff3355"), 1.0); Sfx.play("silbato", null, 0, -6); h._drop_carry(-h.facing * 3.0 + Vector3.UP * 4.0); h.hang_cd = 1.2; h.grab_latch = 0.0
 	else: hold_t = 0.0
 	if ball.has_meta("held"): return
 	for tm in 2:
@@ -55,8 +60,8 @@ func _hoops(dt: float, p: Vector3) -> void:
 func _score(team: int, n: int, at := Vector3.INF) -> void:
 	goals[team] += n; pop[team] = 1.0; last_t = team; var who: Fighter = ball.last if is_instance_valid(ball.last) else null; var own := false
 	if who and who.pd.team != team: var pv: Fighter = ball.prev if is_instance_valid(ball.prev) else null; own = kind != "basquet" and not (pv and pv.pd.team == team); if not own and pv: who = pv
-	for p in Game.players: if p.team == team: p.score = goals[team]
-	if who and not own: who.pd.stats.goals += n
+	if not m.party: for p in Game.players: if p.team == team: p.score = goals[team]
+	if who and not own: who.pd.stats.goals += n; who.pd.kth += n
 	var c: Color = Game.TEAMS[team].col; var p := at if at != Vector3.INF else ball.global_position; Fx.burst(p, c, 34, 11, .22, 1.0); Fx.ring(p, c.lightened(.3), 3.2, .5); Fx.sphere_wave(p, c, 2.8, .45); m.shake(.6); m.arena.cheer = 1.3; Sfx.play("aro_s" if kind == "basquet" else "red"); Sfx.play("gol", null, 0.0, 0.0 if kind != "basquet" or n == 3 or goals[team] >= Game.goal() else -8.0); Pads.rumble_all(.5, .5, .3)
 	over = golden or goals[team] >= Game.goal()
 	m.hud.goal(team, ("¡EN CONTRA!" if own else ("¡TRIPLE!" if n == 3 else ("¡DOBLE!" if kind == "basquet" else "¡GOOOL!"))), who.pd.name if who else "")
@@ -70,9 +75,7 @@ func _kickoff() -> void:
 			if f.carry: f._drop_carry(Vector3.ZERO)
 			f._release_hands(); f.limp_t = 0.0; f.facing = Vector3(-signf(sp[i].x), 0, 0); Fx.puff(f.pos(), 6); f.teleport(sp[i] + Vector3(0, .9, 0)); Fx.puff(f.pos(), 6)
 func _finish() -> void:
-	ph = "fin"; var t := 0 if goals[0] > goals[1] else 1; var best = null
-	for p in Game.players: if p.team == t and (best == null or p.stats.goals > best.stats.goals): best = p
-	m.end_match(best)
+	ph = "fin"; m.end_match(best_of(0 if goals[0] > goals[1] else 1))
 func on_grab_air(f: Fighter) -> void:
 	if kind != "futbol" or ph != "juego" or not is_instance_valid(ball) or ball.global_position.distance_to(f.center()) > 1.15: return
 	f.mano_t = 2.5; f.grab_latch = 0.0; Fx.word(f.head_pos() + Vector3(0, 1.0, 0), "¡MANO!", Color("#ff3355"), 1.3, .6); Sfx.play("silbato", f.pos()); f.set_vel(-f.facing * 3.0 + Vector3.UP * 4.0); f.go_limp(1.0); ball.linear_velocity = Vector3(ball.linear_velocity.x * .3, 4.0, ball.linear_velocity.z * .3)

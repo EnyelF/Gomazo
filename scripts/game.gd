@@ -9,32 +9,69 @@ const CHARS := {
 	"ninja": {"name": "NINJA", "col": Color("#565a7d"), "mouth": 0.0, "pitch": 1.02}, "robot": {"name": "ROBOT", "col": Color("#19c7b7"), "mouth": 0.07, "pitch": 1.08}}
 const TEAMS := [{"name": "FRESA", "col": Color("#ff3355")}, {"name": "MENTA", "col": Color("#16d9a0")}, {"name": "LIMÓN", "col": Color("#ffd21f")}, {"name": "UVA", "col": Color("#a259ff")}]
 const MAXP := 8
-## Modos de juego. goals: cuántas rondas, goles o puntos hacen falta según lo elegido (1, 2, 3, 5 o 7).
+## Modos de juego. cat: "solo" (cada uno por su cuenta) o "equipo" (cooperativo, dos equipos).
+## do / win / steps / short: lo que se explica antes de jugar; en steps va el botón (o "move") y qué hace.
+## goals: goles o puntos según lo elegido (1, 2, 3, 5 o 7). pgoal y ptime: lo mismo cuando toca dentro de la fiesta.
 const MODES := {
-	"clasico": {"name": "ÚLTIMO EN PIE", "unit": "RONDAS PARA GANAR", "tip": "Gana la ronda el último que quede sobre la arena. Los eliminados siguen molestando con tomates."},
-	"colina": {"name": "REY DE LA COLINA", "unit": "RONDAS PARA GANAR", "tip": "Hay que quedarse solo dentro del círculo dorado. El primero en sumar 20 segundos gana la ronda."},
-	"bomba": {"name": "PAPA CALIENTE", "unit": "RONDAS PARA GANAR", "tip": "Alguien lleva la bomba en la cabeza. Se pasa con un golpe, y cuando explota se lleva a quien la tenga."},
-	"corona": {"name": "ROBA LA CORONA", "unit": "RONDAS PARA GANAR", "tip": "Quien lleva la corona suma tiempo. Un buen golpe se la hace soltar. Gana el primero en llegar a 18 segundos."},
-	"escalada": {"name": "EL DULCE DE LA CIMA", "unit": "RONDAS PARA GANAR", "tip": "Trepa la torre de pastel y cuélgate del dulce volador. Hay que sumar 15 segundos sin que te bajen, y el dulce no se queda quieto."},
-	"futbol": {"name": "FÚTBOL", "unit": "GOLES PARA GANAR", "sport": true, "court": "EL CARAMELAZO", "time": 180.0, "tip": "2 equipos. GOLPEAR patea fuerte, el CABEZAZO la levanta y la PATADA VOLADORA es un cañonazo. Vale pegarle al rival."},
-	"basquet": {"name": "BÁSQUET", "unit": "PUNTOS PARA GANAR", "sport": true, "court": "EL GOMÓDROMO", "time": 180.0, "goals": {1: 6, 2: 11, 3: 15, 5: 21, 7: 31}, "tip": "2 equipos. AGARRA la pelota, salta y lanza con GOLPEAR en lo más alto del salto. Cerca del aro es clavada."},
-	"hockey": {"name": "HOCKEY", "unit": "GOLES PARA GANAR", "sport": true, "court": "PISTA DE HIELO", "time": 180.0, "tip": "Como el fútbol, pero en hielo: el disco no para, y tú tampoco."}}
+	"fiesta": {"name": "¡FIESTA!", "cat": "mezcla", "unit": "RONDAS PARA GANAR", "tip": "Cada ronda toca un minijuego distinto, al azar. En los de equipo, los equipos se arman solos y cambian cada vez. Gana quien junte más rondas."},
+	"clasico": {"name": "ÚLTIMO EN PIE", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡A PELEAR!", "short": "Tira a todos afuera", "do": "¡Tira a todos fuera de la arena!", "win": "Gana el último que quede arriba.", "tip": "Gana la ronda el último que quede sobre la arena. Los eliminados siguen molestando con tomates.",
+		"steps": [["punch", "Golpea para marear y empujar"], ["jump+punch", "Patada voladora: golpe crítico"], ["grab", "Noquea, sujeta y lanza"]]},
+	"colina": {"name": "REY DE LA COLINA", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡AL CÍRCULO!", "short": "Quédate solo en el círculo", "do": "Quédate solo dentro del círculo dorado.", "win": "Gana el primero en sumar 20 segundos.", "tip": "Hay que quedarse solo dentro del círculo dorado. El primero en sumar 20 segundos gana la ronda.",
+		"steps": [["move", "Entra: solo cuenta si no hay rivales dentro"], ["punch", "Saca a los que se metan"], ["move", "El círculo cambia de lugar: ¡síguelo!"]]},
+	"bomba": {"name": "PAPA CALIENTE", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡QUE NO TE TOQUE!", "short": "Pasa la bomba de un golpe", "do": "¡Que la bomba no te explote en la cabeza!", "win": "Gana el último que quede.", "tip": "Alguien lleva la bomba en la cabeza. Se pasa con un golpe, y cuando explota se lleva a quien la tenga.",
+		"steps": [["punch", "Si la tienes, golpea a alguien para pasársela"], ["grab", "Agarrar a alguien también la pasa"], ["move", "Si no la tienes: ¡corre!"]]},
+	"corona": {"name": "ROBA LA CORONA", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡POR LA CORONA!", "short": "Lleva la corona 18 segundos", "do": "Ponte la corona y no dejes que te la quiten.", "win": "Gana el primero en llevarla 18 segundos.", "tip": "Quien lleva la corona suma tiempo. Un buen golpe se la hace soltar. Gana el primero en llegar a 18 segundos.",
+		"steps": [["move", "Tócala para ponértela"], ["jump+punch", "Un buen golpe se la quita a otro"], ["jump", "Si la llevas, ¡escápate!"]]},
+	"escalada": {"name": "EL DULCE DE LA CIMA", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡A TREPAR!", "short": "Cuélgate del dulce 15 segundos", "do": "Trepa la torre y cuélgate del dulce volador.", "win": "Gana el primero en colgarse 15 segundos.", "tip": "Trepa la torre de pastel y cuélgate del dulce volador. Hay que sumar 15 segundos sin que te bajen, y el dulce no se queda quieto.",
+		"steps": [["grab+move", "Mantén AGARRAR y camina contra la pared"], ["grab", "Mantenlo junto al dulce y no sueltes"], ["punch", "Golpea al que cuelga para bajarlo"]]},
+	"lluvia": {"name": "LLUVIA DE DULCES", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡A JUNTAR!", "short": "Junta más dulces que nadie", "do": "Junta más dulces que nadie.", "win": "Gana quien tenga más cuando se acabe el tiempo.", "tip": "Caen dulces del cielo y se juntan con solo tocarlos. Los golpes hacen que se te caigan. Gana quien tenga más al terminar.",
+		"steps": [["move", "Tócalos para juntarlos. El dorado vale 3"], ["punch", "Golpea a otros para que suelten los suyos"], ["jump", "No te caigas: pierdes una parte"]]},
+	"galletas": {"name": "PISO DE GALLETA", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡NO PARES!", "short": "La galleta que pisas se rompe", "do": "La galleta que pisas se rompe: ¡muévete!", "win": "Gana el último. La primera caída se perdona.", "tip": "Cada galleta que se pisa se hunde enseguida. La primera caída se perdona: la leche te hace rebotar. La segunda no.",
+		"steps": [["move", "Camina siempre hacia galletas enteras"], ["jump", "Salta los huecos"], ["punch", "Empuja a los demás a los agujeros"]], "sorp": ["turbo", "cabeza", "golpe"]},
+	"muros": {"name": "¡PARED A LA VISTA!", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡AL HUECO!", "short": "Pasa por el hueco de la pared", "do": "Las paredes te tiran al vacío: ¡pasa por el hueco!", "win": "Gana el último. La primera caída se perdona.", "tip": "Vienen paredes de gelatina cada vez más rápido. Hay que ponerse justo donde está el hueco, o saltar la parte baja.",
+		"steps": [["move", "Ponte frente al hueco antes de que llegue"], ["jump", "Salta las partes bajas"], ["punch", "Saca a los demás de su hueco"]], "sorp": ["turbo", "cabeza", "golpe"]},
+	"pato": {"name": "UN, DOS, TRES... ¡PATO!", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡CORRE!", "short": "Si el pato te mira, ¡quieto!", "do": "Llega a la meta, pero si el pato te mira, ¡quieto!", "win": "Gana el primero en cruzar la meta.", "tip": "Avanza mientras el pato gigante está de espaldas. Si se da vuelta y te ve moverte, vuelves volando a la salida.",
+		"steps": [["move", "Avanza mientras está de espaldas"], ["stop", "Cuando se da vuelta, suelta todo"], ["punch", "Golpea a otros cuando no mira"]], "sorp": []},
+	"marea": {"name": "SUBE EL CHOCOLATE", "cat": "solo", "unit": "RONDAS PARA GANAR", "go": "¡A TREPAR!", "short": "Que no te toque el chocolate", "do": "¡Trepa! El chocolate no para de subir.", "win": "Gana el último. El primer baño se perdona.", "tip": "El chocolate va tapando la torre. Hay que trepar, y arriba no hay lugar para todos. El primer baño se perdona.",
+		"steps": [["grab+move", "Mantén AGARRAR y camina contra la pared"], ["head", "Mientras trepas, patada al de abajo"], ["punch", "Arriba, tira a los demás"]], "sorp": ["cabeza", "golpe", "turbo", "pegote"]},
+	"futbol": {"name": "FÚTBOL", "cat": "equipo", "unit": "GOLES PARA GANAR", "sport": true, "court": "EL CARAMELAZO", "time": 180.0, "ptime": 100.0, "pgoal": 3, "go": "¡A JUGAR!", "short": "Mete goles en el arco rival", "do": "Mete la pelota en el arco del otro equipo.", "win": "Gana el primer equipo en llegar a %d.", "tip": "2 equipos. GOLPEAR patea fuerte, el CABEZAZO la levanta y la PATADA VOLADORA es un cañonazo. Vale pegarle al rival.",
+		"steps": [["punch", "Patea la pelota"], ["jump+punch", "Patada voladora: ¡cañonazo!"], ["head", "El cabezazo la levanta"]]},
+	"basquet": {"name": "BÁSQUET", "cat": "equipo", "unit": "PUNTOS PARA GANAR", "sport": true, "court": "EL GOMÓDROMO", "time": 180.0, "ptime": 100.0, "pgoal": 9, "goals": {1: 6, 2: 11, 3: 15, 5: 21, 7: 31}, "go": "¡A JUGAR!", "short": "Encesta en el aro rival", "do": "Mete la pelota en el aro del otro equipo.", "win": "Gana el primer equipo en llegar a %d.", "tip": "2 equipos. AGARRA la pelota, salta y lanza con GOLPEAR en lo más alto del salto. Cerca del aro es clavada.",
+		"steps": [["grab", "Agarra la pelota"], ["jump+punch", "Salta y lanza en lo más alto"], ["punch", "Golpea a quien la tenga para quitársela"]]},
+	"hockey": {"name": "HOCKEY", "cat": "equipo", "unit": "GOLES PARA GANAR", "sport": true, "court": "PISTA DE HIELO", "time": 180.0, "ptime": 100.0, "pgoal": 3, "go": "¡A JUGAR!", "short": "Mete goles en el arco rival", "do": "Mete el disco en el arco del otro equipo.", "win": "Gana el primer equipo en llegar a %d.", "tip": "Como el fútbol, pero en hielo: el disco no para, y tú tampoco.",
+		"steps": [["punch", "Golpea el disco"], ["jump+punch", "Patada voladora: ¡cañonazo!"], ["move", "En el hielo cuesta frenar: anticípate"]]},
+	"pintura": {"name": "GUERRA DE PINTURA", "cat": "equipo", "unit": "RONDAS PARA GANAR", "go": "¡A PINTAR!", "short": "Pinta más piso que el rival", "do": "Pinta el piso con el color de tu equipo.", "win": "Gana el equipo con más piso pintado.", "tip": "2 equipos. Cada uno pinta por donde camina, y también se puede tapar lo del rival. Los baldes salpican un montón.",
+		"steps": [["move", "Camina para pintar y tapar lo del rival"], ["move", "Toca un balde: ¡salpicón enorme!"], ["punch", "Noquea a un rival y explota en tu color"]], "sorp": ["turbo", "cabeza", "golpe", "super", "jabon", "goma"]},
+	"quemados": {"name": "QUEMADOS", "cat": "equipo", "unit": "RONDAS PARA GANAR", "go": "¡A QUEMAR!", "short": "Pégales con la pelota", "do": "Pégale con la pelota a los del otro equipo.", "win": "Gana el equipo que todavía tenga gente.", "tip": "2 equipos y una línea que no se cruza. Cada quien aguanta dos pelotazos. Si atrapas la pelota a tiempo, el pelotazo cuenta para quien la lanzó.",
+		"steps": [["grab", "Agarra una pelota"], ["punch", "Lánzala: con dos pelotazos quedan fuera"], ["grab", "Justo a tiempo la atrapas, ¡y pierde quien la lanzó!"]], "sorp": ["cabeza", "turbo", "luna"]},
+	"mudanza": {"name": "ROBO DE DULCES", "cat": "equipo", "unit": "RONDAS PARA GANAR", "go": "¡A ROBAR!", "short": "Llena el círculo de tu equipo", "do": "Lleva los dulces al círculo de tu equipo.", "win": "Gana el equipo con más dulces al acabarse el tiempo.", "tip": "2 equipos. Se cargan dulces gigantes hasta el círculo propio, y también se pueden robar los del rival.",
+		"steps": [["grab", "Levanta un dulce y suéltalo en tu círculo"], ["punch", "También puedes lanzarlo"], ["move", "Roba los del rival. El dorado vale 3"]], "sorp": ["turbo", "cabeza", "golpe", "super", "jabon"]},
+	"carrito": {"name": "EMPUJA EL CARRITO", "cat": "equipo", "unit": "RONDAS PARA GANAR", "go": "¡A EMPUJAR!", "short": "Quédate junto al carrito", "do": "Quédate junto al carrito para que avance.", "win": "Gana el equipo que lo lleve hasta el lado rival.", "tip": "2 equipos y un carrito de golosinas. Avanza hacia el lado rival si hay más gente de tu equipo cerca.",
+		"steps": [["move", "Cuantos más del equipo haya cerca, más rápido va"], ["punch", "Saca a los rivales de alrededor"], ["grab", "Noquea, sujeta y llévatelos lejos"]], "sorp": ["turbo", "cabeza", "golpe", "super", "jabon", "goma", "armas"]}}
+const CATS := {"solo": {"name": "INDIVIDUAL", "col": Color("#ff9a1f")}, "equipo": {"name": "EN EQUIPO", "col": Color("#16b98a")}, "mezcla": {"name": "MINIJUEGOS AL AZAR", "col": Color("#ff3d8a")}}
 const SIZES := [0.0, 1.25, 1.5, 1.8]   # 0 = según cuántos juegan
 
+var live := ""                # minijuego que se está jugando dentro de la fiesta
+func party() -> bool: return cfg.mode == "fiesta"
 func sport() -> bool: return MODES[cfg.mode].has("sport")
-func teams() -> int: return 2 if sport() else cfg.teams
-func goal() -> int: return MODES[cfg.mode].get("goals", {}).get(cfg.rounds, cfg.rounds)
+func duo(id := "") -> bool: return MODES[id if id != "" else cfg.mode].cat == "equipo"
+func teams() -> int: return 0 if party() else (2 if duo() else cfg.teams)
+func goal() -> int:
+	if party(): return MODES[live].get("pgoal", 3) if live != "" else cfg.rounds
+	return MODES[cfg.mode].get("goals", {}).get(cfg.rounds, cfg.rounds)
+## Minijuegos de la fiesta: 0 = todos, 1 = solo individuales, 2 = solo en equipo.
+func minis(mix := 0) -> Array: return MODES.keys().filter(func(k): return k != "fiesta" and (mix != 2 and MODES[k].cat == "solo" or mix != 1 and MODES[k].cat == "equipo"))
 func arena_size(n: int) -> float:
 	if cfg.size > 0: return SIZES[cfg.size]
 	return 1.3 if n <= 3 else (1.5 if n <= 5 else 1.75)
 
 class PlayerData:
-	var name := ""; var chr := "chile"; var dev := 0; var bot := false; var team := -1; var ctrl: Pads.Ctrl; var score := 0; var stats := {}; var slot := 0; var kth := 0.0; var guid := ""; var sup := 0.0; var tips := {}
+	var name := ""; var chr := "chile"; var dev := 0; var bot := false; var team := -1; var ctrl: Pads.Ctrl; var score := 0; var stats := {}; var slot := 0; var kth := 0.0; var guid := ""; var sup := 0.0; var tips := {}; var guest := false   # guest: suplente de la PC que empareja los equipos por una ronda
 	func color() -> Color: return TEAMS[team].col if team >= 0 else CHARS[chr].col
-	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "dulce": 0.0, "sab": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
+	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "dulce": 0.0, "sab": 0, "wake": 0, "catches": 0, "sweets": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
 
 var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false}
-var cfg := {"mode": "clasico", "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1}
+var cfg := {"mode": "fiesta", "mix": 0, "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1}
 var names := {}              # último nombre usado por dispositivo
 var players: Array = []
 var font_big: Font
@@ -66,7 +103,7 @@ func load_cfg() -> void:
 	if c.load(SAVE) != OK: return
 	for k in opt: opt[k] = c.get_value("opt", k, opt[k])
 	for k in cfg: cfg[k] = c.get_value("cfg", k, cfg[k])
-	if not MODES.has(cfg.mode): cfg.mode = "clasico"
+	if not MODES.has(cfg.mode) or int(c.get_value("cfg", "ver", 0)) < 3: cfg.mode = "fiesta"   # quien viene de una versión anterior estrena la fiesta
 	names = c.get_value("p", "names", {}); set_meta("pads", c.get_value("p", "pads", {}))
 
 func save_cfg() -> void:
@@ -74,7 +111,7 @@ func save_cfg() -> void:
 	var c := ConfigFile.new()
 	for k in opt: c.set_value("opt", k, opt[k])
 	for k in cfg: c.set_value("cfg", k, cfg[k])
-	c.set_value("p", "names", names); c.set_value("p", "pads", Pads.custom); c.save(SAVE)
+	c.set_value("cfg", "ver", 3); c.set_value("p", "names", names); c.set_value("p", "pads", Pads.custom); c.save(SAVE)
 
 func apply_video() -> void:
 	Pads.custom = get_meta("pads", {}) if has_meta("pads") else Pads.custom

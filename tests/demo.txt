@@ -1,0 +1,17 @@
+clasico volcan 4 5 2
+colina disco 4 5 3
+bomba granja 5 4 2
+corona hielo 4 6 2
+escalada torre 4 11 2
+lluvia granja 5 9 4
+galletas galletas 5 5 2
+muros muros 5 7 3
+pato pato 5 4 2
+marea torre 5 9 2
+futbol futbol 6 7 5
+basquet basquet 4 5 2
+hockey hockey 4 4 2
+pintura pintura 6 9 2
+quemados quemados 6 3 2
+mudanza mudanza 6 5 2
+carrito carrito 6 6 2

@@ -40,12 +40,18 @@ static func candy(c: CanvasItem, p: Vector2, r: float, col: Color, on := true, o
 	if on: c.draw_circle(p + Vector2(-r * .3, -r * .35), r * .28, Color(1, 1, 1, .75))
 static func key(c: CanvasItem, p: Vector2, r: float, nm: String) -> void: var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK)
 ## Dibujo del botón según el tipo de control.
+## Ancho que ocupa el dibujo de un botón (las teclas con nombre largo ocupan más).
+static func glyph_w(r: float, dev: int, act: String) -> float:
+	if act == "stop": return r * 2.64
+	if act == "move": return maxf(r * 2, width(ui(), "WASD" if dev == -1 else "FLECHAS", int(r * .95)) + r) if Pads.kind(dev) == "key" else r * 2.3
+	if Pads.kind(dev) != "key": return r * (2.6 if act == "grab" else 2.0)
+	var nm := OS.get_keycode_string(Pads.KEYS[dev][act]).to_upper(); nm = {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR"}.get(nm, nm); return maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r)
 static func glyph(c: CanvasItem, p: Vector2, r: float, dev: int, act: String) -> void:
 	var kd := Pads.kind(dev); var bind = Pads.map_of(dev).get(act, [["b", 0]])[0] if dev >= 0 and dev < 100 else [["b", 0]][0]
 	if kd == "key":
 		var nm := OS.get_keycode_string(Pads.KEYS[dev][act]).to_upper(); nm = {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR"}.get(nm, nm); var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK); return
-	c.draw_circle(p + Vector2(0, 3), r + 2, INK); c.draw_circle(p, r, Color("#3a2a48"))
 	if act == "grab" and kd != "gen": rrect(c, Rect2(p - Vector2(r * 1.3, r * .8), Vector2(r * 2.6, r * 1.6)), Color("#5a4a70"), int(r * .5), 3, INK); text(c, ui(), p, "R2" if kd == "ps" else "RT", int(r * 1.1), CREAM); return
+	c.draw_circle(p + Vector2(0, 3), r + 2, INK); c.draw_circle(p, r, Color("#3a2a48"))
 	if act in ["start", "select"] and kd != "gen": 
 		c.draw_circle(p, r, Color("#5a4a70"))
 		for k in 3: c.draw_line(p + Vector2(-r * .45, (k - 1) * r * .36), p + Vector2(r * .45, (k - 1) * r * .36), CREAM, 3)

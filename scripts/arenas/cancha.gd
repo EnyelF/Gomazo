@@ -1,9 +1,9 @@
 extends Arena
 ## Cancha de los modos deportivos: piso pintado, vallas, tribuna que salta y arcos o aros.
 const U := Vector2(8.4, 5.4)
-var gw := 4.4; var gh := 2.3; var gd := 1.5; var hoop := [Vector3.ZERO, Vector3.ZERO]; var r3 := 4.3; var crowd: ShaderMaterial; var cheer := 0.0; var out_l := {}; var gs := 1.0
+var gw := 4.4; var gh := 2.3; var gd := 1.5; var hoop := [Vector3.ZERO, Vector3.ZERO]; var r3 := 4.3; var crowd: ShaderMaterial; var cheer := 0.0; var out_l := {}; var gs := 1.0; var stand := Color("#e8577a")
 func build() -> void:
-	bounds = U * Z; kill_y = -9.0; fall_word = "¡A LA TRIBUNA!"; song = {"futbol": "batalla2", "basquet": "batalla3", "hockey": "batalla1"}[id]
+	court = true; bounds = U * Z; kill_y = -9.0; fall_word = "¡A LA TRIBUNA!"; song = {"futbol": "batalla2", "basquet": "batalla3", "hockey": "batalla1"}[id]
 	cam = {"pitch": 47.0, "min": 15.5, "max": 20.5, "center": Vector3(0, .5, .4), "fov": 42.0}
 	look = {
 		"futbol": {"top": "#2f8ff0", "mid": "#9fe0ff", "low": "#ffd9ec", "clouds": .75, "cloud": "#ffffff", "amb": "#dcecff", "amb_e": .48, "sun": "#fff3d6", "sun_e": .92, "sun_dir": Vector3(-58, 28, 0), "glow": .4},
@@ -36,7 +36,7 @@ func _hoop(s: float) -> void:
 	var g := static_body(bd, false, .3); g.rotation.y = -s * PI / 2; g.set_meta("rim", true); g.physics_material_override.bounce = .55; shape_box(g, Vector3(2.1 * k, 1.35 * k, .14), Vector3(0, .42 * k, -.04)); shape_cyl(g, .16, 4.2, Vector3(0, -1.6, -1.7 * k))
 	for j in 14: var a := TAU * j / 14; var c := CollisionShape3D.new(); var sp := SphereShape3D.new(); sp.radius = .05; c.shape = sp; c.position = Vector3(cos(a) * .64 * k, 0, .95 * k + sin(a) * .64 * k); g.add_child(c)
 func _crowd(bx: float, bz: float) -> void:
-	var xs: Array[Transform3D] = []; var rows := 4; var st: Color = {"futbol": Color("#e8577a"), "basquet": Color("#4a1f7a"), "hockey": Color("#2a4f9a")}[id]
+	var xs: Array[Transform3D] = []; var rows := 4; var st: Color = {"futbol": Color("#e8577a"), "basquet": Color("#4a1f7a"), "hockey": Color("#2a4f9a")}.get(id, stand)
 	for r in rows:
 		var y := -.25 + r * .72; var z := -bz - 2.3 - r * 1.25; var hw := bx + 1.5 + r * 1.0; _box(Vector3(hw * 2 + 1.2, y + 1.4, 1.25), Vector3(0, (y - 1.4) * .5, z), st.lightened(.10 * (r % 2)))
 		var n := int(hw * 2 / 1.02); for i in n: xs.append(Transform3D(Basis(Vector3.UP, randf_range(-.2, .2)).scaled(Vector3.ONE * randf_range(.85, 1.08)), Vector3(-hw + (i + .5) * hw * 2 / n + randf_range(-.08, .08), y, z)))

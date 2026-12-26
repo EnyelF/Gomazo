@@ -13,8 +13,12 @@ const LIST := {
 ## Canchas de los modos deportivos (todas salen de cancha.gd).
 const COURTS := ["futbol", "basquet", "hockey"]
 ## Modos con escenario propio que no son deportes.
-const FIXED := {"escalada": "torre"}
-const EXTRA := {"torre": {"name": "LA TORRE DE PASTEL", "tip": "Mantén AGARRAR contra la pared y camina hacia ella"}}
+const FIXED := {"escalada": "torre", "marea": "torre", "galletas": "galletas", "muros": "muros", "pato": "pato", "pintura": "pintura", "quemados": "quemados", "mudanza": "mudanza", "carrito": "carrito"}
+const EXTRA := {"torre": {"name": "LA TORRE DE PASTEL", "tip": "Mantén AGARRAR contra la pared y camina hacia ella"},
+	"galletas": {"name": "GALLETAS CON LECHE", "tip": "Las galletas rotas tardan cada vez más en volver a flote"}, "muros": {"name": "LA PASARELA", "tip": "Ojo: a veces el hueco se mueve"}, "pato": {"name": "EL ESTANQUE DEL PATO", "tip": "A veces el pato amaga y no se da vuelta del todo"},
+	"pintura": {"name": "EL ATELIER", "tip": "Los baldes caen cada tanto: valen mucho piso"}, "quemados": {"name": "EL PATIO DEL RECREO", "tip": "A los 50 segundos desaparece la línea"}, "mudanza": {"name": "LA DULCERÍA", "tip": "Un golpe hace soltar el dulce que alguien carga"}, "carrito": {"name": "LA FERIA", "tip": "Cuanto más dura, más rápido corre el carrito"}}
+## Canchas de los minijuegos nuevos (todas salen de patio.gd).
+const YARDS := ["pato", "pintura", "quemados", "mudanza", "carrito"]
 
 var m
 var id := ""
@@ -29,11 +33,12 @@ var dangers: Array = []              # [{p, r, t}] para que los bots esquiven
 var look := {}
 var song := "batalla1"
 var fall_word := "¡AFUERA!"
+var court := false                   # cancha cerrada: caen menos armas y ningún trasto
 var climb_k := 1.0                   # qué tan rápido se trepa acá
 var climb_tire := 1.0                # y qué tan rápido se cansan las manos
 var _mats := {}
 
-static func make(id: String, z := 1.5) -> Arena: var a: Arena = load("res://scripts/arenas/%s.gd" % ("cancha" if id in COURTS else id)).new(); a.id = id; a.Z = z; return a
+static func make(id: String, z := 1.5) -> Arena: var a: Arena = load("res://scripts/arenas/%s.gd" % ("cancha" if id in COURTS else ("patio" if id in YARDS else id))).new(); a.id = id; a.Z = z; return a
 ## Escenario obligado del modo, o "" si se puede elegir.
 static func fixed(mode: String) -> String: return mode if mode in COURTS else FIXED.get(mode, "")
 static func title_of(id: String) -> String: return LIST[id].name if LIST.has(id) else (EXTRA[id].name if EXTRA.has(id) else Game.MODES[id].court)
@@ -103,7 +108,7 @@ func tnt(p: Vector3) -> RigidBody3D:
 ## Cada tanto cae del cielo otro objeto para lanzar, así nunca faltan.
 func _restock(dt: float) -> void:
 	stock_t -= dt
-	if stock_t > 0.0 or m.state != "pelea" or id in COURTS: return
+	if stock_t > 0.0 or m.state != "pelea" or court or m.modo != null and not m.modo.props(): return
 	stock_t = randf_range(6.0, 9.0) / Z
 	if get_tree().get_nodes_in_group("prop").size() >= 3 + int(3 * Z): return
 	var p := random_point(.8); var q := p + Vector3(0, 9, 0); warn(p, .6, 1.0, Color("#ffffff"))

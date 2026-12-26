@@ -1,0 +1,42 @@
+# instrucciones de una ronda individual y una de equipos, con marcas de "listo" y salto
+cfg mode "fiesta"
+cfg bots 3
+eval G.set_meta("con_info", true)
+eval G.set_meta("fiesta", ["clasico", "futbol", "escalada"])
+wait .4
+b 0 0
+wait 1.4
+shot reglas
+b 0 6
+wait 1.4
+b 0 0 2
+b 0 6
+b 1 0 2
+b 1 6
+wait .3
+print lobby
+b 0 0
+wait 2.4
+print jugando
+eval main.match_.state
+wait 1
+shot info
+b 1 0
+wait .3
+shot listo1
+b 0 0
+wait 1.0
+eval main.match_.state
+shot ronda
+wait 3.6
+eval main.match_.fighters[0].knock_out()
+eval main.match_.fighters[1].knock_out()
+wait .3
+shot combo
+eval main.match_.end_round(G.players[0])
+wait 6
+eval [main.match_.state, main.match_.mode]
+shot equipos
+b 0 6
+wait .6
+eval [main.match_.state, main.match_.mode]

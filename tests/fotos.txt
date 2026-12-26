@@ -1,0 +1,7 @@
+galletas galletas 6 3 2
+muros muros 6 4 3
+pato pato 6 2.5 2
+pintura pintura 6 11 4
+quemados quemados 6 2.5 3
+mudanza mudanza 6 4 4
+carrito carrito 6 4 3

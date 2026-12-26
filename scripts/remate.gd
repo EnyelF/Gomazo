@@ -3,7 +3,7 @@ class_name Remate extends Node3D
 signal done
 const OPT := [["punch", "A LA LUNA", "%s mandó a %s de viaje"], ["head", "PANQUEQUE", "%s sirvió a %s calentito"], ["grab", "GOMERAZO", "%s estampó a %s en la pantalla"], ["drop", "BOCADITO", "%s invitó a la ballena a comer %s"], ["jump", "REVENTÓN", "%s infló a %s más de la cuenta"]]
 const WAIT := 6.0
-var m; var win; var lose; var last := false; var t := 0.0; var ph := "intro"; var pt := 0.0; var W: Doll; var L: Doll; var wp: Node3D; var lp: Node3D; var choice := -1; var over := false; var fans: Array[Doll] = []; var cf := Vector3(0, 1.0, 0); var cd := 8.4; var cp := 9.0; var cy := 0.0; var ccur := []; var tr := 0.0; var lab := ""; var sub := ""; var labt := -1.0; var crack := -1.0; var flash := 0.0; var bot_t := 0.0; var floor_y := 0.0; var gone := false; var moon: MeshInstance3D; var stars: Node3D; var slow := 1.0
+var m; var win; var lose; var last := false; var place := 2; var t := 0.0; var ph := "intro"; var pt := 0.0; var W: Doll; var L: Doll; var wp: Node3D; var lp: Node3D; var choice := -1; var over := false; var fans: Array[Doll] = []; var cf := Vector3(0, 1.0, 0); var cd := 8.4; var cp := 9.0; var cy := 0.0; var ccur := []; var tr := 0.0; var lab := ""; var sub := ""; var labt := -1.0; var crack := -1.0; var flash := 0.0; var bot_t := 0.0; var floor_y := 0.0; var gone := false; var moon: MeshInstance3D; var stars: Node3D; var slow := 1.0
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -122,7 +122,7 @@ func paint(c: Control) -> void:
 			c.draw_polyline(pts, Color(1, 1, 1, .75), 4.0, true)
 	if ph == "intro" or ph == "elige":
 		var q := Kit.back(t * 2.6); var s := int(150 * q * (1.0 + .04 * sin(t * 14))) + 1; Kit.text(c, Kit.big(), Vector2(960 + sin(t * 47) * 3, 220 + cos(t * 41) * 3), "¡REMÁTALO!", s, Kit.RED, 46, Kit.INK)
-		for e in [[wp, win], [lp, lose]]: var wpz: Vector3 = e[0].position + Vector3(0, 2.05, 0); Kit.text(c, Kit.big(), m.camr.unproject_position(wpz), e[1].name, 30, e[1].color().lightened(.3), 13)
+		for e in [[wp, win], [lp, lose]]: var wpz: Vector3 = e[0].position + Vector3(0, 2.05, 0); var np: Vector2 = m.camr.unproject_position(wpz); Kit.text(c, Kit.big(), np, e[1].name, 30, e[1].color().lightened(.3), 13); if e[1] == lose: Kit.rrect(c, Rect2(np.x - 92, np.y - 62, 184, 38), Color("#c9d3e6"), 19, 4, Kit.INK, 3); Kit.text(c, Kit.big(), Vector2(np.x, np.y - 43), "VA SEGUNDO" if not last else "2.º PUESTO", 22, Kit.INK)
 	if ph == "elige" and not win.bot:
 		var k := Kit.ease_out(pt * 4.0); var w := 340.0; var x0 := 960.0 - w * 2.5 - 24
 		for i in 5: var r := Rect2(x0 + i * (w + 12), 860 + (1 - k) * 260, w, 96); Kit.rrect(c, r, Kit.CREAM, 24, 5, Kit.INK, 7); Kit.glyph(c, r.position + Vector2(52, 48), 31, win.dev, OPT[i][0]); Kit.text(c, Kit.big(), r.position + Vector2(94, 48), OPT[i][1], Kit.fit(Kit.big(), OPT[i][1], 31, w - 112), Kit.RED, 0, Kit.INK, -1)

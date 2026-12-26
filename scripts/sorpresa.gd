@@ -12,15 +12,16 @@ const DB := {
 	"lluvia": {"name": "LLUEVEN TRASTOS", "tip": "Mira hacia arriba, y agarra lo que caiga", "col": Color("#a8743a"), "no": ["futbol", "basquet", "hockey"]},
 	"armas": {"name": "LLUEVEN ARMAS", "tip": "Hay para todos", "col": Color("#19c7b7"), "no": ["futbol", "basquet", "hockey"], "armas": true},
 	"resorte": {"name": "PIES DE RESORTE", "tip": "Imposible quedarse quieto", "col": Color("#2fd36b"), "no": ["futbol", "basquet", "hockey"]},
-	"pegote": {"name": "MANOS PEGAJOSAS", "tip": "Se trepa más rápido y sin cansarse", "col": Color("#b04dff"), "solo": ["escalada"]}}
+	"pegote": {"name": "MANOS PEGAJOSAS", "tip": "Se trepa más rápido y sin cansarse", "col": Color("#b04dff"), "solo": ["escalada", "marea"]}}
 const SPIN := 1.7            # lo que tarda la ruleta
 static var last := ""
 var m; var id := ""; var on := false; var t := 0.0; var reel: Array = []; var tic := -1; var lamps := {}; var dim: Array = []
 
 static func options(mode: String) -> Array:
-	return DB.keys().filter(func(k): return not mode in DB[k].get("no", []) and (not DB[k].has("solo") or mode in DB[k].solo) and (not DB[k].has("armas") or Game.cfg.weapons > 0))
+	return DB.keys().filter(func(k): return (not Game.MODES[mode].has("sorp") or k in Game.MODES[mode].sorp) and not mode in DB[k].get("no", []) and (not DB[k].has("solo") or mode in DB[k].solo) and (not DB[k].has("armas") or Game.cfg.weapons > 0))
 static func pick(mode: String) -> String:
-	var o := options(mode).filter(func(k): return k != last); last = o.pick_random(); return last
+	var o := options(mode); if o.size() > 1: o = o.filter(func(k): return k != last)
+	last = o.pick_random(); return last
 static func reset(n: Node) -> void:
 	Fighter.gk = 1.0; Fighter.sp_k = 1.0; Fighter.hit_k = 1.0; Fighter.slick = 1.0; Fighter.hop = 0.0; Fighter.no_tire = false; FighterVisual.big = 1.0; _gravity(n, 1.0)
 static func _gravity(n: Node, k: float) -> void:
@@ -83,4 +84,4 @@ func paint(h) -> void:
 			var y: float = 394 + (float(q[1]) - u) * 66.0; if absf(y - 394) > 42: continue
 			var nm: String = DB[reel[mini(q[0], 13)]].name; Kit.text(c, Kit.big(), Vector2(960, y), nm, int(Kit.fit(Kit.big(), nm, 48, 700) * (1.0 - absf(y - 394) / 190.0)), Color(DB[reel[mini(q[0], 13)]].col, 1.0 - pow(absf(y - 394) / 46.0, 4)), 10, Color(Kit.INK, 1.0 - pow(absf(y - 394) / 46.0, 4)))
 		Kit.text(c, Kit.big(), Vector2(960, 312), "¡SORPRESA!", 34, Kit.YEL, 12); return
-	if m.state == "pelea": var nm2: String = DB[id].name; var w2 := Kit.width(Kit.big(), nm2, 24) + 44; Kit.rrect(c, Rect2(24, 24, w2, 48), DB[id].col.darkened(.12), 24, 4, Kit.INK, 4); Kit.text(c, Kit.big(), Vector2(24 + w2 / 2, 48), nm2, 24, Kit.CREAM, 9)
+	if m.state == "pelea": var nm2: String = DB[id].name; var w2 := Kit.width(Kit.big(), nm2, 24) + 44; Kit.rrect(c, Rect2(24, 84, w2, 48), DB[id].col.darkened(.12), 24, 4, Kit.INK, 4); Kit.text(c, Kit.big(), Vector2(24 + w2 / 2, 108), nm2, 24, Kit.CREAM, 9)

@@ -21,8 +21,11 @@ func _physics_process(dt: float) -> void:
 	c = f.ctl; think -= dt; act_cd -= dt; mood -= dt
 	if f.is_limp() or f.box != null or f.carried_by != null:
 		c.move = Vector2(randf() - .5, randf() - .5); c.held["grab"] = false
-		if randf() < [0.05, 0.09, 0.14][lvl]: c.mash += 1
+		if f.ko or f.carried_by != null: _solve(dt)
+		elif randf() < [0.05, 0.09, 0.14][lvl]: c.mash += 1
 		return
+	solve_t = 0.7
+	if f.held_by != null and randf() < [0.03, 0.075, 0.12][lvl]: c.mash += 1
 	if m.state != "pelea": c.move = Vector2.ZERO; return
 	if think <= 0.0: think = [0.24, 0.15, 0.09][lvl] * randf_range(.8, 1.3); _think()
 	c.move = c.move.lerp(mv, 0.35)
@@ -50,12 +53,21 @@ func _physics_process(dt: float) -> void:
 	if plan.get("reach", false) and f.can_act() and f.carry == null: c.held["grab"] = true; return
 	if not f.grounded and f.air_t > 0.25 and not m.arena.ground_at(f.pos()):   # salvarse agarrando el borde
 		var s: Vector3 = m.arena.safe_point() - f.pos(); c.move = Vector2(s.x, s.z).normalized(); f.facing = f.facing.lerp(Vector3(s.x, 0, s.z).normalized(), .3).normalized(); c.held["grab"] = lvl > 0 or f.air_t > 0.5; return
-	if grab_t > 0.0 and f.carry == null: grab_t -= dt; c.held["grab"] = true
+	if f.hold_f != null: c.held["grab"] = true; act_cd = maxf(act_cd, .2); grab_t = .1   # ya lo tiene: no soltar
+	elif grab_t > 0.0 and f.carry == null: grab_t -= dt; c.held["grab"] = true
 	else: c.held["grab"] = false; grab_t = 0.0
 	if f.carry is Fighter: _carry(dt)
 	elif f.carry is Ball: pass
+	elif f.carry and plan.has("haul"): carry_t = 0.0
 	elif f.carry: _carry_obj(dt)
 	else: carry_t = 0.0
+
+## Marca la combinación para despertar, a su ritmo y con algún error.
+var solve_t := 0.7
+func _solve(dt: float) -> void:
+	solve_t -= dt
+	if solve_t > 0.0 or f.combo.is_empty(): return
+	solve_t = [0.95, 0.62, 0.42][lvl] * randf_range(.75, 1.3); c.press(f.combo[f.combo_i] if randf() > [.2, .1, .05][lvl] else Fighter.COMBO.pick_random())
 
 func _think() -> void:
 	mv = Vector2.ZERO; var p := f.pos(); var best := 99.0; tgt = null
@@ -79,6 +91,9 @@ func _think() -> void:
 		if obj: goal = obj.global_position; if goal.distance_to(p) < 1.6: c.press("grab"); obj = null; act_cd = .5
 		for k in m.pickups: if is_instance_valid(k) and k.landed and k.global_position.distance_to(p) < minf(best + 2.5, 7.0): goal = k.global_position; break
 	if m.mode == "colina" and m.hill and p.distance_to(m.hill.global_position) > m.hill_r * 0.6 and best > 1.6: goal = m.hill.global_position
+	if plan.get("still", false): mv = Vector2.ZERO; return
+	if plan.get("jump", false) and f.grounded: c.press("jump")
+	if plan.get("drop", false) and f.carry is Prop: c.press("grab"); return
 	var g := goal - p; g.y = 0; var want := g.normalized() if g.length() > plan.get("near", 0.55) else Vector3.ZERO
 	if tgt and not plan.has("go") and best < 3.0 and act_cd > 0.35 and lvl > 0 and goal.distance_to(tgt.pos()) < .1: want = (want * 0.2 + want.cross(Vector3.UP) * strafe).normalized()
 	for d in m.arena.dangers:   # esquivar avisos de peligro
@@ -133,7 +148,7 @@ func _carry(dt: float) -> void:
 			if not m.arena.ground_at(p + d * r):
 				if r - f.facing.dot(d) * .5 < bd: bd = r - f.facing.dot(d) * .5; best = d
 				break
-	if bd < 2.4 or carry_t > 1.8:
+	if carry_t > .65 and bd < 2.6 or carry_t > 3.0:
 		if best != Vector3.ZERO: f.facing = best
 		c.press("punch"); carry_t = 0.0; act_cd = 0.6; mv = Vector2.ZERO
 	else: mv = Vector2(best.x, best.z)
@@ -145,4 +160,4 @@ func _carry_obj(dt: float) -> void:
 		if carry_t > 2.0: c.press("punch"); carry_t = 0.0
 	else:
 		var d := tgt.pos() - f.pos(); d.y = 0; mv = Vector2(d.x, d.z).normalized() * (1.0 if d.length() > 4.0 else .3)
-		if d.length() < 6.5 and carry_t > .5 and f.facing.dot(d.normalized()) > .85 or carry_t > 3.5: c.press("punch"); carry_t = 0.0; act_cd = .5
+		if d.length() < plan.get("range", 6.5) and carry_t > .5 and f.facing.dot(d.normalized()) > .85 or carry_t > 3.5: c.press("punch"); carry_t = 0.0; act_cd = .5

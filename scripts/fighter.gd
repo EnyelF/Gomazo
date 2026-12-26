@@ -65,6 +65,16 @@ var inv_t := 0.0
 var last_hit_by: Fighter = null; var last_hit_t := 99.0
 var bump_cd := 0.0
 var _mash0 := 0
+# agarrar a un rival despierto lleva tiempo; noqueado se levanta enseguida
+const HOLD := 1.5            # segundos que hay que sujetarlo antes de poder levantarlo
+const HOLD_KO := 0.5
+const HOLD_MAX := 4.0        # si no lo levantó en este tiempo, se le escurre
+const CARRY_MAX := 4.5       # lo que se puede cargar a alguien despierto (noqueado, el doble)
+const THROW_WAIT := 0.55     # recién levantado todavía no se puede lanzar
+var held_by: Fighter = null; var hold_all := 0.0; var hold_m := 0; var lift_t := 0.0
+# noqueado o cargado: hay que marcar esta combinación al azar para despertar o soltarse
+const COMBO := ["jump", "punch", "head", "drop"]
+var combo: Array = []; var combo_i := 0; var combo_bad := 0.0; var combo_pop := 0.0
 const SUP := 6.0             # golpes que llenan el medidor del súper
 var sup_t := -1.0; var sup_hit := {}; var sup_dir := Vector3.FORWARD
 var grab_latch := 0.0        # un toque de AGARRAR vale un ratito, no hace falta mantenerlo
@@ -201,10 +211,12 @@ func _physics_process(dt: float) -> void:
 	if tether: _tether(dt)
 	if float_t > 0.0: _float(dt)
 	if is_limp():
-		_mash(dt); limp_t -= dt; tone = 0.0
+		limp_t -= dt; tone = 0.0
+		if not ko: _mash(dt)
+		elif _combo(dt, 3 + mini(ko_n, 4)): _wake()
 		if limp_t <= 0.0:
 			limp_t = 0.0; _legs_solid(false)
-			if ko: ko = false; stamina = 55.0; inv_t = 0.7
+			if ko: ko = false; combo = []; stamina = 55.0; inv_t = 0.7
 		_release_hands(); climb = false; mant = {}; dangle = null; _speed_cap(); return
 	tone = minf(1.0, tone + dt * 2.2)
 	_control(dt); _pose(dt); _speed_cap()
@@ -248,7 +260,7 @@ func grip() -> float:
 
 func _control(dt: float) -> void:
 	var mv := Vector3(ctl.move.x, 0, ctl.move.y) * (-1.0 if blind_t > 0.0 else 1.0); var mag := mv.length()
-	var sp: float = (4.7 + arena.Z * .8) * boost * sp_k * (1.5 if fury_t > 0.0 else 1.0) * (1.0 if not carry else (0.66 if carry is Fighter else (0.94 if carry is Ball else 0.84))) * (0.55 if hold_f else 1.0)
+	var sp: float = (4.7 + arena.Z * .8) * boost * sp_k * (1.5 if fury_t > 0.0 else 1.0) * (1.0 if not carry else (0.42 if carry is Fighter else (0.94 if carry is Ball else 0.84))) * (0.45 if hold_f else 1.0) * (0.6 if held_by else 1.0)
 	if sup_t >= 0.0 and sup_t < 0.34: sp *= 0.25
 	if dangle: _dangle_tick(dt, mv); return
 	if not mant.is_empty(): _mantle_tick(dt); return
@@ -274,7 +286,7 @@ func _control(dt: float) -> void:
 		if hanging:
 			_release_hands(); hang_cd = 0.35; grab_latch = 0.0; set_vel(Vector3.UP * 8.2 + facing * 3.2 + ground_v); Sfx.play("trepa", pos(), 0.08); Sfx.voice(self, "jump")
 		elif (grounded or air_t < 0.12) and jump_cd <= 0.0:
-			jump_cd = 0.22; var j := 7.4 * (1.12 if fury_t > 0.0 else 1.0) * (0.85 if carry else 1.0)
+			jump_cd = 0.22; var j := 7.4 * (1.12 if fury_t > 0.0 else 1.0) * (0.6 if carry is Fighter else (0.85 if carry else 1.0))
 			for r in all: r.linear_velocity.y = maxf(r.linear_velocity.y, 0.0) * 0.3 + j
 			grounded = false; air_t = 0.2; Sfx.play("jump", pos(), 0.12, -6); Sfx.voice(self, "jump"); vis.squash = -0.25
 	if not pd.bot and Engine.get_physics_frames() % 10 == 0: wall_hint = grounded and can_climb() and not wall_probe(facing, 0.42, 0.95).is_empty() and not wall_probe(facing, 1.0, 1.0).is_empty()
@@ -436,6 +448,8 @@ func take_hit(from: Fighter, body: Object, dv: Vector3, dmg: float, limp := 0.0,
 	if from and from != self: last_hit_by = from; last_hit_t = 0.0; from.pd.stats.hits += 1; from.pd.stats.dmg += dmg; from.charge(0.0 if snd == "super_hit" else (2.0 if snd == "crit" else 1.0))
 	if carry is Ball and dv.length() > 3.0: _drop_carry(dv * 0.4 + Vector3.UP * 3.0)
 	if dv.length() > 2.5 and (climb or not mant.is_empty()): dv += wall_n * 1.6; end_climb(0.55)
+	if hold_f and dv.length() > 2.5: hold_t -= 0.3; if hold_t < 0.0 or dv.length() > 5.5: _slip_hold()   # pegarle al que sujeta ayuda a soltarse
+	if carry is Fighter and dv.length() > 3.0: carry.escape += 0.34
 	hurt_t = 0.0; var weak := 1.0 + (100.0 - stamina) * 0.006; dv *= weak * hit_k * (1.3 if match_ref.sudden else 1.0)   # cuanto más mareado, más lejos vuela
 	for r in all: r.linear_velocity += dv * 0.8
 	if body is RigidBody3D and body in all: body.linear_velocity += dv * 0.9
@@ -458,13 +472,41 @@ func go_limp(t: float) -> void:
 	if carry: _drop_carry(Vector3.ZERO)
 
 func knock_out(t := 0.0) -> void:
-	ko = true; ko_n += 1; stamina = 0.0; go_limp(t if t > 0.0 else 3.0 + minf(ko_n, 4) * 0.4); Sfx.play("ko", center(), 0.05); Sfx.voice(self, "ko"); pd.stats.kos_taken += 1
+	ko = true; ko_n += 1; stamina = 0.0; combo = []; go_limp(t if t > 0.0 else 5.0 + minf(ko_n, 4) * 0.5); Sfx.play("ko", center(), 0.05); Sfx.voice(self, "ko"); pd.stats.kos_taken += 1
 	if last_hit_by and last_hit_t < 0.5: last_hit_by.pd.stats.kos += 1
 	if weapon != "": match_ref.throw_weapon(self)
 
 func _mash(_dt: float) -> void:
 	var n := ctl.mash - _mash0; _mash0 = ctl.mash
 	if n > 0: limp_t -= 0.09 * n; escape += n * 0.075
+
+## Pide los botones de a uno, en el orden sorteado. Si se equivoca, retrocede uno. Devuelve true al completarla.
+func _combo(dt: float, n: int) -> bool:
+	combo_bad = maxf(0.0, combo_bad - dt); combo_pop = maxf(0.0, combo_pop - dt * 5.0)
+	if combo.is_empty():
+		combo_i = 0; combo_bad = 0.0; ctl.just.clear()
+		while combo.size() < n:
+			var a: String = COMBO.pick_random(); if combo.size() < 2 or a != combo[-1] or a != combo[-2]: combo.append(a)
+	for a in COMBO:
+		if not ctl.hit(a) or combo_bad > 0.0: continue
+		if a != combo[combo_i]: combo_bad = 0.3; combo_i = maxi(0, combo_i - 1); Sfx.play("combo_mal", center()); Pads.rumble(pd.dev, 0.7, 0.0, 0.15); break
+		combo_i += 1; combo_pop = 1.0; Sfx.play("combo_ok", center(), 0.0, 0.0, 1.0 + combo_i * 0.12); Pads.rumble(pd.dev, 0.2, 0.3, 0.08)
+		if combo_i >= combo.size(): combo = []; ctl.just.clear(); return true
+	return false
+
+## Completó la combinación: se levanta de un salto, y si alguien lo tenía agarrado lo suelta.
+func _wake() -> void:
+	ko = false; limp_t = 0.0; stamina = 60.0; inv_t = 0.9; combo = []; _legs_solid(false); pd.stats.wake += 1
+	Sfx.play("despierta", center()); Fx.word(head_pos() + Vector3(0, 0.9, 0), "¡DESPERTÓ!", Color("#7cf27c"), 1.2, 0.5); Fx.ring(pos(), Color("#7cf27c"), 1.8); Pads.rumble(pd.dev, 0.5, 0.5, 0.2)
+	if held_by and is_instance_valid(held_by): var h := held_by; h._slip_hold(); h.push_all((h.pos() - pos()).normalized() * 3.5 + Vector3.UP * 1.5)
+	if carried_by == null: push_all(Vector3.UP * 4.0)
+
+func _set_hold(o: Fighter) -> void: hold_f = o; hold_t = 0.0; hold_all = 0.0; hold_m = o.ctl.mash; o.held_by = self
+## Se le escapó de las manos.
+func _slip_hold() -> void:
+	if hold_f == null: return
+	if is_instance_valid(hold_f) and hold_f.alive: Fx.word(hold_f.head_pos() + Vector3(0, 0.6, 0), "¡SE SOLTÓ!", Color("#7cf27c"), 0.85); hold_f.push_all((hold_f.pos() - pos()).normalized() * 2.5 + Vector3.UP); Sfx.play("zafa", center())
+	_release_hands(); hang_cd = 0.7; grab_latch = 0.0; ctl.held["grab"] = false
 
 # ---------------------------------------------------------------- agarrar, cargar, colgarse
 func _hanging() -> bool:
@@ -478,7 +520,7 @@ func grab_target(reach := 1.75) -> Node:
 	if carry or hold_f or not can_act() or hang_cd > 0.0: return null
 	var best: Node = null; var bs := reach; var c := center()
 	for g in get_tree().get_nodes_in_group("prop"):
-		if not g.has_meta("carry") or g.has_meta("held") or g.is_queued_for_deletion() or (g is Weapons.Ice and g.f == self): continue
+		if not g.has_meta("carry") or g.has_meta("held") or g.is_queued_for_deletion() or (g is Weapons.Ice and g.f == self) or (g is PelotaQ and g.live): continue
 		var d: Vector3 = g.global_position - c + Vector3(0, .35, 0); var fl := Vector3(d.x, 0, d.z); var l := fl.length()
 		if absf(d.y) > 1.5: continue
 		var s := l - (0.35 * facing.dot(fl / l) if l > 0.05 else 0.0)
@@ -499,7 +541,7 @@ func _do_grab(dt: float) -> void:
 			if l > 0.1: facing = turn(facing, fl, 0.35)
 			if l > 0.75: push_all(fl / l * 16.0 * dt)
 			if near_t is Fighter:
-				if l < 1.05: hold_f = near_t; hold_t = 0.0; grab_latch = maxf(grab_latch, 0.8); _pin(0, hold_f.b.chest, hand(0), false); _pin(1, hold_f.b.chest, hand(1), false); Sfx.play("grab", center(), 0.08); Pads.rumble(pd.dev, 0.3, 0.2, 0.1); Pads.rumble(hold_f.pd.dev, 0.5, 0.3, 0.2)
+				if l < 1.05: _set_hold(near_t); grab_latch = maxf(grab_latch, 0.8); _pin(0, hold_f.b.chest, hand(0), false); _pin(1, hold_f.b.chest, hand(1), false); Sfx.play("grab", center(), 0.08); Pads.rumble(pd.dev, 0.3, 0.2, 0.1); Pads.rumble(hold_f.pd.dev, 0.5, 0.3, 0.2)
 			elif l < 1.15: _lift(near_t); return
 		elif match_ref.modo and mano_t <= 0.0: match_ref.modo.on_grab_air(self)
 	if rubber_t > 0.0 and pins[0] == null and pins[1] == null:
@@ -515,8 +557,11 @@ func _do_grab(dt: float) -> void:
 		if pins[i] == null: _try_pin(i)
 	if hold_f:
 		if not is_instance_valid(hold_f) or not hold_f.alive or hold_f.box != null or (pins[0] == null and pins[1] == null): _release_hands(); return
-		hold_t += dt * (2.2 if hold_f.is_limp() else 1.0) * power()
-		if hold_t > 0.45: _lift(hold_f); return
+		var n := hold_f.ctl.mash - hold_m; hold_m = hold_f.ctl.mash; hold_all += dt
+		hold_t += dt * power() / (HOLD_KO if hold_f.ko else HOLD)
+		if n > 0 and not hold_f.is_limp(): hold_t -= 0.09 * n; Sfx.play("forcejeo", hold_f.center(), 0.12, -4); hold_f.b.chest.angular_velocity += Vector3(0, (randf() - 0.5) * 9.0, 0)
+		if hold_t < -0.25 or hold_all > HOLD_MAX and not hold_f.ko: _slip_hold(); return
+		if hold_t >= 1.0: _lift(hold_f); return
 	if _hanging():
 		hang_t += dt
 		if hang_t > 4.5: _release_hands(); hang_cd = 0.9; Sfx.voice(self, "hurt")
@@ -681,7 +726,8 @@ func _try_pin(i: int) -> void:
 			if o == self or not o.alive or o.carried_by != null or o.box != null or (hold_f and o != hold_f) or o.inv_t > 0.0: continue
 			if not enemy_of(o) and not Game.cfg.friendly and not o.is_limp(): continue
 			if hold_f == null: Sfx.play("grab", p, 0.08)
-			hold_f = o; _pin(i, c, p, false); return
+			if hold_f == null: _set_hold(o)
+			_pin(i, c, p, false); return
 		if c is RigidBody3D and c.has_meta("carry"):
 			if c.has_meta("held"): continue
 			_lift(c); return
@@ -699,31 +745,38 @@ func _release_hands() -> void:
 		if pins[i]:
 			if is_instance_valid(pins[i]): pins[i].node_a = NodePath(); pins[i].queue_free()
 			pins[i] = null
+	if hold_f and is_instance_valid(hold_f) and hold_f.held_by == self: hold_f.held_by = null
 	hold_f = null; hold_t = 0.0; hang_t = 0.0
 
 func _lift(t: Node) -> void:
-	_release_hands(); carry = t; grab_latch = 0.0; near_t = null; ctl.just["grab"] = false; Sfx.play("lift" if t is Fighter else "grab_obj", center(), 0.06); vis.squash = -0.18; Pads.rumble(pd.dev, 0.3, 0.3, 0.12)
+	_release_hands(); carry = t; lift_t = 0.0; grab_latch = 0.0; near_t = null; ctl.just["grab"] = false; Sfx.play("lift" if t is Fighter else "grab_obj", center(), 0.06); vis.squash = -0.18; Pads.rumble(pd.dev, 0.3, 0.3, 0.12)
 	if t is Fighter:
-		t._mash0 = t.ctl.mash; t.escape = 0.35 if t.ko else 0.0; t.carried_by = self; t._release_hands(); t.climb = false; t.mant = {}; t.dangle = null; t.punch_t = -1.0; t.stretch = [0.0, 0.0]; t.last_hit_by = self; t.last_hit_t = 0.0
+		t._mash0 = t.ctl.mash; t.escape = 0.0; if not t.ko: t.combo = []
+		t.carried_by = self; t._release_hands(); t.climb = false; t.mant = {}; t.dangle = null; t.punch_t = -1.0; t.stretch = [0.0, 0.0]; t.last_hit_by = self; t.last_hit_t = 0.0
 		if t.carry: t._drop_carry(Vector3.ZERO)
 		for r in t.all: r.collision_layer = L_HELD; r.collision_mask = L_WORLD; r.gravity_scale = 0.35
 		t._legs_solid(true); for n in LIMBS: t.b[n].collision_mask = 0
 		Sfx.voice(t, "fear")
 	else: t.set_meta("held", self); t.gravity_scale = 0.0; t.collision_mask = L_WORLD; t.set_meta("oldlayer", t.collision_layer); t.collision_layer = L_HELD
 
-func _carry_tick(_dt: float) -> void:
+func _carry_tick(dt: float) -> void:
+	lift_t += dt
 	if not is_instance_valid(carry) or (carry is Fighter and (carry.carried_by != self or not carry.alive)): carry = null; return
 	var tp := head_pos() + Vector3(0, 0.62, 0) + facing * 0.1
 	if carry is Fighter:
 		var o: Fighter = carry; var v := ((tp - o.center()) * 16.0).limit_length(11.0) + vel()
 		o.b.chest.linear_velocity = o.b.chest.linear_velocity.lerp(v, 0.5); o.b.hips.linear_velocity = o.b.hips.linear_velocity.lerp(v + (tp + facing.cross(Vector3.UP) * 0.35 - o.pos()) * 6.0, 0.35)
-		if o.escape >= 1.0 or (tp - o.center()).length() > 2.6: Fx.word(o.head_pos() + Vector3(0, .5, 0), "¡ZAFÓ!", Color("#7cf27c"), 0.9); Sfx.play("zafa", o.pos()); _drop_carry(facing * 2.0 + Vector3.UP * 3.0); go_limp(0.45)
+		if o.escape >= 1.0 or (tp - o.center()).length() > 2.6:
+			Fx.word(o.head_pos() + Vector3(0, .5, 0), "¡ZAFÓ!", Color("#7cf27c"), 0.9); Sfx.play("zafa", o.pos()); _drop_carry(-facing * 2.5 + Vector3.UP * 3.0); go_limp(0.45)
 	else:
 		var r: RigidBody3D = carry; r.linear_velocity = ((tp + Vector3(0, r.get_meta("carry"), 0) - r.global_position) * 16.0).limit_length(12.0) + vel(); r.angular_velocity *= 0.9
 
 func _be_carried(dt: float) -> void:
 	if not is_instance_valid(carried_by) or not carried_by.alive: _freed(); return
-	_mash(dt); limp_t = maxf(0.0, limp_t - dt * 0.6)
+	limp_t = maxf(0.0, limp_t - dt * 0.6); escape += dt / (CARRY_MAX * (2.0 if ko else 1.0))
+	if _combo(dt, 4):
+		if ko: _wake()
+		escape = 1.0
 	if ko and limp_t <= 0.0: ko = false; stamina = 45.0
 	grounded = false; air_t += dt; phase += dt * 16.0
 	if not ko:   # patalea mientras lo cargan
@@ -732,7 +785,7 @@ func _be_carried(dt: float) -> void:
 			_drive_dir("thigh" + s, (-c.y + c.z * sin(phase) * sg).normalized(), 14, .3); _drive_dir("uarm" + s, (c.x * sg + c.y * sin(phase + sg)).normalized(), 14, .3)
 
 func _freed() -> void:
-	carried_by = null; escape = 0.0; _mash0 = ctl.mash
+	carried_by = null; escape = 0.0; _mash0 = ctl.mash; if not ko: combo = []
 	for n in b: var r: RigidBody3D = b[n]; r.collision_layer = L_CORE if n in CORE else L_LIMB; r.collision_mask = L_WORLD | L_CORE | L_PROP; r.gravity_scale = 1.0
 	_legs_solid(is_limp())
 
@@ -746,10 +799,12 @@ func _drop_carry(v: Vector3) -> void:
 
 func _throw() -> void:
 	var t = carry
+	if t is Fighter and lift_t < THROW_WAIT: return
 	if t is Ball: _drop_carry(Vector3.ZERO); use_cd = 0.3; t.shoot(self); b.chest.angular_velocity += facing.cross(Vector3.DOWN) * 4.0; return
 	var dir := aim(11.0, 0.7); dir.y = 0; dir = dir.normalized() if dir.length() > 0.1 else facing
-	var v := dir * 11.8 * (1.25 if fury_t > 0.0 else 1.0) + Vector3.UP * 5.4; _drop_carry(Vector3.ZERO); punch_t = -1.0; use_cd = 0.3; reach_t = 0.0; hang_cd = 0.4; grab_latch = 0.0
-	if t is Fighter: t.set_vel(v + vel() * 0.4); t.go_limp(0.95); t.last_hit_by = self; t.last_hit_t = 0.0; pd.stats.throws += 1; Sfx.voice(t, "fear")
+	var far := 1.0 if not t is Fighter else (0.86 if t.ko else 0.74)   # a alguien despierto se lo lanza menos lejos
+	var v := dir * 11.8 * far * (1.25 if fury_t > 0.0 else 1.0) + Vector3.UP * 5.4; _drop_carry(Vector3.ZERO); punch_t = -1.0; use_cd = 0.3; reach_t = 0.0; hang_cd = 0.4; grab_latch = 0.0
+	if t is Fighter: t.set_vel(v + vel() * 0.4); t.go_limp(0.95 if t.ko else 0.6); t.last_hit_by = self; t.last_hit_t = 0.0; pd.stats.throws += 1; Sfx.voice(t, "fear")
 	elif t is RigidBody3D:
 		t.linear_velocity = dir * 14.5 + Vector3.UP * 3.4 + vel() * 0.4
 		if aim_o:
@@ -808,7 +863,8 @@ func die(why: String) -> void:
 	alive = false
 	if carry: _drop_carry(Vector3.ZERO)
 	if carried_by and is_instance_valid(carried_by): carried_by.carry = null; carried_by = null
-	_release_hands(); if tether: _untie()
+	_release_hands(); if held_by and is_instance_valid(held_by): held_by._release_hands()
+	if tether: _untie()
 	died.emit(self, why)
 
 # ---------------------------------------------------------------- pose

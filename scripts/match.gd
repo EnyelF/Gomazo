@@ -33,45 +33,97 @@ var modo: Modo
 var sorp: Sorpresa; var intro := 3.0
 var sudden := false; var rate_n := 1.0
 var zoom_p := Vector3.ZERO; var zoom_t := 0.0
+# fiesta: un minijuego distinto en cada ronda
+var party := false; var guest = null; var tie := false; var outs: Array = []   # outs: eliminados de la ronda, en orden
+static var bag_solo: Array = []; static var bag_duo: Array = []; static var bag_last := ""; static var bag_mix := -1
+# pantalla de instrucciones
+const INFO := 10.0
+var ready_ := {}; var instr
 var stage: Node3D
 const HILL_GOAL := 20.0
 const TIMED := ["colina", "corona", "escalada"]   # se ganan sumando segundos
 
 func _ready() -> void:
-	mode = "clasico" if demo else Game.cfg.mode; Game.test_mode(self); camr = Camera3D.new(); camr.fov = 42; camr.far = 220; camr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(camr); camr.current = true
+	party = not demo and Game.party(); mode = "clasico" if demo or party else Game.cfg.mode; Game.test_mode(self); camr = Camera3D.new(); camr.fov = 42; camr.far = 220; camr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(camr); camr.current = true
 	hud = load("res://scripts/ui/hud.gd").new(); hud.m = self; add_child(hud)
 	for p in Game.players: p.reset_stats()
 	next_round()
 
-func _exit_tree() -> void: Engine.time_scale = 1.0; Fx.root = null; Sorpresa.reset(self)
+func _exit_tree() -> void: _part_ways(); Engine.time_scale = 1.0; Fx.root = null; Sorpresa.reset(self)
 
 func pick_arena() -> String:
 	if Arena.fixed(mode) != "": return Arena.fixed(mode)
 	if forced != "": return forced
 	if Game.cfg.arena != "azar" and not demo: return Game.cfg.arena
+	if party: Game.cfg.arena = "azar"
 	if bag.is_empty(): bag = Arena.LIST.keys(); bag.shuffle(); if bag.size() > 1 and bag[-1] == arena_id: bag.push_front(bag.pop_back())
 	return bag.pop_back()
 
+## Sortea el próximo minijuego: alterna individuales y de equipo, y no repite hasta haberlos jugado todos.
+func next_mode() -> String:
+	if Game.has_meta("fiesta"): var q: Array = Game.get_meta("fiesta"); return q[(round_n - 1) % q.size()]   # pruebas
+	if bag_mix != Game.cfg.mix: bag_mix = Game.cfg.mix; bag_solo = []; bag_duo = []
+	var one := Game.minis(1) if Game.cfg.mix != 2 or tie else []; var two := Game.minis(2) if Game.cfg.mix != 1 else []
+	var duo := not two.is_empty() and not tie and (one.is_empty() or (randf() < .5 if bag_last == "" else not Game.duo(bag_last)))   # el desempate siempre es individual
+	var b := bag_duo if duo else bag_solo
+	if b.is_empty(): b.append_array(two if duo else one); b.shuffle(); if b.size() > 1 and b[-1] == bag_last: b.push_front(b.pop_back())
+	bag_last = b.pop_back(); return bag_last
+## Arma los equipos de esta ronda: reparte por puntaje, y si son impares entra un suplente de la PC.
+func _squads() -> void:
+	_part_ways()
+	if not party: return
+	Game.live = mode
+	if not Game.duo(mode): return
+	var l: Array = Game.players.duplicate(); l.shuffle(); l.sort_custom(func(a, b): return (0 if a.bot else 1000) + a.score > (0 if b.bot else 1000) + b.score); var f := randi() % 2
+	for i in l.size(): l[i].team = ([0, 1, 1, 0][i % 4] + f) % 2
+	if l.size() % 2 == 0: return
+	var free := Game.CHARS.keys().filter(func(k): return not Game.players.any(func(p): return p.chr == k)); guest = Game.PlayerData.new(); guest.reset_stats(); guest.guest = true; guest.bot = true; guest.dev = -9; guest.name = "SUPLENTE"; guest.chr = free.pick_random() if not free.is_empty() else "robot"; guest.slot = Game.players.size(); guest.ctrl = Pads.Ctrl.new()
+	var n := [0, 0]; for p in l: n[p.team] += 1
+	guest.team = 0 if n[0] < n[1] else 1; Game.players.append(guest)
+## Deshace los equipos de la ronda.
+func _part_ways() -> void:
+	if guest: Game.players.erase(guest); guest = null
+	if party: for p in Game.players: p.team = -1
+
 func next_round() -> void:
-	round_n += 1; Engine.time_scale = 1.0; slow_until = 0; stop_until = 0
+	round_n += 1; if party: mode = next_mode()
+	_squads(); Engine.time_scale = 1.0; slow_until = 0; stop_until = 0
 	if world: world.queue_free(); remove_child(world)
 	if stage: stage.queue_free(); stage = null
-	world = Node3D.new(); add_child(world); Sorpresa.reset(self); sorp = null; Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); hill = null; modo = null; sudden = false; rate_n = 1.0; zoom_t = 0.0; last_out = null
+	world = Node3D.new(); add_child(world); Sorpresa.reset(self); sorp = null; Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); hill = null; modo = null; sudden = false; rate_n = 1.0; zoom_t = 0.0; last_out = null; outs.clear()
 	arena_id = pick_arena(); arena = Arena.make(arena_id, Game.arena_size(Game.players.size()) if not demo else 1.35); arena.m = self; world.add_child(arena); arena.build(); arena.cam.max *= lerpf(1.0, arena.Z, .45); arena.cam.min *= lerpf(1.0, arena.Z, .15); Look.setup(arena, arena.look); arena.reset_physics_interpolation()
-	weapons = Weapons.new(); weapons.m = self; world.add_child(weapons)
+	weapons = Weapons.new(); weapons.m = self; world.add_child(weapons); camr.fov = arena.cam.fov; camr.h_offset = 0; Pads.flush()
+	if demo or Game.test and not Game.has_meta("con_info"): _begin(); return
+	state = "info"; st = 0.0; ready_ = {}; trauma = 0.0; world.process_mode = Node.PROCESS_MODE_DISABLED; instr = load("res://scripts/ui/instrucciones.gd").new(self); Sfx.song("menu"); Sfx.play("ui_ok", null, 0, -6)
+
+## Alguien está listo; cuando lo están todas las personas, se juega.
+func _info(_dt: float) -> void:
+	var hs: Array = Game.players.filter(func(p): return not p.bot)
+	for p in hs:
+		var b: bool = p.ctrl.hit("jump"); p.ctrl.just.clear()
+		if b and st > .5 and not ready_.has(p): ready_[p] = true; Sfx.play("ready"); Pads.rumble(p.dev, .3, .3, .1)
+	var left := ceili(INFO - st); if left != info_s: info_s = left; if left <= 3 and left > 0: Sfx.play("tick", null, 0, -2, 1.4)
+	if st >= INFO or not hs.is_empty() and ready_.size() >= hs.size() and st > .8: skip_info()
+var info_s := 99
+func skip_info(now := false) -> void:
+	if state != "info" or st < .5 and not now: return
+	world.process_mode = Node.PROCESS_MODE_INHERIT; instr = null; state = "arma"; st = 0.0; if now: _begin()
+
+## Entran los muñecos y empieza la cuenta.
+func _begin() -> void:
 	var ps: Array = Game.players.duplicate(); var sp: Array
 	if arena.has_method("spawns_for"): sp = arena.spawns_for(ps)
 	else:
-		sp = arena.spawns(ps.size()); if Game.cfg.teams == 0: sp.shuffle()
+		sp = arena.spawns(ps.size()); if Game.teams() == 0: sp.shuffle()
 	for i in ps.size(): spawn(ps[i], sp[i], 1.4)
 	if mode == "colina": hill = Fx.disc(hill_r, Color("#ffd42e"), 0.86); hill.material_override.set_shader_parameter("fill", 1.0); world.add_child(hill); _hill_deco(); move_hill(Vector3(0, arena.top_y, 0))
 	modo = Modo.make(mode)
 	if modo: modo.m = self; world.add_child(modo); modo.start()
-	if not demo and (Game.cfg.sorpresa == 2 or Game.cfg.sorpresa == 1 and randf() < .45): sorp = Sorpresa.new(); sorp.m = self; sorp.id = Game.get_meta("sorpresa") if Game.has_meta("sorpresa") else Sorpresa.pick(mode); world.add_child(sorp)
+	if not demo and (Game.cfg.sorpresa == 2 or Game.cfg.sorpresa == 1 and randf() < (.45 if not party else .3)) and not Sorpresa.options(mode).is_empty(): sorp = Sorpresa.new(); sorp.m = self; sorp.id = Game.get_meta("sorpresa") if Game.has_meta("sorpresa") else Sorpresa.pick(mode); world.add_child(sorp)
 	intro = 3.0 if sorp == null else 4.8
 	for p in Game.players: p.kth = 0.0
 	drop_t = 2.5; round_time = 0.0; state = "intro"; st = 0.0; trauma = 0.0; cam_f = arena.cam.center; cam_d = arena.cam.max * 1.35; Pads.flush()
-	camr.fov = arena.cam.fov; hud.round_start()
+	hud.round_start()
 	if not demo: Sfx.song(arena.song)
 
 func spawn(p, at: Vector3, h := 0.0) -> Fighter:
@@ -94,6 +146,8 @@ func sides_alive() -> Dictionary:
 func _physics_process(dt: float) -> void:
 	st += dt
 	match state:
+		"info": _info(dt)
+		"arma": if st > .05: _begin()
 		"intro":
 			for f in fighters: f.ctl.move = Vector2.ZERO; f.ctl.just.clear(); f.ctl.held.clear()
 			if st > intro or demo and st > 0.6: state = "pelea"; st = 0.0; hud.go(); Pads.flush()
@@ -104,9 +158,9 @@ func _physics_process(dt: float) -> void:
 func _fight(dt: float) -> void:
 	round_time += dt; drop_t -= dt
 	if not sudden and not _respawning() and round_time > 75.0 and not demo: sudden = true; hud.alert("¡MUERTE SÚBITA!"); Sfx.play("gong"); Sfx.song(arena.song, 1.12); shake(.4)
-	if drop_t <= 0.0 and Game.cfg.weapons > 0:
-		var n := maxi(2, alive().size()); drop_t = [99.0, 9.0, 5.2, 2.4][Game.cfg.weapons] * randf_range(.75, 1.25) * clampf(4.0 / n, .55, 1.3) * (1.9 if mode in Arena.COURTS else 1.0)
-		if pickups.size() < [0, 2, 4, 8][Game.cfg.weapons] / (2 if mode in Arena.COURTS else 1): drop_weapon()
+	if drop_t <= 0.0 and Game.cfg.weapons > 0 and (modo == null or modo.weapons()):
+		var n := maxi(2, alive().size()); drop_t = [99.0, 9.0, 5.2, 2.4][Game.cfg.weapons] * randf_range(.75, 1.25) * clampf(4.0 / n, .55, 1.3) * (1.9 if arena.court else 1.0)
+		if pickups.size() < [0, 2, 4, 8][Game.cfg.weapons] / (2 if arena.court else 1): drop_weapon()
 	for f in fighters:
 		if not f.alive: continue
 		f.pd.stats.alive_t += dt
@@ -128,13 +182,13 @@ func _on_died(f: Fighter, why: String) -> void:
 	var p := f.pos(); var killer = f.last_hit_by if f.last_hit_t < 6.0 and is_instance_valid(f.last_hit_by) and f.last_hit_by != f else null
 	if killer: killer.pd.stats.outs += 1
 	else: f.pd.stats.self_outs += 1
-	last_out = f.pd
+	last_out = f.pd; outs.append(f.pd)
 	Sfx.play("out", p); Sfx.voice(f, "scream"); shake(0.4); Pads.rumble(f.pd.dev, 1, 1, .5); hud.feed(f, killer, why); f.visible = false; f.process_mode = Node.PROCESS_MODE_DISABLED
 	for r in f.all: r.collision_layer = 0; r.collision_mask = 0; r.freeze = true
 	Fx.burst(Vector3(p.x, maxf(p.y, arena.kill_y + 1), p.z), f.pd.color(), 30, 10, .25, 1.0)
 	if modo: modo.on_died(f)
 	if _respawning(): respawns.append([f.pd, 2.2])
-	elif not demo and state == "pelea": var g := Ghost.new(); g.pd = f.pd; g.m = self; world.add_child(g); g.global_position = Vector3(clampf(p.x, -arena.bounds.x, arena.bounds.x), 5.0, clampf(p.z, -arena.bounds.y, arena.bounds.y)); ghosts.append(g)
+	elif not demo and state == "pelea" and (modo == null or modo.ghosts()): var g := Ghost.new(); g.pd = f.pd; g.m = self; world.add_child(g); g.global_position = Vector3(clampf(p.x, -arena.bounds.x, arena.bounds.x), 5.0, clampf(p.z, -arena.bounds.y, arena.bounds.y)); ghosts.append(g)
 	if not _respawning() and sides_alive().size() == 1 and not demo: slowmo(1.1, 0.25)
 	fighters.erase(f); Game.later(1.0, f, func(o): o.strip())
 
@@ -170,34 +224,57 @@ func _respawning() -> bool: return mode == "colina" or modo != null and modo.res
 func _respawn(dt: float) -> void:
 	for i in range(respawns.size() - 1, -1, -1):
 		respawns[i][1] -= dt
-		if respawns[i][1] <= 0.0: var f2 := spawn(respawns[i][0], arena.safe_point(), 7.0); f2.inv_t = 2.0; respawns.remove_at(i)
+		if respawns[i][1] <= 0.0: var f2 := spawn(respawns[i][0], modo.respawn_at(respawns[i][0]) if modo else arena.safe_point(), 7.0); f2.inv_t = 2.0; respawns.remove_at(i)
 
 func end_round(w) -> void:
 	if state != "pelea": return
-	state = "fin"; st = 0.0; last_winner = w
-	if w and not mode in Arena.COURTS:
+	by_points = _respawning(); state = "fin"; st = 0.0; last_winner = w
+	if w and (party or not mode in Arena.COURTS):
 		for p in Game.players: if p == w or (w.team >= 0 and p.team == w.team): p.score += 1
 	Sfx.play("win" if w else "draw"); hud.round_end(w)
 
 func _after_round() -> void:
-	state = "carga"
-	var champ = last_winner if mode in Arena.COURTS else null
-	if champ == null: for p in Game.players: if p.score >= Game.cfg.rounds: champ = p
-	if last_winner and not demo and not Game.test_skip and Game.cfg.remate > 0 and (champ or Game.cfg.remate == 2) and stage == null and _loser() != null: hud.wipe(_remate.bind(champ)); return
+	state = "carga"; var champ = _champ()
+	if last_winner and not demo and not Game.test_skip and Game.cfg.remate > 0 and (champ or Game.cfg.remate == 2) and stage == null and _loser(champ) != null: hud.wipe(_remate.bind(champ)); return
 	_go_on(champ)
 
-## A quién le toca el remate: el último en caer (o, en deportes, el rival con menos tantos).
-func _loser():
-	var w = last_winner; var l: Array = Game.players.filter(func(p): return p != w and (w.team < 0 or p.team != w.team)); if l.is_empty(): return null
-	if last_out and last_out in l: return last_out
-	l.sort_custom(func(a, b): return (a.kth if mode in TIMED else float(a.stats.goals)) > (b.kth if mode in TIMED else float(b.stats.goals))); return l[0] if mode in TIMED else l[-1]
+## ¿Ya ganó alguien el combate? Si varios llegan juntos (ganaron en equipo), se desempata.
+func _champ():
+	tie = false
+	if not party and mode in Arena.COURTS: return last_winner
+	var top: Array = Game.players.filter(func(p): return not p.guest and p.score >= Game.cfg.rounds); if top.is_empty(): return null
+	var mx: int = top.map(func(p): return p.score).max(); top = top.filter(func(p): return p.score == mx)
+	if top.size() == 1 or not party: return last_winner if last_winner in top else top[0]
+	tie = true; return null
+
+## Orden de la partida: primero quien más rondas ganó; a igualdad, a quien mejor le fue en esta ronda.
+func standing() -> Array:
+	var l: Array = Game.players.filter(func(p): return not p.guest); var v := {}
+	for p in l:
+		var here: float = p.kth if by_points else (float(outs.find(p)) if p in outs else 999.0)
+		v[p] = (p.score * 1e6 if party or not mode in Arena.COURTS else 0.0) + clampf(here, 0.0, 999.0) * 1e3 + minf(999.0, p.stats.outs * 10.0 + p.stats.hits * .1)
+	l.sort_custom(func(a, b): return v[a] > v[b]); return l
+var by_points := false       # la ronda se jugó sumando (y no por eliminación)
+
+## A quién le toca el remate: al que va segundo. En una ronda suelta no cuentan los compañeros del ganador; al final de la fiesta, sí.
+func _loser(champ = null):
+	var w = champ if champ else last_winner; var all := standing()
+	var l: Array = all.filter(func(p): return p != w and (champ and party or w.team < 0 or p.team != w.team))
+	return l[0] if not l.is_empty() else null
+
+## Quién remata: el campeón o el ganador de la ronda; si ganó un bot en equipo con personas, le toca a una persona.
+func _winner(champ):
+	if champ: return champ
+	if last_winner.team < 0 or not last_winner.bot: return last_winner
+	for p in standing(): if p.team == last_winner.team and not p.bot: return p
+	return last_winner
 
 func _remate(champ) -> void:
-	state = "remate"; Engine.time_scale = 1.0; slow_until = 0; stop_until = 0; world.queue_free(); remove_child(world); world = Node3D.new(); add_child(world); Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); modo = null; hill = null; sorp = null; Sorpresa.reset(self)
-	stage = load("res://scripts/remate.gd").new(); stage.m = self; stage.win = last_winner; stage.lose = _loser(); stage.last = champ != null; stage.done.connect(func(): state = "carga"; _go_on(champ)); world.add_child(stage)
+	var lo = _loser(champ); state = "remate"; Engine.time_scale = 1.0; slow_until = 0; stop_until = 0; world.queue_free(); remove_child(world); world = Node3D.new(); add_child(world); Fx.root = world; fighters.clear(); bots.clear(); ghosts.clear(); pickups.clear(); respawns.clear(); modo = null; hill = null; sorp = null; Sorpresa.reset(self)
+	stage = load("res://scripts/remate.gd").new(); stage.m = self; stage.win = _winner(champ); stage.lose = lo; stage.place = standing().find(lo) + 1; stage.last = champ != null; stage.done.connect(func(): state = "carga"; _go_on(champ)); world.add_child(stage)
 
 func _go_on(champ) -> void:
-	if champ and not demo: finished.emit(champ); return
+	if champ and not demo: _part_ways(); finished.emit(champ); return
 	if demo: next_round(); return
 	hud.wipe(next_round)
 
@@ -208,7 +285,13 @@ func zoom_on(p: Vector3, t: float) -> void: if not demo: zoom_p = p; zoom_t = t
 func _process(dt: float) -> void:
 	var now := Time.get_ticks_msec()
 	if not get_tree().paused: Engine.time_scale = 0.04 if now < stop_until else (slow_k if now < slow_until else 1.0)
-	if state != "remate" and state != "carga" or stage == null: _camera(minf(dt / maxf(Engine.time_scale, .04), .05))
+	if state == "info": _info_cam()
+	elif state != "remate" and state != "carga" or stage == null: _camera(minf(dt / maxf(Engine.time_scale, .04), .05))
+
+## Paseo lento alrededor del mapa mientras se leen las instrucciones.
+func _info_cam() -> void:
+	var tall: bool = arena.cam.has("tall"); var a := deg_to_rad(arena.cam.pitch * (.8 if not tall else 1.0)); var y := sin(st * .35) * .45; var d: float = arena.cam.max * (1.12 - .012 * st); var c: Vector3 = arena.cam.center
+	camr.position = c + Vector3(sin(y) * cos(a), sin(a), cos(y) * cos(a)) * d; camr.look_at(c); cam_f = c; cam_d = d
 
 ## Encuadre: busca el foco y la distancia que dejan a todos dentro de la zona libre de la pantalla (sin la barra de nombres de abajo).
 const SAFE := Rect2(-.86, -.64, 1.72, 1.42)

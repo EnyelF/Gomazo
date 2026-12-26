@@ -5,6 +5,7 @@ var K := 1.0                         # estira las capas según cuántos juegan (
 ## Capas: y = altura del piso, a = semiancho, b = semiprofundidad, z = centro
 var L: Array = [{"y": 0.0, "a": 8.6, "b": 5.1, "z": .1}, {"y": 3.2, "a": 6.6, "b": 3.6, "z": -1.4}, {"y": 6.4, "a": 4.7, "b": 2.4, "z": -2.6}, {"y": 9.4, "a": 2.9, "b": 1.45, "z": -3.55}]
 var vis: Array = []; var bodies: Array = []; var holds: Array = []; var lifts: Array = []; var choc: MeshInstance3D; var cy := -3.0; var cgoal := -3.0; var burned := {}
+var flood := false           # modo "sube el chocolate": tocarlo elimina
 var ev := ""; var ev_t := 9.0; var ev_last := ""; var wind := Vector3.ZERO; var soap := -1; var soap_k := 0.0; var jellies: Array = []; var ball_t := 0.0; var balls := 0; var flames: Array = []
 const EVS := {"choco": "¡SUBE EL CHOCOLATE!", "chicle": "¡BOLAS DE CHICLE!", "viento": "¡VENTARRÓN!", "gelatina": "¡GELATINAS!", "jabon": "¡CAPA RESBALOSA!"}
 const COLS := [Color("#ff3355"), Color("#ffd42e"), Color("#2fd36b"), Color("#2f9dff"), Color("#ff8a1f"), Color("#b04dff")]
@@ -47,7 +48,7 @@ func inside(i: int, p: Vector3, m2 := 1.0) -> bool: var q: Dictionary = L[i]; re
 func on_level(i: int, x: float) -> Vector3:
 	var x2: float = clampf(x, -L[i].a * .8, L[i].a * .8); var z0 := front(i, x2); var z1: float = front(i + 1, x2) if i < 3 and absf(x2) < L[i + 1].a * .95 else L[i].z - .3; return Vector3(x2, L[i].y, lerpf(z0, z1, randf_range(.3, .75)))
 func random_point(_mg := 0.88) -> Vector3: var i: int = [0, 0, 0, 1, 1, 2, 2, 3].pick_random(); return on_level(i, randf_range(-1, 1) * L[i].a * .78)
-func safe_point() -> Vector3: return on_level(1 if cy > -.6 or ev == "choco" else 0, randf_range(-1, 1) * L[0].a * .6)
+func safe_point() -> Vector3: return on_level(clampi(level(cy + 1.0) + 1, 0, 3) if flood else 1 if cy > -.6 or ev == "choco" else 0, randf_range(-1, 1) * L[0].a * .6)
 func spawns(n: int) -> Array:
 	var o := []
 	for i in n: var k := lerpf(-1, 1, (i + .5) / n); o.append(Vector3(k * L[0].a * .72, 0, 3.0 - absf(k) * 1.3))
@@ -66,7 +67,7 @@ func tick(dt: float) -> void:
 		var on := i == soap; holds[i].visible = not (on and soap_k > .5); vis[i].material_override.set_shader_parameter("tint", Color.WHITE.lerp(Color(.55, .85, 1.35), soap_k if on else 0.0)); if on and Engine.get_physics_frames() % 5 == 0: var a := randf_range(-1.3, 1.3); Fx.burst(Vector3(sin(a) * L[i].a * 1.03, L[i].y - randf_range(.3, 2.8), L[i].z + cos(a) * L[i].b * 1.05), Color("#e6fbff"), 1, .6, .16, 1.0, -.6)
 	cy = move_toward(cy, cgoal, dt * (.75 if cgoal > cy else 1.3)); choc.visible = cy > -2.9; var cs := smoothstep(-3.0, -1.0, cy) * .45 + .55; choc.scale = Vector3(L[0].a * 1.05 * cs, 1, L[0].b * 1.07 * cs); choc.position = Vector3(0, cy - 2.0 + sin(t * 2.4) * .04, L[0].z)
 	if m.state != "pelea": return
-	if cy > -.4: _choco()
+	if cy > -.4 and not flood: _choco()
 	if wind != Vector3.ZERO: _wind(dt)
 	for j in jellies: _jelly(j, dt)
 	if balls > 0:
@@ -74,7 +75,7 @@ func tick(dt: float) -> void:
 		if ball_t <= 0.0: ball_t = randf_range(.55, .9); balls -= 1; _ball()
 	ev_t -= dt
 	if ev_t > 0.0: return
-	if ev == "": _start(EVS.keys().filter(func(k): return k != ev_last).pick_random())
+	if ev == "": _start((EVS.keys() if not flood else ["chicle", "viento", "gelatina"]).filter(func(k): return k != ev_last).pick_random())
 	else: _stop()
 func _start(id: String) -> void:
 	ev = id; ev_last = id; m.hud.alert(EVS[id])

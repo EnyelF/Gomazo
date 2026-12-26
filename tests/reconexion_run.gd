@@ -15,7 +15,9 @@ func run(tree) -> void:
 	var ro := []
 	for i in 3:
 		var p = Game.PlayerData.new(); p.name = ["ANA", "BETO", "CARO"][i]; p.chr = ["chile", "pato", "mago"][i]; p.dev = i; p.guid = Pads.guid(i); ro.append(p)
-	main.roster = ro; Game.cfg.mode = "futbol"; Game.cfg.sorpresa = 0; Game.cfg.weapons = 0; Game.cfg.bots = 0; ro[0].team = 0; ro[1].team = 1; ro[2].team = 0; main.go("match"); await espera(8)
+	main.roster = ro; Game.cfg.mode = "futbol"; Game.cfg.sorpresa = 0; Game.cfg.weapons = 0; Game.cfg.bots = 0; ro[0].team = 0; ro[1].team = 1; ro[2].team = 0; main.go("match"); await espera(5)
+	if main.match_.state == "info": main.match_.skip_info(true)
+	await espera(4)
 	bien(main.cur == "match" and main.match_ != null, "partida en curso")
 	Pads.fake = {0: std + "A", 2: std + "C"}; Pads.pads_changed.emit(); await espera(.3)
 	bien(T.paused and main.lost == "BETO", "se corta el control de BETO → pausa y avisa (%s)" % main.lost)
