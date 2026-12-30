@@ -1,0 +1,11 @@
+# ocho jugadores en la sala, para la imagen de la página de descarga
+wait .4
+b 0 0
+wait 1.4
+b 0 6
+wait 1.4
+b 0,1,2,3,4,5,6,7 0
+wait .6
+b 0,2,3,5,6 6
+wait .7
+shot

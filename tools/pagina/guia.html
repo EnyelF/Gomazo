@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página de ¡GOMAZO!</title>
+<meta name="claude:search" content="Guía en español para publicar el juego ¡GOMAZO! en itch.io. Trae cada campo del formulario en orden con un botón para copiarlo, las imágenes que van en cada lugar, la descripción completa en inglés y español, los colores del tema y una lista para revisar antes de hacerla pública. Fondo violeta con los personajes de gomita del juego.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Chango&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a1257;--panel:#3a1d78;--line:#5a37a8;--ink:#fff3d6;--soft:#d9c8f5;--red:#ff3355;--yel:#ffd42e;--dark:#2b1230}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg) url(img/fondo.png);color:var(--ink);font:500 17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:Chango,"Baloo 2",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)} h2{font-size:clamp(25px,3.4vw,34px);margin-bottom:10px} h3{font-size:19px}
+p{margin:0 0 14px;max-width:68ch} a{color:var(--yel)}
+.hero img{width:100%}
+.band{padding:clamp(30px,4.5vw,60px) max(5vw,16px)} .in{max-width:1180px;margin:0 auto}
+.top{background:var(--red);color:#fff} .top p{font-size:19px;margin:12px 0 0}
+.solid{background:var(--panel)}
+.rows{margin-top:22px;border-top:2px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) 112px;gap:6px 22px;align-items:start;padding:15px 0;border-bottom:2px solid var(--line)}
+.row b{display:block;font-weight:700;line-height:1.3} .row small{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.row .v{font-size:18px;overflow-wrap:anywhere} .row .v small{font-size:15px;margin-top:3px}
+button{font:700 16px/1 "Baloo 2",sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--yel);color:var(--dark);cursor:pointer}
+button:hover{background:#ffe272} button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px} button.ok{background:#2fd39a}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px 18px;margin-top:20px}
+.imgs figure{margin:0} .imgs img{width:100%;border-radius:10px;border:3px solid var(--dark)} figcaption{font-size:15px;line-height:1.35;margin-top:7px;color:var(--soft)} figcaption b{color:var(--ink);display:block;overflow-wrap:anywhere}
+.key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px;margin-top:20px} .key figure{margin:0} .key img{border-radius:10px;border:3px solid var(--dark)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px;margin-top:22px}
+.desc{background:var(--panel);border-radius:14px;padding:22px clamp(16px,2.4vw,30px)} .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:2px solid var(--line);margin-bottom:18px}
+.desc article h2{font-size:23px;margin:26px 0 9px} .desc article h2:first-child{margin-top:0} .desc article figure{margin:0 0 12px} .desc article figure img{border-radius:8px} .desc ul{padding-left:21px;margin:0 0 14px} .desc li{margin-bottom:5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-top:20px} .sw{border-radius:12px;border:2px solid var(--line);overflow:hidden;background:var(--dark)} .sw i{display:block;height:74px} .sw div{padding:11px 13px 13px} .sw b{display:block} .sw code{font:500 16px ui-monospace,Menlo,Consolas,monospace;color:var(--soft)} .sw button{width:100%;margin-top:9px}
+ol,.chk{padding-left:24px;margin:16px 0 0} li{margin-bottom:9px;max-width:72ch}
+.end{background:var(--dark)} .end p,.end li{color:var(--soft);font-size:16px}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto}.row .v{grid-column:1/-1;order:3}.key{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="hero"><img src="img/encabezado.jpg" alt="Los diez personajes de ¡GOMAZO! alrededor del nombre del juego" width="1920" height="726"></header>
+<section class="band top"><div class="in"><h1>Publicar ¡GOMAZO! en itch.io</h1><p>Está todo lo que pide el formulario, en el mismo orden. La página se guarda primero como borrador: nadie más la ve hasta pasarla a pública.</p></div></section>
+
+<section class="band"><div class="in"><h2>Empezar</h2>
+<ol><li>Crear una cuenta en <a href="https://itch.io/register">itch.io</a> y confirmar el correo si lo pide.</li><li>Entrar al panel (Dashboard) y tocar el botón rojo <strong>Create new project</strong>.</li><li>Completar los campos de abajo. Los nombres en inglés son los del formulario; alguno puede cambiar un poco.</li></ol></div></section>
+
+<section class="band solid"><div class="in"><h2>Los campos del formulario</h2><div class="rows" id="campos"></div></div></section>
+
+<section class="band"><div class="in"><h2>Las imágenes</h2><p>Están en el archivo GOMAZO-itch.zip, con estos mismos nombres.</p>
+<div class="key"><figure><img src="img/tapa.jpg" alt="CHILE le pega un puñetazo a PATO, con el nombre ¡GOMAZO! arriba" width="630" height="500"><figcaption><b>1-tapa-1260x1000.png</b>En Cover image. Es la que aparece en las listas y en las búsquedas.</figcaption></figure>
+<figure><img src="img/encabezado.jpg" alt="Encabezado con los diez personajes" width="1920" height="726"><figcaption><b>2-encabezado-1920x726.png</b>En Edit theme, como Banner. Ese botón aparece arriba al ver la página ya guardada.</figcaption></figure></div>
+<div class="imgs" id="caps"></div></div></section>
+
+<section class="band solid" style="background:var(--dark)"><div class="in"><h2>La descripción</h2><p>Va en Details, en el campo Description. Primero en inglés y después en español, una debajo de la otra. Los GIF no se copian: se agregan con el botón de imagen del editor, debajo de cada título, donde se ven aquí.</p>
+<div class="bar" style="border:0;margin:0;padding:6px 0 0;justify-content:flex-start"><button data-rich="ambas">Copiar las dos</button></div>
+<div class="two"><div class="desc"><div class="bar"><h3>Inglés</h3><button data-rich="en">Copiar</button></div><article id="en" lang="en">{{EN}}</article></div>
+<div class="desc"><div class="bar"><h3>Español</h3><button data-rich="es">Copiar</button></div><article id="es">{{ES}}</article></div></div></div></section>
+
+<section class="band"><div class="in"><h2>Los colores</h2><p>Van en Edit theme. De fondo, el archivo 3-fondo-600x600.png, repetido en las dos direcciones.</p><div class="cols" id="cols"></div></div></section>
+
+<section class="band solid"><div class="in"><h2>Antes de pasarla a pública</h2>
+<ol><li>Guardar en Draft y mirar la página con View page.</li><li>Descargar el .zip desde ahí, descomprimirlo en otra PC con Windows y jugar una partida entera.</li><li>Revisar que el archivo tenga marcado Windows. Sin eso, la página no lo ofrece como juego para Windows.</li><li>Contestar con sinceridad la pregunta sobre inteligencia artificial. itch.io puede dejar de mostrar en sus listas los proyectos que mienten en ese punto.</li><li>En Visibility &amp; access, elegir <strong>Public</strong> y guardar.</li></ol></div></section>
+
+<section class="band end"><div class="in"><h2>Después de publicarla</h2>
+<ul class="chk"><li>El enlace funciona enseguida. En el buscador de itch.io puede tardar más: en los foros cuentan desde horas hasta semanas.</li><li>Conviene poner el enlace en el perfil de TikTok y en la descripción del video de YouTube.</li><li>Para subir una versión nueva alcanza con cambiar el .zip en la misma página: el enlace no cambia.</li><li>Si más adelante se quieren aceptar donaciones, se cambia el precio a “$0 or donate” y se completa cómo cobrar. En los foros dicen que un primer proyecto con pagos puede pasar por una revisión antes de aparecer en las listas.</li></ul>
+<p style="margin-top:22px">De dónde salen los datos: <a href="https://itch.io/docs/creators/getting-started">primera página en itch.io</a>, <a href="https://itch.io/docs/creators/quality-guidelines">normas de calidad</a> y <a href="https://itch.io/docs/creators/access-control">quién puede ver un proyecto</a>, de la ayuda oficial; <a href="https://hedgiespresso.itch.io/itch-page-image-templates">medidas de las imágenes</a>, <a href="https://itch.io/t/4309690/generative-ai-disclosure-tagging">aviso sobre inteligencia artificial</a> y <a href="https://itch.io/t/505816/my-game-is-not-appearing-when-i-search-for-it-how-do-i-fix-it">demora en el buscador</a>, de guías y foros.</p></div></section>
+<script>
+{
+const C=[
+["Title","Nombre","¡GOMAZO!"],
+["Project URL","Dirección de la página","gomazo","Queda como tu-usuario.itch.io/gomazo."],
+["Short description or tagline","Frase corta","Gummy brawler for 2 to 8 players on one PC: 17 minigames, 16 silly weapons and one very unlucky duck.","En español: Pelea de gomitas para 2 a 8 jugadores en la misma PC, con 17 minijuegos, 16 armas absurdas y un pato con mala suerte."],
+["Classification","Qué es","Games",0,1],
+["Kind of project","Tipo","Downloadable",0,1],
+["Release status","Estado","Released",0,1],
+["Pricing","Precio","No payments","Gratis y sin donaciones: es lo más simple para empezar.",1],
+["Uploads","Archivo","GOMAZO-Windows.zip","Pesa 78 MB. Al subirlo hay que marcar Windows como plataforma.",1],
+["Description","Descripción","Está más abajo en esta página, con los GIF en su lugar.",0,1],
+["Genre","Género","Action",0,1],
+["Tags","Etiquetas (hasta 10)","Local multiplayer, Party Game, Funny, Physics, Ragdoll, 3D, Cute, Versus, Arcade, Minigames","Al escribir cada una, itch.io sugiere las que ya existen: elegir la más parecida."],
+["AI generation disclosure","Uso de inteligencia artificial","Yes: Code, Graphics, Sound, Text & Dialog","El juego se hizo con ayuda de Claude, así que la respuesta es sí en las cuatro.",1],
+["Gameplay video or trailer","Video","El enlace de YouTube del video de presentación","Hay que subirlo antes a YouTube.",1],
+["Community","Comentarios","Comments","Para que la gente escriba debajo de la página.",1],
+["Visibility & access","Quién la ve","Draft","Se cambia a Public solo al final.",1],
+["Metadata","Ficha del juego","Made with: Godot · Languages: English, Spanish · Inputs: Keyboard, Xbox controller, PlayStation controller, Gamepad (any) · Local multiplayer, 2 to 8 players · Average session: About a half-hour","Se completa en la pestaña Metadata, después de guardar.",1]];
+const I=[["1-volcano","Pelea en el volcán"],["2-cake-tower","La torre de pastel"],["3-gummality","El remate"],["4-paint-war","Guerra de pintura"],["5-farm-ufo","La granja con ovnis"],["6-cookies","Piso de galletas (opcional)"],["7-finish-them","Elegir el remate (opcional)"],["8-instructions","Pantalla de instrucciones (opcional)"]];
+const P=[["Fondo","#2a1257"],["Fondo del texto","#3a1d78"],["Texto","#fff3d6"],["Enlaces","#ffd42e"],["Botones","#ff3355"]];
+const $=i=>document.getElementById(i),E=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('campos').innerHTML=C.map(([n,q,v,x,z])=>`<div class="row"><div><b>${E(n)}</b><small>${E(q)}</small></div><div class="v">${E(v)}${x?`<small>${E(x)}</small>`:''}</div>${z?'<span></span>':`<button data-c="${E(v)}" aria-label="Copiar ${E(q)}">Copiar</button>`}</div>`).join('');
+$('caps').innerHTML=I.map(([f,t])=>`<figure><img src="img/${f}.jpg" alt="${E(t)}" width="640" height="360" loading="lazy"><figcaption><b>capturas/${f}.png</b>${E(t)}</figcaption></figure>`).join('');
+$('cols').innerHTML=P.map(([n,c])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><code>${c}</code><button data-c="${c}" aria-label="Copiar el color de ${n}">Copiar</button></div></div>`).join('');
+const html=id=>{const d=$(id).cloneNode(true);d.querySelectorAll('figure').forEach(f=>f.remove());return d.innerHTML.trim()};
+const plano=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('li').forEach(l=>l.prepend('- '));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()};
+const copia=async(t,h)=>{let ok=false;const f=e=>{e.preventDefault();e.clipboardData.setData('text/plain',t);if(h)e.clipboardData.setData('text/html',h);ok=true};
+document.addEventListener('copy',f,{once:true});try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',f);
+if(!ok)try{await navigator.clipboard.writeText(t);ok=true}catch(e){}return ok};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.rich;let ok;
+if(r){const h=r==='ambas'?html('en')+'<hr>'+html('es'):html(r);ok=await copia(plano(h),h)}else ok=await copia(b.dataset.c);
+const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Copiado':'No se pudo';b.classList.toggle('ok',!!ok);clearTimeout(b.k);b.k=setTimeout(()=>{b.textContent=t;b.classList.remove('ok')},1600)});
+}
+</script></body></html>

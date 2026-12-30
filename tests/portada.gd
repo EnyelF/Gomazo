@@ -1,5 +1,5 @@
 extends SceneTree
-# Dibuja las capas de la portada de YouTube, todas de 2560×1440 y con fondo transparente. args: carpeta   (después: tools/portada.py)
+# Dibuja las capas de la portada de YouTube, todas de 2560×1440 y con fondo transparente. args: carpeta [es|en|no]   (cartel en español, en inglés o sin cartel; después: tools/portada.py)
 const N := Vector2i(2560, 1440); const E := 330.0   # E = puntos por metro
 # personaje, x, y de los pies (en puntos), giro, pose, escala
 const ATRAS := [["dino", 598, 990, .25, "cheer"], ["mago", 1972, 1000, -.25, "cheer"], ["tiburon", 1092, 985, .10, "cheer"], ["zorro", 1366, 985, -.04, "cheer"], ["ninja", 1640, 985, -.16, "cheer"], ["ajolote", 962, 1030, .20, "idle"], ["oveja", 1226, 1030, .05, "scared"], ["robot", 1502, 1030, -.12, "idle"]]
@@ -33,6 +33,7 @@ func _init() -> void:
 	await _saca(out + "/publico.png"); h.visible = false
 	var g := Node3D.new(); v.add_child(g)
 	for q in COSAS:
+		if OS.get_cmdline_user_args().has("no") and q[2] < 340: continue   # el encabezado de la página es más bajo: sin la fila de arriba
 		var m := MeshInstance3D.new(); m.mesh = load("res://models/%s.res" % q[0]); m.material_override = load("res://scripts/fighter_visual.gd").toy(); var bb := m.mesh.get_aabb(); m.position = -bb.get_center()
 		var n := Node3D.new(); n.add_child(m); g.add_child(n); n.position = pos(q[1], q[2], 0); n.rotation = Vector3(q[4], q[5], q[6]); n.scale = Vector3.ONE * (q[3] / E / bb.size.length())
 	await _saca(out + "/cosas.png"); g.visible = false
@@ -50,4 +51,6 @@ func _logo(c: Control) -> void:
 	for i in 8:
 		var w: float = K.width(F, L[i], s); var g := sin(i * .8 + .4); c.draw_set_transform(Vector2(x + w * .5, o.y + g * s * .05), g * .06, Vector2(1 + g * .03, 1 - g * .04))
 		K.text(c, F, Vector2(s * .03, s * .09), L[i], s, K.INK, int(s * .34)); K.text(c, F, Vector2.ZERO, L[i], s, LC[i], int(s * .25)); K.text(c, F, Vector2(-2, -s * .04), L[i], s, Color(1, 1, 1, .22)); x += w * .955
-	c.draw_set_transform(Vector2(1280, 1318), -.015); K.wrapper(c, Rect2(-640, -92, 1280, 184), K.PURP, 22); K.text(c, F, Vector2(0, -28), "¡PELEA DE GOMITAS!", K.fit(F, "¡PELEA DE GOMITAS!", 100, 1130), K.YEL, 28); K.text(c, K.ui(), Vector2(0, 54), "de 2 a 8 jugadores en la misma PC", 50, K.CREAM, 10); c.draw_set_transform(Vector2.ZERO)
+	var a := OS.get_cmdline_user_args(); var id: String = a[1] if a.size() > 1 else "es"; c.draw_set_transform(Vector2.ZERO)
+	if id == "no": return
+	var T: Array = ["GUMMY BRAWL!", "2 to 8 players on one PC"] if id == "en" else ["¡PELEA DE GOMITAS!", "de 2 a 8 jugadores en la misma PC"]; c.draw_set_transform(Vector2(1280, 1318), -.015); K.wrapper(c, Rect2(-640, -92, 1280, 184), K.PURP, 22); K.text(c, F, Vector2(0, -28), T[0], K.fit(F, T[0], 100, 1130), K.YEL, 28); K.text(c, K.ui(), Vector2(0, 54), T[1], 50, K.CREAM, 10); c.draw_set_transform(Vector2.ZERO)

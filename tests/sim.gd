@@ -9,7 +9,7 @@ func _init() -> void:
 	G.cfg.sorpresa = 2 if OS.has_environment("SORP") else 0; if OS.get_environment("SORP") != "" and OS.get_environment("SORP") != "azar": G.set_meta("sorpresa", OS.get_environment("SORP"))
 	G.cfg.weapons = int(OS.get_environment("ARMAS")) if OS.has_environment("ARMAS") else 3; G.cfg.bot_level = nivel; seed(int(arg(7, "1")))
 	var ids: Array = G.CHARS.keys()
-	for i in n: var p = G.PlayerData.new(); p.name = G.CHARS[ids[i]].name; p.chr = ids[i]; p.bot = true; p.slot = i; p.dev = -9; p.ctrl = load("res://scripts/pads.gd").Ctrl.new(); p.team = i % G.teams() if G.teams() > 0 else -1; G.players.append(p)
+	for i in n: var p = G.PlayerData.new(); p.name = load("res://scripts/idioma.gd").t(G.CHARS[ids[i]].name); p.chr = ids[i]; p.bot = true; p.slot = i; p.dev = -9; p.ctrl = load("res://scripts/pads.gd").Ctrl.new(); p.team = i % G.teams() if G.teams() > 0 else -1; G.players.append(p)
 	M = load("res://scripts/match.gd").new(); M.forced = "" if arg(0, "disco") == "x" else arg(0, "disco"); root.add_child(M)
 	if DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = false
 	if OS.has_environment("NOHUD"): M.hud.visible = false
