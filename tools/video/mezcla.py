@@ -13,10 +13,11 @@ for l in open(AQ + '/cortes.txt'):
     t, d, s, off = l.split('|')[:4]; t, d, off = int(t), int(d), int(off); mar = int(re.search(r'MARCA (\d+)', open(f'{HD}/{s}.log').read()).group(1)); x = lee(f'{HD}/{s}.avi', (mar + off) / 60, d / 60).copy(); a = min(len(x), int(.004 * SR)); b = min(len(x), int(.09 * SR)); x[:a] *= np.linspace(0, 1, a)[:, None]
     sigue = s == '12_carga' and off == 0
     if not sigue: x[-b:] *= np.linspace(1, 0, b)[:, None]
+    if s == '00_tarde': x *= np.interp(np.arange(len(x)) / F, [230, 246, 279.5, 280.5], [1, .32, .32, 1])[:, None]   # la carga suena más bajo para que el golpe sorprenda
     pico = np.abs(x).max(); rms = np.sqrt((x ** 2).mean()); tope = .30 if t < 800 or t >= 3360 else (.19 if t < 1120 or 1760 <= t < 2400 else .145)   # en las peleas grandes manda la música
     g = {'00_tarde': 2.0}.get(s, 0.0) + min(0.0, 20 * np.log10(tope / rms)); print(f'{s:14s} pico {pico:.2f} rms {rms:.3f} ajuste {g:+.1f} dB'); pon(x, t, g)
 for t, g, p in ((320, -3, 1.0), (340, -2, 1.08), (360, 0, .9)): son('bigpunch', t, g, p)
-son('boom', 360, -5); son('v_scream0', 361, -8, 1.5, .4); son('pop_grande', 400, -8)
+son('bigpunch', 281, -2, .8); son('boom', 281, -7); son('boom', 360, -5); son('v_scream0', 361, -8, 1.5, .4); son('pop_grande', 400, -8)
 for t in (480, 1120, 1760, 2400): son('ui_wipe', t - 12, -7)
 for i in range(8): son('plop', 480 + i * 10, -5, .8 * 2 ** (i * 2 / 12), -.7 + .2 * i)
 son('pop_grande', 494, -10)
