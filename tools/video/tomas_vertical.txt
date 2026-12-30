@@ -1,0 +1,18 @@
+# tomas del video vertical (1080×1920). Mismas opciones que tomas.txt; vertical=1 gira el cuadro y sube=N corre la imagen
+v00_tarde modo=clasico arena=balsa n=2 chars=chile,pato armas=0 f0=0 nf=162 seed=3 guion=tarde_v cam=fijo mira=-0.14,1.56,1.5 dist=4.5 pitch=5 yaw=0 fov=36 callado=1 vertical=1
+v10_golpe duelo=nada guion=verbo verbo=golpe arena=disco n=6 chars=tiburon,pato,dino,zorro,mago,oveja f0=0 nf=82 cam=victima suave=9 dist=4.6 pitch=10 yaw=-35 sep=1.1 seed=1 callado=1 vertical=1
+v11_patada duelo=nada guion=verbo verbo=patada arena=sushi n=6 chars=ninja,pato,dino,zorro,mago,oveja f0=0 nf=72 cam=victima suave=9 dist=5 pitch=10 yaw=-40 sep=3.2 seed=1 callado=1 vertical=1
+v12_carga duelo=nada guion=verbo verbo=carga borde=9.2 cx=6 cz=0 arena=volcan n=6 chars=oveja,pato,dino,zorro,mago,robot f0=0 nf=150 cam=victima suave=9 dist=5.5 pitch=12 yaw=-30 sep=1.0 seed=1 callado=1 vertical=1
+v30_portal duelo=portal arena=granja n=6 chars=mago,pato,dino,zorro,tiburon,oveja f0=0 nf=78 golpef=18 cam=victima suave=9 dist=5 pitch=12 yaw=-35 sep=3 seed=1 callado=1 vertical=1
+v31_martillo duelo=martillo arena=hielo n=6 chars=robot,pato,dino,zorro,mago,ajolote f0=0 nf=74 golpef=14 cam=victima suave=9 dist=5 pitch=12 yaw=-30 sep=2 seed=1 callado=1 vertical=1
+v32_hielo duelo=hielo arena=disco n=6 chars=ajolote,pato,dino,zorro,mago,chile f0=0 nf=46 golpef=6 cam=victima suave=9 dist=4.6 pitch=12 yaw=-40 sep=3 seed=1 callado=1 vertical=1
+v33_goma duelo=goma arena=sushi n=6 chars=dino,pato,tiburon,zorro,mago,oveja f0=0 nf=46 golpef=6 cam=victima suave=9 dist=5.3 pitch=12 yaw=-30 sep=3 seed=1 callado=1 vertical=1
+v35_pollo duelo=pollo arena=sushi n=6 chars=zorro,pato,dino,tiburon,mago,robot f0=0 nf=74 golpef=8 cam=victima suave=9 dist=5.6 pitch=14 yaw=-40 sep=3.4 seed=1 callado=1 vertical=1
+v36_guante duelo=guante arena=balsa n=6 chars=chile,pato,dino,zorro,mago,oveja f0=0 nf=42 golpef=6 cam=victima suave=9 dist=4.6 pitch=12 yaw=-40 sep=2.5 seed=1 callado=1 vertical=1
+v37_cohete duelo=cohete arena=pinball n=6 chars=robot,pato,dino,zorro,mago,ninja f0=0 nf=66 golpef=8 cam=victima suave=9 dist=5.4 pitch=14 yaw=-35 sep=3 seed=1 callado=1 vertical=1
+v38_ventosa duelo=ventosa arena=hielo n=6 chars=tiburon,pato,dino,zorro,mago,oveja f0=0 nf=66 golpef=3 cam=victima suave=9 dist=6.6 pitch=14 yaw=-40 sep=4.5 seed=1 callado=1 vertical=1
+v39_globo duelo=globo arena=volcan n=6 chars=oveja,pato,dino,zorro,mago,robot f0=0 nf=72 golpef=6 cam=victima suave=9 dist=5.5 pitch=6 yaw=-35 sep=2.5 seed=1 callado=1 vertical=1
+v21_ballena modo=clasico arena=balsa n=6 f0=615 nf=82 seed=3 cam=sigue:pato dist=8 pitch=22 callado=1 vertical=1
+v51_luna remate=punch arena=granja n=6 seed=3 f0=142 nf=42 golpef=-52 chars=chile,pato,dino,zorro,oveja,robot callado=1 vertical=1
+v52_luna2 remate=punch arena=granja n=6 seed=3 f0=234 nf=82 golpef=-144 chars=chile,pato,dino,zorro,oveja,robot callado=1 vertical=1
+v53_gomerazo remate=grab arena=granja n=6 seed=3 f0=182 nf=122 golpef=-92 chars=chile,pato,dino,zorro,oveja,robot vertical=1

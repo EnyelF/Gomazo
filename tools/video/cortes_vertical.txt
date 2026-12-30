@@ -1,0 +1,20 @@
+# cuadro|duración|toma|desde|letrero|color      (60 cuadros por segundo, 1 pulso = 20 cuadros)
+0|160|v00_tarde|0||
+160|80|v10_golpe|0|¡GOLPES!|#ffd42e
+240|60|v11_patada|10|PATADA|#16b97a
+300|100|v12_carga|48|A LA LAVA|#ff5a1f
+400|60|v31_martillo|12|MARTILLO|#ff3355
+460|40|v36_guante|0|GUANTAZO|#ff3f8e
+500|60|v37_cohete|4|COHETE|#ff9a3a
+560|40|v32_hielo|4|CONGELADOR|#38a0ff
+600|40|v33_goma|4|BRAZOS DE CHICLE|#e0559f
+640|60|v35_pollo|12|POLLO BOMBA|#e8ac00
+700|60|v30_portal|16|PORTALAZO|#8a4fff
+760|60|v38_ventosa|4|VENTOSA|#ff3355
+820|60|v39_globo|10|GLOBO|#ff7ad1
+880|80|v21_ballena|0|BALLENA|#38a0ff
+960|40|v51_luna|0||
+1000|80|v52_luna2|0|A LA LUNA|#8a4fff
+1080|120|v53_gomerazo|0||
+# cuadros en que el pato la liga (suman en el contador)
+! 100 168 213 258 340 418 469 510 574 610 661 724 767 823 895 974 1031 1106 1320

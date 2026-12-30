@@ -8,11 +8,14 @@ func _ready() -> void:
 	size = Vector2(1920, 1080); get_window().content_scale_size = Vector2i(1920, 1080); get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	for l in FileAccess.get_file_as_string("res://tomas/cortes.txt").split("\n"):
 		if l != "" and not l.begins_with("#"): var p := l.split("|"); cuts.append({"t": int(p[0]), "n": int(p[1]), "s": p[2], "d": int(p[3]), "tag": p[4], "col": p[5]})
-	vp = SubViewport.new(); vp.size = Vector2i(1920, 1080); vp.transparent_bg = true; vp.own_world_3d = true; vp.msaa_3d = Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(vp)
+	_mundo(Vector2i(1920, 1080)); _arranca()
+func _mundo(tam: Vector2i) -> void:
+	vp = SubViewport.new(); vp.size = tam; vp.transparent_bg = true; vp.own_world_3d = true; vp.msaa_3d = Viewport.MSAA_4X; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(vp)
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("#dfe4ff"); e.ambient_light_energy = .55; var we := WorldEnvironment.new(); we.environment = e; vp.add_child(we)
 	var l2 := DirectionalLight3D.new(); l2.rotation_degrees = Vector3(-42, 32, 0); l2.light_energy = .95; vp.add_child(l2); cam = Camera3D.new(); vp.add_child(cam); cam.current = true
 	vp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for c in CH: var d := Doll.new(c); var n := Node3D.new(); n.add_child(d); vp.add_child(n); d.set_process(false); D[c] = d
+func _arranca() -> void:
 	if a.foto != "": for x in a.foto.split(","): fotos.append(int(x))
 	f = (fotos[0] if fotos.size() > 0 else int(a.ini)); _arma()
 	if fotos.size() > 0: _fotos()
@@ -72,13 +75,15 @@ func _draw() -> void:
 	for z in [[320, 9], [800, 7], [3360, 12], [3680, 16], [4000, 8]]: var q: int = f - z[0]; if q >= 0 and q < z[1]: draw_rect(Rect2(0, 0, 1920, 1080), Color(1, 1, 1, .9 * (1.0 - q / float(z[1]))))
 	if f > 4098: draw_rect(Rect2(0, 0, 1920, 1080), Color(Kit.INK.darkened(.5), clampf((f - 4098) / 34.0, 0, 1)))
 	if f < 14: draw_rect(Rect2(0, 0, 1920, 1080), Color(0, 0, 0, 1.0 - f / 14.0))
-func _toma(c: Dictionary) -> void:
+func _cuadro(c: Dictionary) -> void:
 	var p := "%s/%s/%04d.jpg" % [a.cuadros, c.s, c.d + f - c.t + 1]
 	if p != last:
 		last = p; var im := Image.load_from_file(p)
 		if im == null: push_error("falta " + p); return
 		if tex == null: tex = ImageTexture.create_from_image(im)
 		else: tex.update(im)
+func _toma(c: Dictionary) -> void:
+	_cuadro(c)
 	var q: int = f - c.t; var z: float = 1.0 + .07 * pow(1.0 - minf(1.0, q / 9.0), 2) if c.t > 0 and c.d == 0 and c.t < 3360 else 1.0; draw_texture_rect(tex, Rect2(960 - 960 * z, 540 - 540 * z, 1920 * z, 1080 * z), false)
 	if c.tag == "": return
 	if c.col == "v":
