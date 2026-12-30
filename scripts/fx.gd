@@ -37,7 +37,7 @@ static func word(p: Vector3, tx: String, col: Color, k := 1.0, hold := 0.35) -> 
 		if w[0].distance_to(p) > 2.4: continue
 		if k <= w[2]: return
 	_said.append([p, now, k])
-	var l := Label3D.new(); l.text = tx; l.font = Game.font_big; l.font_size = 96; l.outline_size = 30; l.modulate = col; l.outline_modulate = Color("#2b1230"); l.pixel_size = 0.0047 * k; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var l := Label3D.new(); l.text = Idioma.t(tx); l.font = Game.font_big; l.font_size = 96; l.outline_size = 30; l.modulate = col; l.outline_modulate = Color("#2b1230"); l.pixel_size = 0.0047 * k; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	root.add_child(l); l.global_position = p; l.scale = Vector3.ONE * 0.3; var t := l.create_tween(); t.tween_property(l, "scale", Vector3.ONE * 1.15, 0.09); t.tween_property(l, "scale", Vector3.ONE, 0.07); t.tween_interval(hold); t.tween_property(l, "global_position", p + Vector3(0, 0.6, 0), 0.25); t.parallel().tween_property(l, "scale", Vector3.ONE * 0.01, 0.25); t.tween_callback(l.queue_free)
 
 static func ring(p: Vector3, col: Color, r: float, t := 0.4, thick := 0.25) -> void:

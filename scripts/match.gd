@@ -77,7 +77,7 @@ func _squads() -> void:
 	var l: Array = Game.players.duplicate(); l.shuffle(); l.sort_custom(func(a, b): return (0 if a.bot else 1000) + a.score > (0 if b.bot else 1000) + b.score); var f := randi() % 2
 	for i in l.size(): l[i].team = ([0, 1, 1, 0][i % 4] + f) % 2
 	if l.size() % 2 == 0: return
-	var free := Game.CHARS.keys().filter(func(k): return not Game.players.any(func(p): return p.chr == k)); guest = Game.PlayerData.new(); guest.reset_stats(); guest.guest = true; guest.bot = true; guest.dev = -9; guest.name = "SUPLENTE"; guest.chr = free.pick_random() if not free.is_empty() else "robot"; guest.slot = Game.players.size(); guest.ctrl = Pads.Ctrl.new()
+	var free := Game.CHARS.keys().filter(func(k): return not Game.players.any(func(p): return p.chr == k)); guest = Game.PlayerData.new(); guest.reset_stats(); guest.guest = true; guest.bot = true; guest.dev = -9; guest.name = Idioma.t("SUPLENTE"); guest.chr = free.pick_random() if not free.is_empty() else "robot"; guest.slot = Game.players.size(); guest.ctrl = Pads.Ctrl.new()
 	var n := [0, 0]; for p in l: n[p.team] += 1
 	guest.team = 0 if n[0] < n[1] else 1; Game.players.append(guest)
 ## Deshace los equipos de la ronda.

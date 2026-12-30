@@ -41,8 +41,8 @@ var _mats := {}
 static func make(id: String, z := 1.5) -> Arena: var a: Arena = load("res://scripts/arenas/%s.gd" % ("cancha" if id in COURTS else ("patio" if id in YARDS else id))).new(); a.id = id; a.Z = z; return a
 ## Escenario obligado del modo, o "" si se puede elegir.
 static func fixed(mode: String) -> String: return mode if mode in COURTS else FIXED.get(mode, "")
-static func title_of(id: String) -> String: return LIST[id].name if LIST.has(id) else (EXTRA[id].name if EXTRA.has(id) else Game.MODES[id].court)
-static func tip_of(id: String) -> String: return LIST[id].tip if LIST.has(id) else EXTRA[id].tip if EXTRA.has(id) else "Primer equipo en llegar a %d" % Game.goal()
+static func title_of(id: String) -> String: return Idioma.t(LIST[id].name if LIST.has(id) else (EXTRA[id].name if EXTRA.has(id) else Game.MODES[id].court))
+static func tip_of(id: String) -> String: return Idioma.t(LIST[id].tip) if LIST.has(id) else Idioma.t(EXTRA[id].tip) if EXTRA.has(id) else Idioma.t("Primer equipo en llegar a %d") % Game.goal()
 ## Estira un punto del plano según el tamaño de la arena.
 func zz(v: Vector3) -> Vector3: return Vector3(v.x * Z, v.y, v.z * Z)
 ## Modelo estirado solo a lo ancho: el piso crece y el grosor queda igual.

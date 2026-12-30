@@ -38,10 +38,10 @@ func contact(b: PelotaQ, f: Fighter, v: Vector3) -> void:
 func _burn(f: Fighter, by, dir: Vector3) -> void:
 	lives[f.pd] -= 1; cuenta["tiros"] = cuenta.get("tiros", 0) + 1; if by: f.last_hit_by = by; f.last_hit_t = 0.0; by.pd.stats.hits += 1
 	Sfx.play("quemado", f.pos(), .05); Fx.hit(f.center(), 9.0); f.vis.hurt(9); Sfx.voice(f, "scream"); m.shake(.3); m.hitstop(.06); Pads.rumble(f.pd.dev, 1.0, 1.0, .35)
-	if lives[f.pd] > 0: f.set_vel(dir * 5.0 + Vector3.UP * 5.0); f.go_limp(.9); f.inv_t = 2.2; Fx.word(f.head_pos() + Vector3(0, .9, 0), "¡LE QUEDA 1!" if lives[f.pd] == 1 else "¡LE QUEDAN %d!" % lives[f.pd], Color("#ffd42e"), 1.2, .6); return
+	if lives[f.pd] > 0: f.set_vel(dir * 5.0 + Vector3.UP * 5.0); f.go_limp(.9); f.inv_t = 2.2; Fx.word(f.head_pos() + Vector3(0, .9, 0), "¡LE QUEDA 1!" if lives[f.pd] == 1 else Idioma.t("¡LE QUEDAN %d!") % lives[f.pd], Color("#ffd42e"), 1.2, .6); return
 	out[f] = .75; f.set_vel(dir * 9.0 + Vector3.UP * 9.0); f.go_limp(3.0); Fx.word(f.head_pos() + Vector3(0, .9, 0), "¡QUEMADO!", Color("#ff5a3a"), 1.6, .7); m.arena.cheer = maxf(m.arena.cheer, .8)
 func tag(f: Fighter) -> String: return str(lives.get(f.pd, 1)) if lives.get(f.pd, 1) > 1 else ""
-func value_tx(p) -> String: var a: bool = m.fighters.any(func(f): return f.alive and f.pd == p); return "Quemado" if not a else ("En juego" if lives.get(p, 1) == 1 else "%d vidas" % lives[p])
+func value_tx(p) -> String: var a: bool = m.fighters.any(func(f): return f.alive and f.pd == p); return "Quemado" if not a else ("En juego" if lives.get(p, 1) == 1 else Idioma.t("%d vidas") % lives[p])
 func bot(b: Bot) -> Dictionary:
 	var f := b.f; var p := f.pos(); var s := -1.0 if f.pd.team == 0 else 1.0; var o := {"calm": true, "quiet": not open, "range": 15.0}
 	for q in balls:   # viene una: atraparla, saltarla o correrse

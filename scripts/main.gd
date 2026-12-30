@@ -1,6 +1,6 @@
 extends Node
 ## Director del juego: cambia de pantalla con la cortina, arranca partidas, pausa y atiende controles que entran y salen.
-var busy := false; var roster: Array = []; var ui: CanvasLayer; var top: CanvasLayer; var screen: Screen; var over: Array[Screen] = []; var match_: MatchScene; var cur := ""; var curtain: Control; var wt := -1.0; var wcb: Callable; var wdone := false; var asked := {}; var champ; var lost := ""
+var busy := false; var roster: Array = []; var ui: CanvasLayer; var top: CanvasLayer; var screen: Screen; var over: Array[Screen] = []; var match_: MatchScene; var cur := ""; var curtain: Control; var wt := -1.0; var wcb: Callable; var wdone := false; var asked := {}; var champ; var lost := ""; var demo_en := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if relaunch(): return
@@ -33,7 +33,8 @@ func _swap(n: String) -> void:
 	for o in over: o.queue_free()
 	over.clear(); if screen: screen.queue_free(); screen = null
 	var demo := n in ["title", "controls", "options"]
-	if match_ and not (demo and match_.demo): match_.queue_free(); remove_child(match_); match_ = null
+	if match_ and not (demo and match_.demo and demo_en == Idioma.en):   # si cambió el idioma, el fondo se arma de nuevo
+		match_.queue_free(); remove_child(match_); match_ = null
 	Sfx.hush = demo; Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if n == "match" else Input.MOUSE_MODE_VISIBLE
 	if demo:
 		if match_ == null: _demo()
@@ -45,8 +46,9 @@ func _swap(n: String) -> void:
 	if n == "results": screen.champ = champ
 	ui.add_child(screen)
 func _demo() -> void:
+	demo_en = Idioma.en
 	var k := Game.CHARS.keys(); k.shuffle(); Game.players = []
-	for i in 6: var p := Game.PlayerData.new(); p.chr = k[i]; p.name = Game.CHARS[k[i]].name; p.bot = true; p.dev = -9; p.slot = i; p.ctrl = Pads.Ctrl.new(); Game.players.append(p)
+	for i in 6: var p := Game.PlayerData.new(); p.chr = k[i]; p.name = Idioma.t(Game.CHARS[k[i]].name); p.bot = true; p.dev = -9; p.slot = i; p.ctrl = Pads.Ctrl.new(); Game.players.append(p)
 	match_ = MatchScene.new(); match_.demo = true; match_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(match_)
 func _process(dt: float) -> void:
 	if wt >= 0:

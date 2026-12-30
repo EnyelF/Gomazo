@@ -5,3 +5,14 @@ pintura pintura 6 11 4
 quemados quemados 6 2.5 3
 mudanza mudanza 6 4 4
 carrito carrito 6 4 3
+clasico volcan 6 6 3
+clasico balsa 6 6 3
+clasico disco 6 6 3
+clasico sushi 6 6 3
+clasico hielo 6 6 3
+clasico granja 6 7 3
+clasico pinball 6 6 3
+escalada torre 6 9 3
+futbol futbol 6 6 3
+basquet basquet 6 6 3
+hockey hockey 6 6 3

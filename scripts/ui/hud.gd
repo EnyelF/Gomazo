@@ -10,14 +10,14 @@ func goal(team: int, tx: String, who: String) -> void: gl = {"team": team, "tx":
 func round_end(w) -> void:
 	ban_t = 0.0; ban_c = w.color() if w else Kit.CREAM
 	if w == null: ban = "¡EMPATE!"; ban2 = "Nadie quedó en pie"
-	elif w.team >= 0: ban = "¡GANA EL EQUIPO %s!" % Game.TEAMS[w.team].name; ban2 = _left(w)
-	else: ban = "¡GANA %s!" % w.name; ban2 = _left(w)
+	elif w.team >= 0: ban = Idioma.t("¡GANA EL EQUIPO %s!") % Idioma.t(Game.TEAMS[w.team].name); ban2 = _left(w)
+	else: ban = Idioma.t("¡GANA %s!") % w.name; ban2 = _left(w)
 func _left(w) -> String:
-	if m.modo is Sport and not m.party: return "%d a %d" % [maxi(m.modo.goals[0], m.modo.goals[1]), mini(m.modo.goals[0], m.modo.goals[1])]
+	if m.modo is Sport and not m.party: return Idioma.t("%d a %d") % [maxi(m.modo.goals[0], m.modo.goals[1]), mini(m.modo.goals[0], m.modo.goals[1])]
 	if m.party and w.team >= 0: return "Una ronda más para cada uno del equipo"
-	var n: int = Game.cfg.rounds - w.score; return "¡Y se lleva el combate!" if n <= 0 else ("Le falta 1 ronda" if n == 1 else "Le faltan %d rondas" % n)
+	var n: int = Game.cfg.rounds - w.score; return "¡Y se lleva el combate!" if n <= 0 else ("Le falta 1 ronda" if n == 1 else Idioma.t("Le faltan %d rondas") % n)
 func feed(f, k, why: String) -> void:
-	var v := {"ballena": "terminó en la ballena", "caida": "cayó solo", "quemado": "quedó fuera", "chocolate": "se bañó en chocolate"}; feed_l.append({"a": k.pd if k else null, "b": f.pd, "w": v.get(why, why), "t": 4.0}); if feed_l.size() > 5: feed_l.pop_front()
+	var v := {"ballena": "terminó en la ballena", "caida": "cayó solo", "quemado": "quedó fuera", "chocolate": "se bañó en chocolate"}; feed_l.append({"a": k.pd if k else null, "b": f.pd, "w": Idioma.t(v.get(why, why)), "t": 4.0}); if feed_l.size() > 5: feed_l.pop_front()
 	if al_t <= .2 or not m._respawning(): alert(m.arena.fall_word if why != "ballena" else "¡ÑAM!")
 func wipe(cb: Callable) -> void: wipe_t = 0.0; wipe_cb = cb; wiped = false
 func _process(dt: float) -> void:
@@ -43,7 +43,7 @@ func _draw_all() -> void:
 	_score(); _feed(); var tall: bool = m.arena.cam.has("tall")
 	_goal_pill()
 	if m.modo and m.modo.clock >= 0.0: _board()
-	elif m.rate_n > 1.0 and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70) if not tall else Vector2(170, 112 if m.sorp else 70), "TIEMPO x%d" % int(m.rate_n), 34, Color(Kit.YEL, .75 + .25 * sin(t * 6)), 12)
+	elif m.rate_n > 1.0 and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70) if not tall else Vector2(170, 112 if m.sorp else 70), Idioma.t("TIEMPO x%d") % int(m.rate_n), 34, Color(Kit.YEL, .75 + .25 * sin(t * 6)), 12)
 	elif m.sudden and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70), "MUERTE SÚBITA", 34, Color(Kit.RED, .7 + .3 * sin(t * 6)), 12)
 	if al_t > 0 and al != "": var k := Kit.back((1.8 - al_t) * 5); Kit.text(c, Kit.big(), Vector2(960, 190 if not tall else 78), al, int(maxf(1, (62 if not tall else 54) * k)), Color(Kit.YEL, minf(1, al_t * 3)), 18, Color(Kit.INK, minf(1, al_t * 3)))
 	if m.state == "intro": var n := ceili(m.intro - m.st); if n > 0 and n <= 3: var u := 1.0 - fmod(m.intro - m.st, 1.0); Kit.text(c, Kit.big(), Vector2(960, 640), str(n), int(210 * (1.35 - .35 * Kit.ease_out(u * 3))), [Kit.RED, Kit.YEL, Kit.MINT][n - 1], 44)
@@ -63,7 +63,7 @@ func _banner() -> void:
 func _score() -> void:
 	var ps: Array = Game.players; var n := ps.size(); var w := minf(226, 1800.0 / n - 10); var x := 960 - (w + 10) * n * .5 + 5; var goal: int = Game.cfg.rounds
 	for p in ps:
-		var on: bool = m.fighters.any(func(f): return f.alive and f.pd == p); var r := Rect2(x, 978, w, 78); Kit.rrect(c, r, (p.color().lerp(Kit.INK, .30) if on else Color("#4a3a55")), 18, 4, Kit.INK, 5); c.draw_circle(r.position + Vector2(38, 34), 37, Kit.INK); c.draw_circle(r.position + Vector2(38, 34), 33, p.color().lightened(.35) if on else Color("#7a6a85")); c.draw_texture_rect(Portraits.tex[p.chr], Rect2(r.position + Vector2(-4, -12), Vector2(84, 84)), false, Color.WHITE if on else Color(.55, .5, .6)); Kit.text(c, Kit.big(), r.position + Vector2(82, 25), p.name, Kit.fit(Kit.big(), p.name, 21, w - 94), Kit.CREAM, 6, Kit.INK, -1)
+		var on: bool = m.fighters.any(func(f): return f.alive and f.pd == p); var r := Rect2(x, 978, w, 78); Kit.rrect(c, r, (p.color().lerp(Kit.INK, .30) if on else Color("#4a3a55")), 18, 4, Kit.INK, 5); c.draw_circle(r.position + Vector2(38, 34), 37, Kit.INK); c.draw_circle(r.position + Vector2(38, 34), 33, p.color().lightened(.35) if on else Color("#7a6a85")); c.draw_texture_rect(Portraits.tex[p.chr], Rect2(r.position + Vector2(-4, -12), Vector2(84, 84)), false, Color.WHITE if on else Color(.55, .5, .6)); Kit.text(c, Kit.big(), r.position + Vector2(82, 25), p.name, Kit.fit(Kit.big(), p.name, 21, w - 94, true), Kit.CREAM, 6, Kit.INK, -1, true)
 		var kg: float = {"colina": m.HILL_GOAL, "corona": 18.0, "escalada": Escalada.GOAL}.get(m.mode, 0.0); var vt: String = m.modo.value_tx(p) if m.modo and m.state != "fin" else ""
 		if kg > 0.0 and m.state != "fin": var b := Rect2(r.position + Vector2(82, 48), Vector2(w - 96, 14)); Kit.rrect(c, b, Kit.INK, 7); Kit.rrect(c, Rect2(b.position, Vector2(maxf(14, b.size.x * clampf(p.kth / kg, 0, 1)), 14)), Kit.YEL, 7)
 		elif vt != "" or m.modo is Sport and not m.party: Kit.text(c, Kit.ui(), r.position + Vector2(82, 55), vt, Kit.fit(Kit.ui(), vt, 24, w - 92), Kit.CREAM, 5, Kit.INK, -1)
@@ -74,9 +74,9 @@ func _score() -> void:
 func _feed() -> void:
 	var y := 60.0
 	for f in feed_l:
-		var a := minf(1, f.t * 2); var tx: String = f.b.name + (" " + f.w if f.a == null else ""); var wb := Kit.width(Kit.ui(), tx, 28); var x := 1880.0; Kit.rrect(c, Rect2(x - wb - 74 - (150 if f.a else 0) - (Kit.width(Kit.ui(), f.a.name, 28) - 74 if f.a else 0.0), y - 26, wb + 86 + (150 if f.a else 0) + (Kit.width(Kit.ui(), f.a.name, 28) - 74 if f.a else 0.0), 52), Color(Kit.INK, .72 * a), 26)
-		Kit.text(c, Kit.ui(), Vector2(x - 10, y), tx, 28, Color(f.b.color().lightened(.3), a), 6, Color(Kit.INK, a), 1); c.draw_texture_rect(Portraits.tex[f.b.chr], Rect2(x - wb - 66, y - 28, 54, 54), false, Color(1, 1, 1, a))
-		if f.a: var q := x - wb - 88; c.draw_colored_polygon(PackedVector2Array([Vector2(q + 14, y), Vector2(q - 8, y - 11), Vector2(q - 8, y + 11)]), Color(Kit.RED, a)); Kit.text(c, Kit.ui(), Vector2(q - 18, y), f.a.name, 28, Color(f.a.color().lightened(.3), a), 6, Color(Kit.INK, a), 1)
+		var a := minf(1, f.t * 2); var tx: String = f.b.name + (" " + f.w if f.a == null else ""); var wb := Kit.width(Kit.ui(), tx, 28, true); var x := 1880.0; Kit.rrect(c, Rect2(x - wb - 74 - (150 if f.a else 0) - (Kit.width(Kit.ui(), f.a.name, 28, true) - 74 if f.a else 0.0), y - 26, wb + 86 + (150 if f.a else 0) + (Kit.width(Kit.ui(), f.a.name, 28, true) - 74 if f.a else 0.0), 52), Color(Kit.INK, .72 * a), 26)
+		Kit.text(c, Kit.ui(), Vector2(x - 10, y), tx, 28, Color(f.b.color().lightened(.3), a), 6, Color(Kit.INK, a), 1, true); c.draw_texture_rect(Portraits.tex[f.b.chr], Rect2(x - wb - 66, y - 28, 54, 54), false, Color(1, 1, 1, a))
+		if f.a: var q := x - wb - 88; c.draw_colored_polygon(PackedVector2Array([Vector2(q + 14, y), Vector2(q - 8, y - 11), Vector2(q - 8, y + 11)]), Color(Kit.RED, a)); Kit.text(c, Kit.ui(), Vector2(q - 18, y), f.a.name, 28, Color(f.a.color().lightened(.3), a), 6, Color(Kit.INK, a), 1, true)
 		y += 60
 func _tags() -> void:
 	var cam: Camera3D = m.camr; var L: Array = []; var n: int = m.fighters.size(); var fs := 27 if n <= 4 else 23
@@ -85,14 +85,14 @@ func _tags() -> void:
 		var wp: Vector3 = f.b.head.get_global_transform_interpolated().origin + Vector3(0, .62 if f.pd.chr != "mago" else .92, 0); if f.carried_by: wp.y += .15
 		if f.dangle: wp = f.pos() - Vector3(0, .85, 0)   # el dulce tapa la cabeza: el nombre va abajo
 		if cam.is_position_behind(wp): continue
-		var p := cam.unproject_position(wp); var q := Vector2(clampf(p.x, 80, 1840), clampf(p.y, 60, 950)); L.append({"f": f, "p": q, "w": Kit.width(Kit.big(), f.pd.name, fs) + 12, "off": p.distance_to(q) > 60, "raw": p})
-	for g in m.ghosts: if is_instance_valid(g): var gp: Vector3 = g.global_position + Vector3(0, .6, 0); if not cam.is_position_behind(gp): Kit.text(c, Kit.big(), cam.unproject_position(gp), g.pd.name, 17, Color(g.pd.color().lightened(.4), .8), 6, Color(Kit.INK, .7))
+		var p := cam.unproject_position(wp); var q := Vector2(clampf(p.x, 80, 1840), clampf(p.y, 60, 950)); L.append({"f": f, "p": q, "w": Kit.width(Kit.big(), f.pd.name, fs, true) + 12, "off": p.distance_to(q) > 60, "raw": p})
+	for g in m.ghosts: if is_instance_valid(g): var gp: Vector3 = g.global_position + Vector3(0, .6, 0); if not cam.is_position_behind(gp): Kit.text(c, Kit.big(), cam.unproject_position(gp), g.pd.name, 17, Color(g.pd.color().lightened(.4), .8), 6, Color(Kit.INK, .7), 0, true)
 	L.sort_custom(func(a, b): return a.p.y > b.p.y)
 	for i in L.size():   # que no se pisen los nombres
 		for k in i: if absf(L[i].p.x - L[k].p.x) < (L[i].w + L[k].w) * .5 and absf(L[i].p.y - L[k].p.y) < fs * 1.25: L[i].p.y = L[k].p.y - fs * 1.25
 	for e in L:
 		var f = e.f; var id: int = f.get_instance_id(); var p: Vector2 = tags.get(id, e.p); p = e.p if p.distance_to(e.p) > 220 else p.lerp(e.p, .45); tags[id] = p; var col: Color = f.pd.color().lightened(.28)
-		Kit.text(c, Kit.big(), p, f.pd.name, fs, col, 12)
+		Kit.text(c, Kit.big(), p, f.pd.name, fs, col, 12, Kit.INK, 0, true)
 		if e.off: var d: Vector2 = (e.raw - p).normalized(); var o := p + d * 46; c.draw_colored_polygon(PackedVector2Array([o + d * 18, o + d.orthogonal() * 11, o - d.orthogonal() * 11]), col)
 		if f.stamina < 99 and not f.ko: var b := Rect2(p.x - 34, p.y + 15, 68, 8); Kit.rrect(c, b.grow(3), Kit.INK, 7); Kit.rrect(c, Rect2(b.position, Vector2(maxf(8, 68 * f.stamina / 100), 8)), Kit.MINT if f.stamina > 55 else (Kit.YEL if f.stamina > 28 else Kit.RED), 4)
 		if f.pd.sup > 0.05 and not m.demo:   # medidor del súper: 6 gomitas
@@ -167,5 +167,5 @@ func _board() -> void:
 	if not s is Sport: return
 	if gl_t > 0:
 		var k := Kit.back((2.4 - gl_t) * 4.0); var o := minf(1, gl_t * 3); var col2: Color = Game.TEAMS[gl.team].col
-		if m.mode == "basquet" and s.get("ph") == "juego": Kit.text(c, Kit.big(), Vector2(960, 190), gl.tx + ("  " + gl.who if gl.who != "" else ""), int(58 * k) + 1, Color(col2.lightened(.25), o), 20, Color(Kit.INK, o))
-		else: Kit.text(c, Kit.big(), Vector2(960, 330), gl.tx, int(190 * k) + 1, Color(Kit.YEL, o), 54, Color(Kit.INK, o)); if gl.who != "": Kit.text(c, Kit.big(), Vector2(960, 455), gl.who, int(64 * k) + 1, Color(col2.lightened(.3), o), 22, Color(Kit.INK, o))
+		if m.mode == "basquet" and s.get("ph") == "juego": Kit.text(c, Kit.big(), Vector2(960, 190), Idioma.t(gl.tx) + ("  " + gl.who if gl.who != "" else ""), int(58 * k) + 1, Color(col2.lightened(.25), o), 20, Color(Kit.INK, o))
+		else: Kit.text(c, Kit.big(), Vector2(960, 330), gl.tx, int(190 * k) + 1, Color(Kit.YEL, o), 54, Color(Kit.INK, o)); if gl.who != "": Kit.text(c, Kit.big(), Vector2(960, 455), gl.who, int(64 * k) + 1, Color(col2.lightened(.3), o), 22, Color(Kit.INK, o), 0, true)

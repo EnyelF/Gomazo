@@ -36,7 +36,7 @@ func tick(dt: float) -> void:
 	if tick_clock(dt): settle(c)
 func on_hit(_a: Fighter, b: Fighter, dv: float) -> void: if b.carry is Prop and dv > 3.6: b._drop_carry(b.facing * -1.5 + Vector3.UP * 3.5); Sfx.play("suelta", b.pos(), .08)
 func side_score() -> Array: return had
-func value_tx(p) -> String: var k := int(p.kth); return "%d %s" % [k, "dulce" if k == 1 else "dulces"]
+func value_tx(p) -> String: var k := int(p.kth); return "%d %s" % [k, Idioma.t("dulce" if k == 1 else "dulces")]
 func bot(b: Bot) -> Dictionary:
 	var f := b.f; var p := f.pos(); var tm: int = f.pd.team; if tm < 0: return {}
 	if f.carry is Prop: return {"go": home[tm] + Vector3(0, 0, signf(p.z) * .6), "near": .3, "haul": true, "calm": true, "quiet": true, "free": true, "drop": flat(p + f.facing * .1 - home[tm]).length() < R * .62}

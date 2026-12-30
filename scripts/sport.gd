@@ -3,8 +3,8 @@ class_name Sport extends Modo
 var ball: Ball; var goals := [0, 0]; var ph := "juego"; var pt := 0.0; var kind := ""; var prev := Vector3.ZERO; var last_t := -1; var hold_t := 0.0; var over := false; var roles := {}; var role_t := 0.0; var pop := [0.0, 0.0]; var freed := 0.0
 func respawns() -> bool: return true
 func side_score() -> Array: return goals
-func clock_tx() -> String: return "A %d" % Game.goal() if not golden else "EL PRÓXIMO GANA"
-func value_tx(p) -> String: var n := int(p.kth); return "%d %s" % [n, ("punto" if kind == "basquet" else "gol") if n == 1 else ("puntos" if kind == "basquet" else "goles")]
+func clock_tx() -> String: return Idioma.t("A %d") % Game.goal() if not golden else "EL PRÓXIMO GANA"
+func value_tx(p) -> String: var n := int(p.kth); return "%d %s" % [n, Idioma.t(("punto" if kind == "basquet" else "gol") if n == 1 else ("puntos" if kind == "basquet" else "goles"))]
 func start() -> void:
 	kind = m.mode; clock = Game.MODES[kind].ptime if m.party else Game.MODES[kind].time; if not m.party: for p in Game.players: p.score = 0
 	new_ball(3.0)

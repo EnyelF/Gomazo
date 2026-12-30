@@ -64,7 +64,7 @@ func _held(dt: float) -> void:
 	for q in Game.players: if q == p or (p.team >= 0 and q.team == p.team): q.kth += dt * gain()
 	if int(p.kth) > before: Sfx.play("tick", null, 0, -4, 1.0 + p.kth * .05)
 	var left := ceili((GOAL - p.kth) / gain())
-	if left <= 3 and left != said and left > 0: said = left; m.hud.alert("¡%s ESTÁ POR GANAR!" % p.name if left == 3 else str(left)); m.shake(.1)
+	if left <= 3 and left != said and left > 0: said = left; m.hud.alert(Idioma.t("¡%s ESTÁ POR GANAR!") % p.name if left == 3 else str(left)); m.shake(.1)
 	if Engine.get_physics_frames() % 6 == 0: Fx.burst(node.position + Vector3(randf_range(-.4, .4), -.3, 0), Color("#ffd42e") if mood == "doble" else Color("#ffb3d4"), 1, 1.0, .09, .7, 3)
 	if p.kth >= GOAL: Sfx.play("dulce_gana"); Fx.burst(node.position, Color("#ffd42e"), 50, 9, .2, 1.0); m.end_round(p); return
 	firm = minf(1.0, firm + dt * .12); a += dt * 2.7

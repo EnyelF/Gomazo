@@ -13,7 +13,7 @@ func _awards() -> void:
 	for d in [["goals", "GOLEADOR" if Game.party() else "GOLEADOR" if Game.cfg.mode != "basquet" else "MANO DE SEDA", ["sumó 1 tanto en deportes", "sumó %d tantos en deportes"] if Game.party() else ["hizo 1 gol", "hizo %d goles"] if Game.cfg.mode != "basquet" else ["anotó 1 punto", "anotó %d puntos"]], ["catches", "MANOS DE PEGAMENTO", ["atrapó 1 pelota en el aire", "atrapó %d pelotas en el aire"]], ["sweets", "DIENTE DULCE", ["juntó 1 dulce", "juntó %d dulces"]], ["wake", "DURO DE DORMIR", ["despertó con la combinación 1 vez", "despertó con la combinación %d veces"]], ["sab", "AGUAFIESTAS", ["hizo soltar el dulce 1 vez", "hizo soltar el dulce %d veces"]], ["dulce", "EL MÁS GOLOSO", ["pasó 1 segundo colgado del dulce", "pasó %d segundos colgado del dulce"]], ["fin", "SIN PIEDAD", ["hizo 1 gomalidad", "hizo %d gomalidades"]], ["supers", "SÚPER GOMOSO", ["conectó 1 súper gomazo", "conectó %d súper gomazos"]], ["crits", "PATA VOLADORA", ["dio 1 patada crítica", "dio %d patadas críticas"]], ["outs", "EL ECHADOR", ["sacó a 1 rival de la arena", "sacó a %d rivales de la arena"]], ["hits", "MANO PESADA", ["conectó 1 golpe", "conectó %d golpes"]], ["self_outs", "ENEMIGO DE SÍ MISMO", ["se cayó solo 1 vez", "se cayó solo %d veces"]], ["throws", "MUDANZAS EXPRESS", ["lanzó a 1 rival", "lanzó a %d rivales"]], ["kos_taken", "SIESTERO", ["durmió 1 siesta en pleno combate", "durmió %d siestas en pleno combate"]], ["ghost", "TOMATERO", ["acertó 1 tomate desde el más allá", "acertó %d tomates desde el más allá"]], ["weapons", "COLECCIONISTA", ["juntó 1 arma", "juntó %d armas"]]]:
 		var b = null
 		for p in Game.players: if p.stats[d[0]] > 0 and (b == null or p.stats[d[0]] > b.stats[d[0]]): b = p
-		if b and aw.filter(func(a): return a[0] == b).size() < 2: aw.append([b, d[1], d[2][0] if int(b.stats[d[0]]) == 1 else d[2][1] % int(b.stats[d[0]])])
+		if b and aw.filter(func(a): return a[0] == b).size() < 2: aw.append([b, d[1], Idioma.t(d[2][0]) if int(b.stats[d[0]]) == 1 else Idioma.t(d[2][1]) % int(b.stats[d[0]])])
 	aw = aw.slice(0, 4)
 func act(_d: int, a: String) -> void:
 	if t < 1.2: return
@@ -27,11 +27,11 @@ func click(i) -> void: snd("ui_ok"); main.after(OPT[i][0])
 func paint() -> void:
 	var wc: Color = champ.color(); Kit.stripes(self, size, wc.lerp(Kit.INK, .45), wc.lerp(Kit.INK, .38), t); var c := Vector2(560, 470)
 	for i in 16: var a := i * TAU / 16 + t * .25; draw_colored_polygon(PackedVector2Array([c, c + Vector2.from_angle(a) * 1500, c + Vector2.from_angle(a + .19) * 1500]), Color(1, 1, 1, .06))
-	title("¡GANA EL EQUIPO %s!" % Game.TEAMS[champ.team].name if champ.team >= 0 else "¡%s ES EL MÁS GOMOSO!" % champ.name)
+	title(Idioma.t("¡GANA EL EQUIPO %s!") % Idioma.t(Game.TEAMS[champ.team].name) if champ.team >= 0 else Idioma.t("¡%s ES EL MÁS GOMOSO!") % champ.name)
 	for i in views.size():
 		var tr: TextureRect = views[i]; var k := Kit.back(t * 2.0 - i * .15)
-		if i == 0: tr.size = Vector2(620, 620); tr.position = Vector2(c.x - 310, 170 + (1 - k) * 600); Kit.text(self, Kit.big(), Vector2(c.x, 822), order[0].name, 72, order[0].color().lightened(.3), 22)
-		else: var x := 1010.0 + (i - 1) % 4 * 218; var y := 190.0 + (i - 1) / 4 * 200; tr.size = Vector2(190, 190); tr.position = Vector2(x - 95 + 60, y - 22 + (1 - k) * 700); Kit.text(self, Kit.big(), Vector2(x + 60, y + 156), order[i].name, Kit.fit(Kit.big(), order[i].name, 25, 200), Kit.CREAM, 9); Kit.text(self, Kit.ui(), Vector2(x + 60 - 78, y + 14), "%d°" % (i + 1), 32, Kit.YEL, 9)
+		if i == 0: tr.size = Vector2(620, 620); tr.position = Vector2(c.x - 310, 170 + (1 - k) * 600); Kit.text(self, Kit.big(), Vector2(c.x, 822), order[0].name, 72, order[0].color().lightened(.3), 22, Kit.INK, 0, true)
+		else: var x := 1010.0 + (i - 1) % 4 * 218; var y := 190.0 + (i - 1) / 4 * 200; tr.size = Vector2(190, 190); tr.position = Vector2(x - 95 + 60, y - 22 + (1 - k) * 700); Kit.text(self, Kit.big(), Vector2(x + 60, y + 156), order[i].name, Kit.fit(Kit.big(), order[i].name, 25, 200, true), Kit.CREAM, 9, Kit.INK, 0, true); Kit.text(self, Kit.ui(), Vector2(x + 60 - 78, y + 14), Idioma.t("%d°") % (i + 1), 32, Kit.YEL, 9)
 	var y0 := 590.0 if views.size() > 5 else 420.0
 	for i in aw.size():
 		var a = aw[i]; var k2 := Kit.ease_out(t * 1.8 - .8 - i * .25); if k2 <= 0: continue

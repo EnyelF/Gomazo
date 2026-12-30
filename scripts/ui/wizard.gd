@@ -44,9 +44,9 @@ func step(dt: float) -> void:
 			else: _next()
 	if not Pads.connected().has(dev) and not Game.test and fin > -9: main.close(self); fin = -99
 func paint() -> void:
-	draw_rect(Rect2(0, 0, W, H), Color(Kit.INK, .8)); var r := Rect2(460, 230, 1000, 620); Kit.wrapper(self, r, Color("#5a2a80"), 17); Kit.text(self, Kit.big(), Vector2(960, 300), "CONTROL NUEVO", 50, Kit.YEL, 16); var nm := Input.get_joy_name(dev); Kit.text(self, Kit.ui(), Vector2(960, 356), "%s (control %d)" % [nm if nm != "" else "Genérico", dev + 1], 30, Kit.CREAM, 6)
+	draw_rect(Rect2(0, 0, W, H), Color(Kit.INK, .8)); var r := Rect2(460, 230, 1000, 620); Kit.wrapper(self, r, Color("#5a2a80"), 17); Kit.text(self, Kit.big(), Vector2(960, 300), "CONTROL NUEVO", 50, Kit.YEL, 16); var nm := Input.get_joy_name(dev); Kit.text(self, Kit.ui(), Vector2(960, 356), Idioma.t("%s (control %d)") % [nm if nm != "" else Idioma.t("Genérico"), dev + 1], 30, Kit.CREAM, 6)
 	if i >= ST.size(): Kit.text(self, Kit.big(), Vector2(960, 540), "¡LISTO PARA PELEAR!", 50, Kit.MINT, 18); return
-	Kit.text(self, Kit.ui(), Vector2(960, 446), "Presiona %s para" % ST[i][2] if i < 6 else "Mueve la palanca hacia", 40, Kit.CREAM, 8); Kit.text(self, Kit.big(), Vector2(960, 540), ST[i][1], int(84 + sin(t * 6) * 4), Kit.CREAM, 26)
+	Kit.text(self, Kit.ui(), Vector2(960, 446), Idioma.t("Presiona %s para") % Idioma.t(ST[i][2]) if i < 6 else "Mueve la palanca hacia", 40, Kit.CREAM, 8); Kit.text(self, Kit.big(), Vector2(960, 540), ST[i][1], int(84 + sin(t * 6) * 4), Kit.CREAM, 26)
 	if warn > 0: Kit.text(self, Kit.ui(), Vector2(960, 622), "Ese ya lo usaste, prueba con otro", 32, Kit.YEL, 8)
 	for k in ST.size(): Kit.candy(self, Vector2(960 + (k - 3.5) * 70, 690), 16, Kit.MINT if k < i else Kit.YEL, k <= i)
 	Kit.rrect(self, Rect2(760, 744, 400, 14), Kit.INK, 7); Kit.rrect(self, Rect2(760, 744, maxf(14, 400 * (1 - idle / SKIP)), 14), Kit.PINK, 7); Kit.text(self, Kit.ui(), Vector2(960, 796), "¿No tiene ese botón? Espera y se salta solo. ESC para cancelar", 27, Kit.CREAM, 6)

@@ -1,0 +1,30 @@
+# cambia de idioma desde la portada y desde las opciones, con control, teclado y mouse
+wait 2
+eval [G.opt.lang, main.screen.t > 0]
+shot portada
+b 0 3
+wait 1.6
+eval G.opt.lang
+shot portada
+key R
+wait 1.6
+eval G.opt.lang
+mouse 1700 975
+wait 1.6
+eval G.opt.lang
+b 0 12 2
+b 0 0
+wait 1.6
+shot opciones
+b 0 14
+wait .2
+eval G.opt.lang
+shot opciones
+b 0 13
+wait .2
+eval G.opt.lang
+b 0 12 1
+b 0 13 1
+wait .3
+eval [G.opt.lang, G.opt.quality]
+shot opciones

@@ -20,7 +20,7 @@ func opened() -> void:
 	for i in 8: var s := Slot.new(); s.team = i % maxi(1, Game.teams()); P.append(s)
 	for p in main.roster:   # volver con los mismos jugadores
 		var s: Slot = P[p.slot]; if p.bot: continue
-		s.dev = p.dev; s.chr = p.chr; s.nick = p.name; s.st = READY; s.team = p.team if p.team >= 0 and p.team < Game.teams() else s.team; _doll(s)
+		s.dev = p.dev; s.chr = p.chr; s.nick = Idioma.nombre(p.name, p.chr); s.st = READY; s.team = p.team if p.team >= 0 and p.team < Game.teams() else s.team; _doll(s)
 	_bots()
 func rect(i: int) -> Rect2: return Rect2(52 + (i % 4) * 462, 158 + (i / 4) * 424, 430, 400)
 func used(c: String, but: Slot = null) -> bool:
@@ -42,8 +42,8 @@ func _bots() -> void:
 	for i in range(7, -1, -1):
 		if cur.size() >= want: break
 		var s: Slot = P[i]; if s.st != EMPTY: continue
-		s.st = BOT; s.dev = -99; s.chr = _bot_chr(s); s.nick = BOTN[(i * 3 + randi() % 10) % 10]
-		while P.any(func(o): return o != s and o.nick == s.nick): s.nick = BOTN.pick_random()
+		s.st = BOT; s.dev = -99; s.chr = _bot_chr(s); s.nick = Idioma.t(BOTN[(i * 3 + randi() % 10) % 10])
+		while P.any(func(o): return o != s and o.nick == s.nick): s.nick = Idioma.t(BOTN.pick_random())
 		cur.append(s); _doll(s)
 func _bot_chr(me: Slot) -> String:
 	for c in Game.CHARS: if not P.any(func(o): return o != me and o.st != EMPTY and o.chr == c): return c
@@ -67,7 +67,7 @@ func act(d: int, a: String) -> void:
 	match s.st:
 		CHAR:
 			if a in ["left", "right"]: s.chr = _free_chr(1 if a == "right" else -1, s.chr, s); _doll(s); snd(); Sfx.play("v_jump0", null, 0, -6, Game.CHARS[s.chr].pitch); _bots()
-			elif a in ["jump", "start"]: s.st = NAME; s.cx = 0 if d >= 0 else 2; s.cy = 0 if d >= 0 else 4; s.pop = 1; s.nick = Game.names.get(_key(d), Game.CHARS[s.chr].name); s.first = true; snd("ui_ok")
+			elif a in ["jump", "start"]: s.st = NAME; s.cx = 0 if d >= 0 else 2; s.cy = 0 if d >= 0 else 4; s.pop = 1; s.nick = Idioma.nombre(Game.names.get(_key(d), _def(s)), s.chr); s.first = true; snd("ui_ok")
 			elif a == "head": s.st = EMPTY; _doll(s); s.dev = -99; snd("ui_back"); _bots()
 		NAME: _type(s, d, a)
 		READY:
@@ -107,10 +107,13 @@ func _put(s: Slot, ch: String) -> void:
 	if s.first: s.nick = ""; s.first = false
 	if s.nick.length() >= MAXL or ch == " " and s.nick == "": snd("ui_back"); return
 	s.nick += ch; s.pop = .4; snd("key")
+func _def(s: Slot) -> String: return Idioma.t(Game.CHARS[s.chr].name)
 func _del(s: Slot) -> void: s.first = false; s.nick = s.nick.left(-1); snd("ui_back")
 func _ok(s: Slot, d: int) -> void:
-	s.nick = s.nick.strip_edges(); if s.nick == "": s.nick = Game.CHARS[s.chr].name
-	Game.names[_key(d)] = s.nick; s.st = READY; s.pop = 1; if s.view: s.view.get_node("doll").hop()
+	s.nick = s.nick.strip_edges(); if s.nick == "": s.nick = _def(s)
+	if s.nick == _def(s): Game.names.erase(_key(d))   # el nombre de fábrica no se guarda: cambia con el personaje y con el idioma
+	else: Game.names[_key(d)] = s.nick
+	s.st = READY; s.pop = 1; if s.view: s.view.get_node("doll").hop()
 	snd("ready"); Sfx.play("v_rage0", null, 0, -4, Game.CHARS[s.chr].pitch)
 func _start() -> void:
 	var hum := P.filter(func(s): return s.st in [CHAR, NAME, READY]); var bots := P.filter(func(s): return s.st == BOT)
@@ -135,6 +138,7 @@ func paint() -> void:
 	for i in 8: _panel(i)
 	var rd := P.filter(func(s): return s.st == READY).size(); var hum := P.filter(func(s): return s.st in [CHAR, NAME, READY]).size()
 	if msg_t > 0: Kit.text(self, Kit.ui(), Vector2(960, 1030), msg, 36, Kit.YEL, 12)
+	elif rd == 1 and hum == 1 and not P.any(func(s): return s.st == BOT): Kit.text(self, Kit.ui(), Vector2(960, 1030), "Hacen falta al menos 2 jugadores: suma otro control o agrega bots", 36, Kit.YEL, 12)
 	elif rd > 0 and rd == hum: Kit.text(self, Kit.big(), Vector2(960, 1030), "¡TODOS LISTOS! PRESIONA SALTAR PARA PELEAR", int(38 + sin(t * 7) * 2), Kit.YEL, 14)
 	elif Pads.xinput_count() >= 4 and not OS.has_environment("SDL_JOYSTICK_RAWINPUT"): Kit.text(self, Kit.ui(), Vector2(960, 1030), "¿Hay más de 4 controles de Xbox? Activa \"Más de 4 controles Xbox\" en Opciones", 32, Kit.CREAM, 10)
 	else: Kit.text(self, Kit.ui(), Vector2(960, 1030), "Control: A o X para unirse     Teclado 1: ESPACIO     Teclado 2: ENTER", 32, Kit.CREAM, 10)
@@ -145,24 +149,24 @@ func _panel(i: int) -> void:
 	var g := r.grow(6 * sin(minf(1, s.pop) * PI)); Kit.wrapper(self, g, col, 13, s.st != NAME, 1.0 if s.st != EMPTY else .75)
 	match s.st:
 		EMPTY:
-			var k := .75 + .25 * sin(t * 3 + i); Kit.text(self, Kit.big(), c + Vector2(0, -34), "J%d" % (i + 1), 70, Color(Kit.CREAM, .22)); Kit.text(self, Kit.ui(), c + Vector2(0, 50), "Presiona SALTAR", 34, Color(Kit.CREAM, k), 6); Kit.text(self, Kit.ui(), c + Vector2(0, 92), "para unirte", 34, Color(Kit.CREAM, k), 6)
-		BOT: _place(s, Rect2(c.x - 140, r.position.y + 6, 280, 280)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, 40, Kit.CREAM, 12); Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "BOT", 30, Kit.YEL, 8)
+			var k := .75 + .25 * sin(t * 3 + i); Kit.text(self, Kit.big(), c + Vector2(0, -34), Idioma.t("J%d") % (i + 1), 70, Color(Kit.CREAM, .22)); Kit.text(self, Kit.ui(), c + Vector2(0, 50), "Presiona SALTAR", 34, Color(Kit.CREAM, k), 6); Kit.text(self, Kit.ui(), c + Vector2(0, 92), "para unirte", 34, Color(Kit.CREAM, k), 6)
+		BOT: _place(s, Rect2(c.x - 140, r.position.y + 6, 280, 280)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, 40, Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "BOT", 30, Kit.YEL, 8)
 		CHAR:
 			_place(s, Rect2(c.x - 145, r.position.y + 4, 290, 290)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 96), Game.CHARS[s.chr].name, 42, Kit.CREAM, 12)
 			for sd in [-1, 1]: var ax: float = c.x + sd * (150 + sin(t * 6) * 6); var ay := c.y - 40; draw_colored_polygon(PackedVector2Array([Vector2(ax + sd * 34, ay), Vector2(ax - sd * 6, ay - 32), Vector2(ax - sd * 6, ay + 32)]), Kit.CREAM)
 			Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["jump", "Elegir"], ["head", "Salir"]], 17)
 		NAME: _keyboard(s, r)
 		READY:
-			_place(s, Rect2(c.x - 132, r.position.y + 50, 264, 264)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, Kit.fit(Kit.big(), s.nick, 44, 370), Kit.CREAM, 12); Kit.text(self, Kit.big(), Vector2(c.x, r.position.y + 36), "¡LISTO!", 34, Kit.YEL, 10)
-			if Game.teams() > 0: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "‹  EQUIPO %s  ›" % Game.TEAMS[s.team].name, 30, Kit.CREAM, 8)
+			_place(s, Rect2(c.x - 132, r.position.y + 50, 264, 264)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, Kit.fit(Kit.big(), s.nick, 44, 370, true), Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.big(), Vector2(c.x, r.position.y + 36), "¡LISTO!", 34, Kit.YEL, 10)
+			if Game.teams() > 0: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), Idioma.t("‹  EQUIPO %s  ›") % Idioma.t(Game.TEAMS[s.team].name), 30, Kit.CREAM, 8)
 			else: Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["head", "Nombre"], ["drop", "Sumar bot"]], 16)
 func _place(s: Slot, r: Rect2) -> void:
 	if s.pic: s.pic.visible = true; s.pic.position = r.position; s.pic.size = r.size
 	if s.view: s.view.get_node("doll").pose = "cheer" if s.st == READY else ("wave" if s.st == CHAR else "idle")
 func _keyboard(s: Slot, r: Rect2) -> void:
 	_place(s, Rect2(r.position + Vector2(-2, -18), Vector2(120, 120))); var nb := Rect2(r.position + Vector2(110, 18), Vector2(r.size.x - 128, 66)); Kit.rrect(self, nb, Kit.CREAM, 16, 5, Kit.INK)
-	var tx: String = s.nick; var fs := Kit.fit(Kit.big(), tx if tx != "" else "A", 38, nb.size.x - 44); Kit.text(self, Kit.big(), nb.get_center(), tx, fs, Color(Kit.INK, .45) if s.first else Kit.INK)
-	if fmod(t, .8) < .5: var x := nb.get_center().x + Kit.width(Kit.big(), tx, fs) * .5 + 5; draw_line(Vector2(x, nb.position.y + 14), Vector2(x, nb.end.y - 14), Kit.RED, 5)
+	var tx: String = s.nick; var fs := Kit.fit(Kit.big(), tx if tx != "" else "A", 38, nb.size.x - 44, true); Kit.text(self, Kit.big(), nb.get_center(), tx, fs, Color(Kit.INK, .45) if s.first else Kit.INK, 0, Kit.INK, 0, true)
+	if fmod(t, .8) < .5: var x := nb.get_center().x + Kit.width(Kit.big(), tx, fs, true) * .5 + 5; draw_line(Vector2(x, nb.position.y + 14), Vector2(x, nb.end.y - 14), Kit.RED, 5)
 	var kw := 38.6; var kh := 45.0; var o := r.position + Vector2(18, 96)
 	for y in 4:
 		for x in KB[y].length(): _keyc(Rect2(o + Vector2(x * (kw + .9), y * (kh + 5)), Vector2(kw - 2, kh)), KB[y][x], s.cy == y and s.cx == x, s)
@@ -171,4 +175,4 @@ func _keyboard(s: Slot, r: Rect2) -> void:
 	Kit.hints(self, Vector2(r.get_center().x, r.end.y - 25), s.dev, [["jump", "Tecla"], ["head", "Borrar"], ["start", "Listo"]] if s.dev >= 0 else [["jump", "Tecla"], ["head", "Borrar"]], 13)
 func _keyc(k: Rect2, tx: String, on: bool, s: Slot, ok := false) -> void:
 	if on: k = k.grow(5 - s.press * 5)
-	Kit.rrect(self, k, Kit.YEL if on else (Kit.MINT if ok else Color(Kit.CREAM, .93)), 9, 4 if on else 0, Kit.INK, 4); Kit.text(self, Kit.ui(), k.get_center(), tx, 28 if tx.length() == 1 else 23, Kit.INK)
+	Kit.rrect(self, k, Kit.YEL if on else (Kit.MINT if ok else Color(Kit.CREAM, .93)), 9, 4 if on else 0, Kit.INK, 4); Kit.text(self, Kit.ui(), k.get_center(), tx, 28 if tx.length() == 1 else Kit.fit(Kit.ui(), tx, 23, k.size.x - 14), Kit.INK)

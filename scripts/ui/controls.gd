@@ -34,13 +34,13 @@ func _ctl() -> void:
 	Kit.rrect(self, Rect2(1520, 176, 344, 640), Kit.INK, 26); Kit.text(self, Kit.big(), Vector2(1692, 218), "CONECTADOS", 25, Kit.YEL); var con := Pads.connected(); if con.is_empty(): Kit.text(self, Kit.ui(), Vector2(1692, 300), "Ningún control todavía", 27, Color(Kit.CREAM, .7))
 	for i in mini(8, con.size()):
 		var d: int = con[i]; var y2 := 266.0 + i * 58; var on := Pads.active(d); Kit.rrect(self, Rect2(1536, y2, 312, 50), Kit.MINT if on else Color(1, 1, 1, .09), 14); var h: float = hold.get(d, 0.0); if h > .3: Kit.rrect(self, Rect2(1536, y2, maxf(28, 312 * h / 2), 50), Kit.YEL, 14)
-		var nm := Input.get_joy_name(d); Kit.text(self, Kit.ui(), Vector2(1552, y2 + 25), "%d. %s" % [i + 1, nm if nm != "" else "Control"], Kit.fit(Kit.ui(), "%d. %s" % [i + 1, nm], 25, 282), Kit.INK if on or h > .3 else Kit.CREAM, 0, Kit.INK, -1)
+		var nm := Input.get_joy_name(d); nm = nm if nm != "" else Idioma.t("Control"); Kit.text(self, Kit.ui(), Vector2(1552, y2 + 25), "%d. %s" % [i + 1, nm], Kit.fit(Kit.ui(), "%d. %s" % [i + 1, nm], 25, 282), Kit.INK if on or h > .3 else Kit.CREAM, 0, Kit.INK, -1)
 	if not from_pause: Kit.text(self, Kit.ui(), Vector2(1692, 760), "¿Botones cruzados? Mantén", 24, Kit.CREAM); Kit.text(self, Kit.ui(), Vector2(1692, 788), "uno 2 segundos y configúralo", 24, Kit.CREAM)
 func _arm() -> void:
 	var i := 0
 	for k in Weapons.DB:
 		var r := Rect2(48 + (i % 4) * 458, 186 + (i / 4) * 208, 446, 192); Kit.rrect(self, r, Kit.INK, 24); var p := r.position + Vector2(74, 94); draw_circle(p, 62, Color(Weapons.DB[k].col, .30)); draw_texture_rect(wtex[k], Rect2(p - Vector2(66, 66 + sin(t * 2.5 + i) * 4), Vector2(132, 132)), false); Kit.text(self, Kit.big(), r.position + Vector2(148, 38), Weapons.DB[k].name, Kit.fit(Kit.big(), Weapons.DB[k].name, 26, 284), Weapons.DB[k].col.lightened(.15), 0, Kit.INK, -1); var ln := ""; var y := r.position.y + 78
-		for wd in Weapons.DB[k].desc.split(" "):
+		for wd in Idioma.t(Weapons.DB[k].desc).split(" "):
 			if Kit.width(Kit.ui(), ln + " " + wd, 25) > 286: Kit.text(self, Kit.ui(), Vector2(r.position.x + 148, y), ln, 25, Kit.CREAM, 0, Kit.INK, -1); ln = wd; y += 29
 			else: ln = (ln + " " + wd).strip_edges()
 		Kit.text(self, Kit.ui(), Vector2(r.position.x + 148, y), ln, 25, Kit.CREAM, 0, Kit.INK, -1); i += 1

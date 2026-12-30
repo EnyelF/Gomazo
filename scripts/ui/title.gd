@@ -6,8 +6,12 @@ func act(_d: int, a: String) -> void:
 		"up": sel = posmod(sel - 1, IT.size()); snd()
 		"down": sel = posmod(sel + 1, IT.size()); snd()
 		"jump", "start": click(sel)
+		"drop": click("lang")
 func hover(i) -> void: if sel != i: sel = i; snd()
-func click(i) -> void: snd("ui_ok"); main.menu(IT[i][0])
+func click(i) -> void:
+	snd("ui_ok")
+	if i is String: Game.toggle_lang(); main.go("title")
+	else: main.menu(IT[i][0])
 func paint() -> void:
 	draw_rect(Rect2(0, 0, 760, H), Color(Kit.INK, .62)); for i in 18: draw_colored_polygon(PackedVector2Array([Vector2(760, i * 60), Vector2(796, i * 60 + 30), Vector2(760, i * 60 + 60)]), Color(Kit.INK, .62))
 	var L := "¡GOMAZO!"; var cs := [Kit.YEL, Kit.RED, Kit.SKY, Kit.MINT, Kit.PINK, Color("#ff9a1f"), Color("#b98bff"), Kit.YEL]; var x := 74.0; var s := 132
@@ -16,4 +20,6 @@ func paint() -> void:
 	draw_set_transform(Vector2.ZERO); Kit.text(self, Kit.ui(), Vector2(86, 338), "Gomitas de pelea · de 2 a 8 jugadores", 38, Kit.CREAM, 8, Kit.INK, -1)
 	for i in IT.size():
 		var on := sel == i; var k := 1.0 + (.05 + .015 * sin(t * 6)) * float(on); var r := Rect2(110 - (0.0 if not on else 12.0), 430 + i * 128, 480 * k, 96 * k); Kit.wrapper(self, r, IT[i][2] if on else IT[i][2].darkened(.32), 14); Kit.text(self, Kit.big(), r.get_center(), IT[i][1], 46 if not on else 50, Kit.CREAM, 12); hot.append([r, i])
-	var n := Pads.connected().size(); Kit.text(self, Kit.ui(), Vector2(110, 990), ("%d control%s conectado%s" % [n, "" if n == 1 else "es", "" if n == 1 else "s"]) if n > 0 else "Sin controles: se puede jugar con el teclado", 30, Kit.YEL if n > 0 else Kit.CREAM, 8, Kit.INK, -1); Kit.text(self, Kit.ui(), Vector2(1890, 1050), "v" + str(ProjectSettings.get_setting("application/config/version")), 24, Color(Kit.CREAM, .7), 6, Kit.INK, 1)
+	var n := Pads.connected().size(); Kit.text(self, Kit.ui(), Vector2(110, 990), (Idioma.t("%d control conectado" if n == 1 else "%d controles conectados") % n) if n > 0 else "Sin controles: se puede jugar con el teclado", 30, Kit.YEL if n > 0 else Kit.CREAM, 8, Kit.INK, -1); Kit.text(self, Kit.ui(), Vector2(1890, 1050), "v" + str(ProjectSettings.get_setting("application/config/version")), 24, Color(Kit.CREAM, .7), 6, Kit.INK, 1)
+	# el otro idioma, siempre a la vista: se cambia con un botón
+	var lr := Rect2(1570, 938, 316, 74); Kit.rrect(self, lr, Color(Kit.INK, .82), 37, 4, Kit.CREAM); Kit.glyph(self, Vector2(lr.position.x + 52, 975), 22, Pads.last if Pads.last > -9 else -1, "drop"); Kit.text(self, Kit.big(), Vector2(lr.position.x + 194, 975), "ESPAÑOL" if Idioma.en else "ENGLISH", 30, Kit.CREAM, 8); hot.append([lr, "lang"])

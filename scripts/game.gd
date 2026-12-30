@@ -70,7 +70,7 @@ class PlayerData:
 	func color() -> Color: return TEAMS[team].col if team >= 0 else CHARS[chr].col
 	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "dulce": 0.0, "sab": 0, "wake": 0, "catches": 0, "sweets": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
 
-var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false}
+var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false, "lang": ""}   # lang: "" = el del sistema, "es" o "en"
 var cfg := {"mode": "fiesta", "mix": 0, "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1}
 var names := {}              # último nombre usado por dispositivo
 var players: Array = []
@@ -100,8 +100,9 @@ func fx_mul() -> float: return [0.5, 1.0, 1.4][opt.quality]
 
 func load_cfg() -> void:
 	var c := ConfigFile.new()
-	if c.load(SAVE) != OK: return
-	for k in opt: opt[k] = c.get_value("opt", k, opt[k])
+	if c.load(SAVE) != OK: Idioma.usar(opt.lang); return
+	for k in opt: opt[k] = c.get_value("opt", k, "es" if k == "lang" else opt[k])   # quien ya jugaba sigue en español
+	Idioma.usar(opt.lang)
 	for k in cfg: cfg[k] = c.get_value("cfg", k, cfg[k])
 	if not MODES.has(cfg.mode) or int(c.get_value("cfg", "ver", 0)) < 3: cfg.mode = "fiesta"   # quien viene de una versión anterior estrena la fiesta
 	names = c.get_value("p", "names", {}); set_meta("pads", c.get_value("p", "pads", {}))
@@ -112,6 +113,9 @@ func save_cfg() -> void:
 	for k in opt: c.set_value("opt", k, opt[k])
 	for k in cfg: c.set_value("cfg", k, cfg[k])
 	c.set_value("cfg", "ver", 3); c.set_value("p", "names", names); c.set_value("p", "pads", Pads.custom); c.save(SAVE)
+
+## Cambia de español a inglés y al revés.
+func toggle_lang() -> void: opt.lang = "es" if Idioma.en else "en"; Idioma.usar(opt.lang); save_cfg()
 
 func apply_video() -> void:
 	Pads.custom = get_meta("pads", {}) if has_meta("pads") else Pads.custom

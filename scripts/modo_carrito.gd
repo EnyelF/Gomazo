@@ -15,7 +15,7 @@ func tick(dt: float) -> void:
 	var col := Color.WHITE if d == 0 else Color(Game.TEAMS[0 if d > 0 else 1].col); ring.global_position = Vector3(x, .06, 0); ring.material_override.set_shader_parameter("col", Color(col, .85)); wall.set_shader_parameter("col", col)
 	if d != 0: for f in who[0 if d > 0 else 1]: f.pd.kth += dt
 	roll += absf(v) * dt; if roll > .8: roll = 0.0; Sfx.play("carrito", cart.position, .05, -9)
-	var s := 0 if x > 0.0 else 1; if absf(x) > L * .72 and warned != s + 1: warned = s + 1; m.hud.alert("¡CASI LLEGA %s!" % Game.TEAMS[s].name); Sfx.play("alert")
+	var s := 0 if x > 0.0 else 1; if absf(x) > L * .72 and warned != s + 1: warned = s + 1; m.hud.alert(Idioma.t("¡CASI LLEGA %s!") % Idioma.t(Game.TEAMS[s].name)); Sfx.play("alert")
 	elif absf(x) < L * .5: warned = 0
 	if absf(x) >= L - .01 or golden and absf(x - gx) > 2.2:
 		var w := (0 if x > 0.0 else 1) if absf(x) >= L - .01 else (0 if x > gx else 1); Fx.burst(cart.position + Vector3(0, 1.5, 0), Color("#ffd42e"), 60, 9, .2, 1.1); m.shake(.5); m.arena.cheer = 1.2; Sfx.play("gol"); m.end_round(best_of(w)); return
@@ -23,7 +23,7 @@ func tick(dt: float) -> void:
 		if absf(x) < .6: golden = true; gx = x; m.hud.alert("¡DESEMPATE!"); Sfx.play("gong")
 		else: Sfx.play("silbato"); m.end_round(best_of(0 if x > 0.0 else 1))
 func clock_tx() -> String: return "" if not golden else "EMPUJEN"
-func value_tx(p) -> String: return "%d s empujando" % int(p.kth)
+func value_tx(p) -> String: return Idioma.t("%d s empujando") % int(p.kth)
 func focus() -> Array: return [cart.position]
 func draw_hud(h) -> void:   # recorrido del carrito
 	var c: Control = h.c; var y := 142.0; var w := 330.0; c.draw_line(Vector2(960 - w - 4, y), Vector2(960 + w + 4, y), Kit.INK, 22.0, true); c.draw_line(Vector2(960 - w, y), Vector2(960, y), Game.TEAMS[0].col, 12.0, true); c.draw_line(Vector2(960, y), Vector2(960 + w, y), Game.TEAMS[1].col, 12.0, true)

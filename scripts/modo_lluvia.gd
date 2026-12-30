@@ -45,7 +45,7 @@ func _end() -> void:
 		if not golden: golden = true; m.hud.alert("¡DESEMPATE!"); Sfx.play("gong")
 		return
 	Sfx.play("silbato"); m.end_round(w)
-func value_tx(p) -> String: var k := int(p.kth); return "%d %s" % [k, "dulce" if k == 1 else "dulces"]
+func value_tx(p) -> String: var k := int(p.kth); return "%d %s" % [k, Idioma.t("dulce" if k == 1 else "dulces")]
 func tag(f: Fighter) -> String: return str(int(f.pd.kth)) if f.pd.kth >= 1.0 else ""
 func bot(b: Bot) -> Dictionary:
 	var p := b.f.pos(); var best = null; var bd := 99.0

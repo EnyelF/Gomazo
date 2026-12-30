@@ -4,12 +4,14 @@ const INK := Color("#2b1230"); const CREAM := Color("#fff3d6"); const RED := Col
 
 static func big() -> Font: return Game.font_big
 static func ui() -> Font: return Game.font_ui
-static func width(f: Font, t: String, s: int) -> float: return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-static func fit(f: Font, t: String, s: int, w: float) -> int:
-	var k := width(f, t, s); return s if k <= w else int(s * w / k)
+## Todo lo que se escribe pasa por acá y sale en el idioma elegido. Con nom = true se respeta tal cual: es para los nombres que escriben los jugadores.
+static func width(f: Font, t: String, s: int, nom := false) -> float: return f.get_string_size(t if nom else Idioma.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+static func fit(f: Font, t: String, s: int, w: float, nom := false) -> int:
+	var k := width(f, t, s, nom); return s if k <= w else int(s * w / k)
 ## Texto centrado en p (al = 0 centro, -1 izquierda, 1 derecha). oc = contorno.
-static func text(c: CanvasItem, f: Font, p: Vector2, t: String, s: int, col: Color, ol := 0, oc := INK, al := 0) -> void:
-	var w := width(f, t, s); var q := Vector2(p.x - (w * .5 if al == 0 else (0.0 if al < 0 else w)), p.y + s * .36)
+static func text(c: CanvasItem, f: Font, p: Vector2, t: String, s: int, col: Color, ol := 0, oc := INK, al := 0, nom := false) -> void:
+	if not nom: t = Idioma.t(t)
+	var w := width(f, t, s, true); var q := Vector2(p.x - (w * .5 if al == 0 else (0.0 if al < 0 else w)), p.y + s * .36)
 	if ol > 0: c.draw_string_outline(f, q + Vector2(0, ol * .35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, ol, oc)
 	c.draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 static func rrect(c: CanvasItem, r: Rect2, col: Color, rad := 16, border := 0, bc := INK, shadow := 0) -> void:
@@ -39,17 +41,19 @@ static func candy(c: CanvasItem, p: Vector2, r: float, col: Color, on := true, o
 	c.draw_circle(p, r, k)
 	if on: c.draw_circle(p + Vector2(-r * .3, -r * .35), r * .28, Color(1, 1, 1, .75))
 static func key(c: CanvasItem, p: Vector2, r: float, nm: String) -> void: var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK)
+## Nombre de la tecla que hace esa acción.
+static func tecla(dev: int, act: String) -> String: var nm := OS.get_keycode_string(Pads.KEYS[dev][act]).to_upper(); return ({"ESCAPE": "ESC", "DELETE": "DEL"} if Idioma.en else {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR"}).get(nm, nm)
 ## Dibujo del botón según el tipo de control.
 ## Ancho que ocupa el dibujo de un botón (las teclas con nombre largo ocupan más).
 static func glyph_w(r: float, dev: int, act: String) -> float:
 	if act == "stop": return r * 2.64
 	if act == "move": return maxf(r * 2, width(ui(), "WASD" if dev == -1 else "FLECHAS", int(r * .95)) + r) if Pads.kind(dev) == "key" else r * 2.3
 	if Pads.kind(dev) != "key": return r * (2.6 if act == "grab" else 2.0)
-	var nm := OS.get_keycode_string(Pads.KEYS[dev][act]).to_upper(); nm = {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR"}.get(nm, nm); return maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r)
+	var nm := tecla(dev, act); return maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r)
 static func glyph(c: CanvasItem, p: Vector2, r: float, dev: int, act: String) -> void:
 	var kd := Pads.kind(dev); var bind = Pads.map_of(dev).get(act, [["b", 0]])[0] if dev >= 0 and dev < 100 else [["b", 0]][0]
 	if kd == "key":
-		var nm := OS.get_keycode_string(Pads.KEYS[dev][act]).to_upper(); nm = {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR"}.get(nm, nm); var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK); return
+		var nm := tecla(dev, act); var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK); return
 	if act == "grab" and kd != "gen": rrect(c, Rect2(p - Vector2(r * 1.3, r * .8), Vector2(r * 2.6, r * 1.6)), Color("#5a4a70"), int(r * .5), 3, INK); text(c, ui(), p, "R2" if kd == "ps" else "RT", int(r * 1.1), CREAM); return
 	c.draw_circle(p + Vector2(0, 3), r + 2, INK); c.draw_circle(p, r, Color("#3a2a48"))
 	if act in ["start", "select"] and kd != "gen": 
@@ -70,7 +74,7 @@ static func hints(c: CanvasItem, p: Vector2, dev: int, items: Array, r := 20.0, 
 	var s := int(r * 1.25); var ws := []; var tot := 0.0
 	for it in items:
 		var g := r * 2.0
-		if Pads.kind(dev) == "key": g = maxf(r * 2, width(ui(), OS.get_keycode_string(Pads.KEYS[dev][it[0]]), int(r * 1.1)) + r * 2)
+		if Pads.kind(dev) == "key": g = maxf(r * 2, width(ui(), tecla(dev, it[0]), int(r * 1.1)) + r * 2)
 		elif it[0] == "grab": g = r * 2.6
 		ws.append(g); tot += g + 8 + width(ui(), it[1], s) + r * 1.4
 	var x := p.x - (tot - r * 1.4) * .5
