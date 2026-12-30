@@ -1,0 +1,45 @@
+# cuadro | dura | toma | desde | etiqueta | color        (60 cuadros por segundo; 80 = un compás)
+0|320|00_tarde|0||
+800|80|10_golpe|0|GOLPEA|v
+880|80|11_patada|0|PATEA|v
+960|80|12_carga|0|CARGA|v
+1040|80|12_carga|80|LANZA|v
+1120|120|20_volcan|0|VOLCÁN CASCARRABIAS|#ff5a1f
+1240|120|21_balsa|0|LA BALSA DE LA BALLENA|#2f9dff
+1360|80|22_disco|0|TOCADISCOS|#a259ff
+1440|80|23_sushi|0|SUSHI EXPRESS|#ff3355
+1520|80|24_hielo|0|TÉMPANO|#38b6ff
+1600|80|25_granja|0|GRANJA ABDUCIDA|#16c98a
+1680|80|26_pinball|0|PINBALL|#ff4fb0
+1760|80|30_portal|0|PORTALAZO|#a259ff
+1840|80|31_martillo|0|MARTILLO|#ff5a6a
+1920|40|32_hielo|0|CONGELADOR|#38b6ff
+1960|40|33_goma|0|BRAZOS DE CHICLE|#ff7ad1
+2000|80|34_hoyo|0|AGUJERO NEGRO|#8a4fff
+2080|80|35_pollo|0|POLLO BOMBA|#ff9a1f
+2160|40|36_guante|0|GUANTAZO|#ff4d5e
+2200|80|37_cohete|0|COHETE|#ff7a2a
+2280|40|38_ventosa|0|VENTOSA|#ff5a3d
+2320|40|39_globo|0|GLOBO|#ff6f9d
+2360|40|3A_aura|0|AURA|#e0a800
+2400|80|40_galletas|0|PISO DE GALLETA|#ff9a3a
+2480|80|41_muros|0|¡PARED A LA VISTA!|#ff7ad1
+2560|80|42_pintura|0|GUERRA DE PINTURA|#ff3f8e
+2640|80|43_pato|0|UN, DOS, TRES... ¡PATO!|#e8ac00
+2720|80|44_quemados|0|QUEMADOS|#ff3355
+2800|80|45_basquet|0|BÁSQUET|#a13fe6
+2880|80|46_futbol|0|FÚTBOL|#16b97a
+2960|80|47_escalada|0|EL DULCE DE LA CIMA|#e0559f
+3040|40|48_mudanza|0|ROBO DE DULCES|#ff9a3a
+3080|40|49_hockey|0|HOCKEY|#38a0ff
+3120|40|4A_carrito|0|EMPUJA EL CARRITO|#ff3355
+3160|40|4B_corona|0|ROBA LA CORONA|#e8ac00
+3200|40|4C_colina|0|REY DE LA COLINA|#16b97a
+3240|40|4D_bomba|0|PAPA CALIENTE|#8a4fff
+3280|40|4E_lluvia|0|LLUVIA DE DULCES|#ff5a1f
+3320|40|4F_marea|0|SUBE EL CHOCOLATE|#a8623a
+3360|80|50_rematalo|0||
+3440|40|51_luna|0||
+3480|80|52_luna2|0||
+3560|80|53_gomerazo|0||
+3640|40|54_resbala|0||

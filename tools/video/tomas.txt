@@ -1,0 +1,44 @@
+# nombre y opciones de cada toma (ver toma.gd). f0 = cuadro de la pelea donde empieza; nf = cuadros que dura; seed = partida que se repite igual
+00_tarde modo=clasico arena=balsa n=2 chars=chile,pato armas=0 f0=0 nf=330 seed=3 guion=tarde cam=fijo mira=-0.2,1.15,1.5 dist=4.6 pitch=5 yaw=0 fov=36 callado=1
+10_golpe duelo=nada guion=verbo verbo=golpe arena=disco n=6 chars=tiburon,pato,dino,zorro,mago,oveja f0=0 nf=80 cam=duelo dist=5 pitch=10 yaw=-15 sep=1.1 seed=1 callado=1
+11_patada duelo=nada guion=verbo verbo=patada arena=sushi n=6 chars=ninja,pato,dino,zorro,mago,oveja f0=0 nf=80 cam=duelo dist=5.5 pitch=10 yaw=15 sep=3.2 seed=1 callado=1
+12_carga duelo=nada guion=verbo verbo=carga borde=9.2 cx=6 cz=0 arena=volcan n=6 chars=oveja,pato,dino,zorro,mago,robot f0=0 nf=160 cam=duelo dist=6.5 pitch=14 yaw=-25 sep=1.0 seed=1 callado=1
+20_volcan modo=clasico arena=volcan n=7 f0=208 nf=120 seed=4 cam=cumulo dist=8.5 pitch=20 yaw=10 giro=6
+21_balsa modo=clasico arena=balsa n=6 f0=582 nf=120 seed=3 cam=cerca k=.7 pitch=26 callado=1
+22_disco modo=clasico arena=disco n=7 f0=234 nf=80 seed=2 cam=cumulo dist=8.5 pitch=20 yaw=-15
+23_sushi modo=clasico arena=sushi n=7 f0=260 nf=80 seed=5 cam=cumulo dist=8.5 pitch=22 yaw=10 callado=1
+24_hielo modo=clasico arena=hielo n=7 f0=490 nf=80 seed=5 cam=cumulo dist=8 pitch=22 yaw=10
+25_granja modo=clasico arena=granja n=7 f0=484 nf=80 seed=4 cam=cumulo dist=9 pitch=20 yaw=-10
+26_pinball modo=clasico arena=pinball n=7 f0=242 nf=80 seed=3 cam=cumulo dist=9 pitch=24 yaw=-10 callado=1
+30_portal duelo=portal arena=granja n=6 chars=mago,pato,dino,zorro,tiburon,oveja f0=0 nf=80 golpef=18 cam=duelo dist=5.5 pitch=12 yaw=15 sep=3 seed=1 callado=1
+31_martillo duelo=martillo arena=hielo n=6 chars=robot,pato,dino,zorro,mago,ajolote f0=0 nf=80 golpef=14 cam=duelo dist=5.5 pitch=12 yaw=20 sep=2 seed=1 callado=1
+32_hielo duelo=hielo arena=disco n=6 chars=ajolote,pato,dino,zorro,mago,chile f0=0 nf=40 golpef=6 cam=duelo dist=5 pitch=12 yaw=-20 sep=3 seed=1 callado=1
+33_goma duelo=goma arena=sushi n=6 chars=dino,pato,tiburon,zorro,mago,oveja f0=0 nf=40 golpef=6 cam=duelo dist=5.2 pitch=12 yaw=-15 sep=3 seed=1 callado=1
+34_hoyo duelo=hoyo arena=balsa n=8 chars=ninja,pato,dino,zorro,mago,oveja,chile,robot f0=112 nf=80 golpef=-104 cam=fijo mira=2.5,1.3,0 dist=8.5 pitch=16 yaw=-15 sep=3.6 espx=3 espz=-1.9 espd=1.2 seed=1 callado=1
+35_pollo duelo=pollo arena=sushi n=6 chars=zorro,pato,dino,tiburon,mago,robot f0=0 nf=80 golpef=8 cam=duelo dist=5.5 pitch=14 yaw=15 sep=4 seed=1 callado=1
+36_guante duelo=guante arena=balsa n=6 chars=chile,pato,dino,zorro,mago,oveja f0=0 nf=40 golpef=6 cam=duelo dist=5 pitch=12 yaw=-20 sep=2.5 seed=1 callado=1
+37_cohete duelo=cohete arena=pinball n=6 chars=robot,pato,dino,zorro,mago,ninja f0=0 nf=80 golpef=8 cam=duelo dist=6.5 pitch=14 yaw=15 sep=3 seed=1 callado=1
+38_ventosa duelo=ventosa arena=hielo n=6 chars=tiburon,pato,dino,zorro,mago,oveja f0=0 nf=40 golpef=3 cam=duelo dist=6.5 pitch=14 yaw=-15 sep=4.5 seed=1 callado=1
+39_globo duelo=globo arena=volcan n=6 chars=oveja,pato,dino,zorro,mago,robot f0=30 nf=40 golpef=-20 cam=duelo dist=6 pitch=10 yaw=-15 sep=2.5 seed=1 callado=1
+3A_aura duelo=aura arena=pinball n=6 chars=mago,pato,dino,zorro,tiburon,ajolote f0=0 nf=40 golpef=6 cam=duelo dist=6 pitch=14 yaw=15 sep=1.6 seed=1 callado=1
+40_galletas modo=galletas arena=galletas n=6 f0=270 nf=80 seed=2 cam=cerca k=.62 pitch=30 callado=1
+41_muros modo=muros arena=muros n=6 f0=268 nf=80 seed=4 cam=cerca k=.68 pitch=16 callado=1
+42_pintura modo=pintura arena=pintura n=6 f0=864 nf=80 seed=2 cam=cerca k=.68 pitch=36 callado=1
+43_pato modo=pato arena=pato n=8 f0=372 nf=80 seed=5 cam=fijo mira=3,1.8,0 dist=15 pitch=17 yaw=-70 fov=38 callado=1
+44_quemados modo=quemados arena=quemados n=6 f0=426 nf=80 seed=2 cam=cerca k=.62 pitch=24
+45_basquet modo=basquet arena=basquet n=4 f0=648 nf=80 seed=2 cam=pelota dist=9 pitch=18
+46_futbol modo=futbol arena=futbol n=6 f0=116 nf=80 seed=5 cam=pelota dist=10 pitch=22 callado=1
+47_escalada modo=escalada arena=torre n=6 f0=684 nf=80 seed=2 cam=cumulo dist=10.5 pitch=8 callado=1
+48_mudanza modo=mudanza arena=mudanza n=6 f0=384 nf=40 seed=4 cam=cerca k=.58 pitch=26 callado=1
+49_hockey modo=hockey arena=hockey n=6 f0=365 nf=40 seed=6 cam=pelota dist=9 pitch=22 callado=1
+4A_carrito modo=carrito arena=carrito n=6 f0=552 nf=40 seed=2 cam=cerca k=.6 pitch=24 callado=1
+4B_corona modo=corona arena=hielo n=7 f0=596 nf=40 seed=2 cam=cumulo dist=8 pitch=20 callado=1
+4C_colina modo=colina arena=sushi n=6 f0=260 nf=40 seed=2 cam=cerca k=.65 pitch=26 callado=1
+4D_bomba modo=bomba arena=disco n=7 f0=436 nf=40 seed=4 cam=cumulo dist=9 pitch=22 callado=1
+4E_lluvia modo=lluvia arena=volcan n=6 f0=676 nf=40 seed=4 cam=cerca k=.62 pitch=26 callado=1
+4F_marea modo=marea arena=torre n=6 f0=800 nf=40 seed=2 cam=cumulo dist=11 pitch=12 callado=1
+50_rematalo remate=punch arena=granja n=6 seed=3 f0=6 nf=80 golpef=300 chars=chile,pato,dino,zorro,oveja,robot
+51_luna remate=punch arena=granja n=6 seed=3 f0=136 nf=40 golpef=-46 chars=chile,pato,dino,zorro,oveja,robot callado=1
+52_luna2 remate=punch arena=granja n=6 seed=3 f0=244 nf=80 golpef=-154 chars=chile,pato,dino,zorro,oveja,robot
+53_gomerazo remate=grab arena=granja n=6 seed=3 f0=180 nf=80 golpef=-90 chars=chile,pato,dino,zorro,oveja,robot
+54_resbala remate=grab arena=granja n=6 seed=3 f0=326 nf=40 golpef=-236 chars=chile,pato,dino,zorro,oveja,robot
