@@ -3,7 +3,7 @@ class_name Instrucciones extends RefCounted
 const COLS := 6; const ROWS := 5; const FPS := 10.0   # el video de muestra es una hoja de cuadros
 var m; var mo: Dictionary; var ct: Dictionary; var tex: Texture2D; var film := false; var hs: Array = []; var tms := false
 func _init(m_) -> void:
-	m = m_; mo = Game.MODES[m.mode]; ct = Game.CATS[mo.cat]; hs = Game.players.filter(func(p): return not p.bot); tms = Game.players.any(func(p): return p.team >= 0)
+	m = m_; mo = Game.MODES[m.mode]; ct = Game.CATS[mo.cat]; hs = Game.players.filter(func(p): return not p.bot and Pads.mine(p.dev)); tms = Game.players.any(func(p): return p.team >= 0)
 	var v := Idioma.img("res://textures/demo_%s" % m.mode, "jpg"); film = ResourceLoader.exists(v)
 	if not film: v = "res://textures/arena_%s.jpg" % m.arena_id
 	if ResourceLoader.exists(v): tex = load(v)
@@ -32,7 +32,7 @@ static func acts(c: CanvasItem, p: Vector2, r: float, d: int, id: String, t: flo
 		else: Kit.glyph(c, o + Vector2(0, absf(sin(t * 5.0)) * -4.0 if q.size() == 1 else (-4.0 if int(t * 2.5) % 2 == i else 0.0)), r, d, q[i])
 		if i > 0: Kit.text(c, Kit.big(), Vector2(o.x - (ws[i] + gap) * .5, p.y), "+", int(r * 1.1), Kit.INK)
 static func _stick(c: CanvasItem, o: Vector2, r: float, d: int, t: float) -> void:
-	if Pads.kind(d) == "key": Kit.key(c, o, r * .86, "WASD" if d == -1 else "FLECHAS"); return
+	if Pads.kind(d) == "key": Kit.key(c, o, r * .86, "WASD" if Pads.kb(d) == -1 else "FLECHAS"); return
 	c.draw_circle(o + Vector2(0, 3), r + 3, Kit.INK); c.draw_circle(o, r, Color("#5a4a70")); var v := Vector2.from_angle(t * 2.2) * r * .34; c.draw_circle(o + v, r * .58, Kit.INK); c.draw_circle(o + v, r * .48, Kit.CREAM)
 	for k in 4: var u := Vector2.from_angle(k * PI / 2); c.draw_colored_polygon(PackedVector2Array([o + u * r * 1.42, o + u * r * 1.14 + u.orthogonal() * r * .2, o + u * r * 1.14 - u.orthogonal() * r * .2]), Kit.INK)
 
@@ -68,6 +68,7 @@ func _people(c: Control, t: float, k: float) -> void:
 		var ok: bool = p.bot or m.ready_.has(p); var o := Vector2(x, y - 14 - (absf(sin(t * 7.0 + i)) * 8.0 if m.ready_.has(p) else 0.0)); c.draw_circle(o, 53, Kit.INK); c.draw_circle(o, 47, p.color().lerp(Color.WHITE, .25)); c.draw_texture_rect(Portraits.tex[p.chr], Rect2(o - Vector2(52, 58), Vector2(104, 104)), false)
 		Kit.text(c, Kit.big(), Vector2(x, y + 54), p.name, Kit.fit(Kit.big(), p.name, 24, sp - 10, true), p.color().lightened(.35), 9, Kit.INK, 0, true)
 		if m.ready_.has(p): var q := o + Vector2(38, 30); c.draw_circle(q, 21, Kit.INK); c.draw_circle(q, 17, Kit.MINT); c.draw_polyline(PackedVector2Array([q + Vector2(-9, 0), q + Vector2(-2, 7), q + Vector2(9, -7)]), Kit.CREAM, 5, true)
+		elif not ok and not Pads.mine(p.dev): c.draw_circle(o + Vector2(38, 30), 17, Kit.INK); Kit.text(c, Kit.big(), o + Vector2(38, 26), "...", 24, Kit.CREAM)
 		elif not ok: Kit.glyph(c, o + Vector2(38, 30 - absf(sin(t * 6.0)) * 6.0), 19, p.dev, "jump")
 		x += sp
 func _clock(c: Control, t: float, d: int) -> void:

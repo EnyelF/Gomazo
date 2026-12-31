@@ -62,7 +62,7 @@ static func add_eyes(par: Node3D, off: Vector3, out: Array[ShaderMaterial], node
 func _outline(c: Color) -> void:
 	var o := StandardMaterial3D.new(); o.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; o.albedo_color = c; o.cull_mode = BaseMaterial3D.CULL_FRONT; o.grow = true; o.grow_amount = 0.028; mat.next_pass = o
 
-func hurt(p: float) -> void: hurt_v = 1.0; pup_v += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * p * 1.2; squash = 0.2
+func hurt(p: float) -> void: Red.duele(f, p); hurt_v = 1.0; pup_v += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * p * 1.2; squash = 0.2
 
 func _xf(n: String) -> Transform3D: return f.b[n].get_global_transform_interpolated()
 
@@ -129,7 +129,7 @@ func _status(dt: float) -> void:
 	if f.fury_t > 0.0:
 		gc = Color("#ff3b10"); ga = 0.55 + sin(Time.get_ticks_msec() * 0.02) * 0.25; smoke_t -= dt
 		if f.fury_t < 1.5: ga *= 0.5 + 0.5 * signf(sin(f.fury_t * 25.0))
-		if smoke_t < 0.0: smoke_t = 0.09; Fx.puff(f.head_pos() + Vector3(0, 0.25, 0), 1, Color("#ff9b3d"))
+		if smoke_t < 0.0 and not f is FighterRed: smoke_t = 0.09; Fx.puff(f.head_pos() + Vector3(0, 0.25, 0), 1, Color("#ff9b3d"))
 	elif f.rubber_t > 0.0: gc = Color("#ff66d9"); ga = 0.22
 	elif f.inv_t > 0.0: gc = Color.WHITE; ga = 0.3
 	elif rdy or f.sup_t >= 0.0: gc = Color("#ffc81a"); ga = 0.28 + 0.16 * sin(Time.get_ticks_msec() * 0.012) + (0.5 if f.sup_t >= 0.0 else 0.0)

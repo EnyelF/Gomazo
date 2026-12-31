@@ -28,11 +28,13 @@ func play(n: String, _at = null, var_pitch := 0.0, db := 0.0, pitch := 1.0) -> v
 	if s == null: return
 	var now := Time.get_ticks_msec()
 	if now - last.get(n, -100) < 35: return
+	if Red.emite and not n.begins_with("ui_"): Red.ev(["son", n, var_pitch, db, pitch])
 	last[n] = now; i = (i + 1) % pool.size(); var p := pool[i]; p.stream = s; p.pitch_scale = maxf(0.1, pitch + randf_range(-var_pitch, var_pitch)); p.volume_db = db; p.play()
 
 func voice(f, kind: String) -> void: play("v_%s%d" % [kind, randi() % 2], null, 0.05, -5, Game.CHARS[f.pd.chr].pitch)
 
 func song(n: String, pitch := 1.0) -> void:
+	if Red.emite: Red.ev(["mus", n, pitch])
 	music.pitch_scale = pitch
 	if cur == n and music.playing: return
 	cur = n; var p := "res://audio/%s.ogg" % n

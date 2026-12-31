@@ -5,6 +5,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); Pads.action.connect(_act); mouse_filter = Control.MOUSE_FILTER_STOP; opened()
 func opened() -> void: pass
 func act(_dev: int, _a: String) -> void: pass
+## ¿También la manejan quienes juegan desde otra PC?
+func lejos() -> bool: return false
 ## Botón de retroceder: lo tienen todas las pantallas menos la portada. Responde a B / círculo, al botón SELECT, a ESC y al mouse.
 func can_back() -> bool: return true
 func back() -> void: act(Pads.last, "head")
@@ -12,7 +14,7 @@ func click(_id) -> void: pass
 func hover(_id) -> void: pass
 func paint() -> void: pass
 func _act(d: int, a: String) -> void:
-	if not visible or main.busy or main.focus() != self: return
+	if not visible or main.busy or main.focus() != self or d >= Pads.LEJOS and not lejos(): return
 	if can_back() and (a == "select" or a == "start" and d < 0): back()
 	else: act(d, a)
 func _process(dt: float) -> void: t += dt / maxf(Engine.time_scale, .01); queue_redraw(); step(dt)

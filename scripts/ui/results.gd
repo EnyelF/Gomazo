@@ -17,12 +17,16 @@ func _awards() -> void:
 	aw = aw.slice(0, 4)
 func act(_d: int, a: String) -> void:
 	if t < 1.2: return
+	if Red.invitado():   # la revancha la decide quien creó la sala
+		if a in ["head", "start"]: main.open(main.make("pause"))
+		return
 	match a:
 		"left", "up": sel = posmod(sel - 1, 3); snd()
 		"right", "down": sel = posmod(sel + 1, 3); snd()
 		"jump", "start": click(sel)
 		"head": snd("ui_back"); main.after("lobby")
 func hover(i) -> void: sel = i
+func can_back() -> bool: return not Red.invitado()
 func click(i) -> void: snd("ui_ok"); main.after(OPT[i][0])
 func paint() -> void:
 	var wc: Color = champ.color(); Kit.stripes(self, size, wc.lerp(Kit.INK, .45), wc.lerp(Kit.INK, .38), t); var c := Vector2(560, 470)
@@ -36,6 +40,7 @@ func paint() -> void:
 	for i in aw.size():
 		var a = aw[i]; var k2 := Kit.ease_out(t * 1.8 - .8 - i * .25); if k2 <= 0: continue
 		var r := Rect2(960 + (1 - k2) * 900, y0 + i * 82, 880, 72); Kit.rrect(self, r, Kit.CREAM, 18, 4, Kit.INK, 6); draw_texture_rect(Portraits.tex[a[0].chr], Rect2(r.position + Vector2(2, -10), Vector2(84, 84)), false); Kit.text(self, Kit.big(), r.position + Vector2(94, 24), a[1], 25, Kit.RED, 0, Kit.INK, -1); Kit.text(self, Kit.ui(), r.position + Vector2(94, 52), a[0].name + " " + a[2], 27, Kit.INK, 0, Kit.INK, -1)
-	for i in 3: var on := sel == i; var r2 := Rect2(180 + i * 540, 944, 480, 88); Kit.wrapper(self, r2, [Kit.RED, Kit.PURP, Kit.SKY][i] if on else [Kit.RED, Kit.PURP, Kit.SKY][i].darkened(.35), 13); Kit.text(self, Kit.big(), r2.get_center(), OPT[i][1], 33 if on else 30, Kit.CREAM, 11); hot.append([r2, i])
+	if Red.invitado(): Kit.text(self, Kit.big(), Vector2(960, 990), "ESPERANDO A QUIEN CREÓ LA SALA...", 38, Color(Kit.CREAM, .75 + .25 * sin(t * 4)), 12)
+	else: for i in 3: var on := sel == i; var r2 := Rect2(180 + i * 540, 944, 480, 88); Kit.wrapper(self, r2, [Kit.RED, Kit.PURP, Kit.SKY][i] if on else [Kit.RED, Kit.PURP, Kit.SKY][i].darkened(.35), 13); Kit.text(self, Kit.big(), r2.get_center(), OPT[i][1], 33 if on else 30, Kit.CREAM, 11); hot.append([r2, i])
 	for i in 60: var s := float(i * 7919 % 1000) / 1000.0; var x2 := s * 1920 + sin(t * 2 + i) * 40; var y2 := fmod(t * (130 + s * 170) + i * 97, 1180.0) - 60; draw_set_transform(Vector2(x2, y2), t * 3 + i, Vector2(1, absf(sin(t * 4 + i)))); draw_rect(Rect2(-9, -6, 18, 12), [Kit.RED, Kit.YEL, Kit.MINT, Kit.SKY, Kit.PINK][i % 5])
 	draw_set_transform(Vector2.ZERO)

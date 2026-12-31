@@ -19,7 +19,7 @@ for f in glob.glob('scripts/**/*.gd', recursive=True):
     if f.endswith(('textos_en.gd', 'idioma.gd')): continue
     for s, donde in textos(f).items(): usados.setdefault(s, donde)
 # textos que son iguales en los dos idiomas o que no se muestran
-IGUAL = set('XBOX PLAYSTATION BOT BOTS VS ENTER ESC NO WASD ABXY ESPAÑOL ENGLISH ESPACIO BORRAR SUPR DEL BACKSPACE DELETE ESCAPE SPACE RT R2 PINBALL HOCKEY DINO NINJA ROBOT TURBO TACO AURA AEIOUÁÉÍÓÚ QWERTYUIOP ASDFGHJKLÑ Windows Musica Efectos Master'.split()) | {'W A S D', 'IDIOMA / LANGUAGE', 'SUSHI EXPRESS', '¡GOMAZO!', 'wireless controller', 'cuerpo inválido, se recoloca'}
+IGUAL = set('XBOX PLAYSTATION BOT BOTS VS ENTER ESC NO WASD ABXY ESPAÑOL ENGLISH ESPACIO BORRAR SUPR DEL BACKSPACE DELETE ESCAPE SPACE RT R2 PINBALL HOCKEY DINO NINJA ROBOT TURBO TACO AURA AEIOUÁÉÍÓÚ QWERTYUIOP ASDFGHJKLÑ Windows Musica Efectos Master'.split()) | {'W A S D', 'IDIOMA / LANGUAGE', 'SUSHI EXPRESS', '¡GOMAZO!', 'wireless controller', 'cuerpo inválido, se recoloca', 'GOMAZO!', 'GOMAZO', 'UDP', 'ABCDEFGHJK', 'MNPQRSTVWX', 'Environment', 'Doll', 'Fighter', 'Ghost', 'Gradient', 'Curve'}
 def parece(s):
     if s in IGUAL or re.search(r'res://|user://|^#[0-9a-fA-F]{6}|[_/=<>{}]|\.(gd|png|res)', s): return False
     if re.search(r'[áéíóúñÁÉÍÓÚÑ¡¿°]', s): return True

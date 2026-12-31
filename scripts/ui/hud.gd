@@ -3,12 +3,13 @@ class_name Hud extends CanvasLayer
 var m; var c: Control; var t := 0.0; var feed_l: Array = []; var al := ""; var al_t := 0.0; var ban := ""; var ban2 := ""; var ban_c := Kit.YEL; var ban_t := -1.0; var tags := {}; var wipe_t := -1.0; var wipe_cb: Callable; var wiped := false; var go_t := 0.0
 func _ready() -> void: layer = 5; c = Control.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c); c.draw.connect(_draw_all); visible = not m.demo
 var gl := {}; var gl_t := 0.0; var tip_t := {}
-func round_start() -> void: ban = Game.MODES[m.mode].name; ban2 = Game.MODES[m.mode].short; gl_t = 0.0; ban_c = Kit.YEL; ban_t = 0.0; feed_l.clear(); al_t = 0; tags.clear()
-func go() -> void: ban_t = -1; go_t = 1.0; Sfx.play("go")
-func alert(tx: String) -> void: al = tx; al_t = 1.8; Sfx.play("alert", null, 0, -6)
-func goal(team: int, tx: String, who: String) -> void: gl = {"team": team, "tx": tx, "who": who}; gl_t = 2.4
+func round_start() -> void:
+	Red.hud("round_start", []); ban = Game.MODES[m.mode].name; ban2 = Game.MODES[m.mode].short; gl_t = 0.0; ban_c = Kit.YEL; ban_t = 0.0; feed_l.clear(); al_t = 0; tags.clear()
+func go() -> void: Red.hud("go", []); ban_t = -1; go_t = 1.0; Sfx.play("go")
+func alert(tx: String) -> void: Red.hud("alert", [tx]); al = tx; al_t = 1.8; Sfx.play("alert", null, 0, -6)
+func goal(team: int, tx: String, who: String) -> void: Red.hud("goal", [team, tx, who]); gl = {"team": team, "tx": tx, "who": who}; gl_t = 2.4
 func round_end(w) -> void:
-	ban_t = 0.0; ban_c = w.color() if w else Kit.CREAM
+	Red.hud("round_end", [w]); ban_t = 0.0; ban_c = w.color() if w else Kit.CREAM
 	if w == null: ban = "¡EMPATE!"; ban2 = "Nadie quedó en pie"
 	elif w.team >= 0: ban = Idioma.t("¡GANA EL EQUIPO %s!") % Idioma.t(Game.TEAMS[w.team].name); ban2 = _left(w)
 	else: ban = Idioma.t("¡GANA %s!") % w.name; ban2 = _left(w)
@@ -17,9 +18,9 @@ func _left(w) -> String:
 	if m.party and w.team >= 0: return "Una ronda más para cada uno del equipo"
 	var n: int = Game.cfg.rounds - w.score; return "¡Y se lleva el combate!" if n <= 0 else ("Le falta 1 ronda" if n == 1 else Idioma.t("Le faltan %d rondas") % n)
 func feed(f, k, why: String) -> void:
-	var v := {"ballena": "terminó en la ballena", "caida": "cayó solo", "quemado": "quedó fuera", "chocolate": "se bañó en chocolate"}; feed_l.append({"a": k.pd if k else null, "b": f.pd, "w": Idioma.t(v.get(why, why)), "t": 4.0}); if feed_l.size() > 5: feed_l.pop_front()
-	if al_t <= .2 or not m._respawning(): alert(m.arena.fall_word if why != "ballena" else "¡ÑAM!")
-func wipe(cb: Callable) -> void: wipe_t = 0.0; wipe_cb = cb; wiped = false
+	Red.hud("feed", [f, k, why]); var v := {"ballena": "terminó en la ballena", "caida": "cayó solo", "quemado": "quedó fuera", "chocolate": "se bañó en chocolate"}; feed_l.append({"a": k.pd if k else null, "b": f.pd, "w": Idioma.t(v.get(why, why)), "t": 4.0}); if feed_l.size() > 5: feed_l.pop_front()
+	if not m is MatchRed and (al_t <= .2 or not m._respawning()): alert(m.arena.fall_word if why != "ballena" else "¡ÑAM!")
+func wipe(cb: Callable) -> void: Red.hud("wipe", []); wipe_t = 0.0; wipe_cb = cb; wiped = false
 func _process(dt: float) -> void:
 	var r := dt / maxf(Engine.time_scale, .01); r = minf(r, .05); t += r; al_t -= r; go_t -= r; gl_t -= r; if ban_t >= 0: ban_t += r
 	for f in feed_l: f.t -= r
@@ -105,12 +106,12 @@ func _tags() -> void:
 		if tg != "": var tp2 := p + Vector2(e.w * .5 + 24, 0); c.draw_circle(tp2, 20, Kit.INK); c.draw_circle(tp2, 16, Kit.YEL); Kit.text(c, Kit.big(), tp2, tg, 20, Kit.INK)
 		_combo(f, p); _hint(f, p)
 		if f.weapon != "" and f.ammo > 0: for i in f.ammo: c.draw_circle(p + Vector2((i - (f.ammo - 1) * .5) * 15, -24), 6.5, Kit.INK); c.draw_circle(p + Vector2((i - (f.ammo - 1) * .5) * 15, -24), 4.5, Weapons.DB[f.weapon].col)
-		if not f.pd.bot and f.pd.dev > -9 and f.box is Weapons.Ice: Kit.glyph(c, p + Vector2(0, -40 - absf(sin(t * 16)) * 9), 20, f.pd.dev, "jump"); Kit.text(c, Kit.ui(), p + Vector2(0, -82), "¡RÁPIDO!", 24, Kit.YEL, 8)
+		if not f.pd.bot and Pads.mine(f.pd.dev) and f.box is Weapons.Ice: Kit.glyph(c, p + Vector2(0, -40 - absf(sin(t * 16)) * 9), 20, f.pd.dev, "jump"); Kit.text(c, Kit.ui(), p + Vector2(0, -82), "¡RÁPIDO!", 24, Kit.YEL, 8)
 
 ## Barra de "te están sujetando" y combinación para despertar o soltarse, arriba del personaje.
 func _combo(f, p: Vector2) -> void:
 	if m.state != "pelea": return
-	var me: bool = not f.pd.bot and f.pd.dev > -9
+	var me: bool = not f.pd.bot and Pads.mine(f.pd.dev)
 	if f.held_by != null and is_instance_valid(f.held_by) and not f.ko:
 		var u: float = clampf(f.held_by.hold_t, 0.0, 1.0); var b := Rect2(p.x - 60, p.y - 46, 120, 16); Kit.rrect(c, b.grow(4), Kit.INK, 12); Kit.rrect(c, Rect2(b.position, Vector2(maxf(16, 120 * u), 16)), Kit.YEL if u < .6 else Kit.RED, 8)
 		if me: Kit.glyph(c, p + Vector2(-Kit.width(Kit.big(), "¡APORREA!", 25) * .5 + 4 - Kit.glyph_w(20, f.pd.dev, "jump") * .5, -80 - absf(sin(t * 16)) * 8), 20, f.pd.dev, "jump"); Kit.text(c, Kit.big(), p + Vector2(14, -80), "¡APORREA!", 25, Kit.YEL, 10)
@@ -141,7 +142,15 @@ func _goal_pill() -> void:
 
 ## Cartelito de agarre: el botón aparece solo cuando hay algo al alcance; el texto, las primeras veces.
 func _hint(f, p: Vector2) -> void:
-	if f.pd.bot or f.pd.dev <= -9 or m.state != "pelea" or f.is_limp() or f.box != null or f.carried_by != null or f.held_by != null: return
+	if f.pd.bot or not Pads.mine(f.pd.dev) or m.state != "pelea": return
+	var hn: Array = f.pista if f is FighterRed else hint_of(f); if hn.is_empty(): tip_t[f.pd] = ""; return
+	var a: String = hn[0]; var tx: String = hn[1]; var id: String = hn[2]
+	if tip_t.get(f.pd, "") != id: tip_t[f.pd] = id; f.pd.tips[id] = f.pd.tips.get(id, 0) + 1
+	var y := p.y - (62 if f.weapon == "" else 78) - absf(sin(t * 5)) * 5; var say: bool = f.pd.tips.get(id, 0) <= 4; var w := Kit.width(Kit.big(), tx, 24) if say else 0.0
+	Kit.glyph(c, Vector2(p.x - (w * .5 + 8 if say else 0.0), y), 22, f.pd.dev, a); if say: Kit.text(c, Kit.big(), Vector2(p.x + 20 - w * .5 + 4, y), tx, 24, Kit.CREAM, 10, Kit.INK, -1)
+## [botón, texto, clave] de lo que se puede hacer ahora, o vacío.
+func hint_of(f) -> Array:
+	if f.is_limp() or f.box != null or f.carried_by != null or f.held_by != null: return []
 	var a := ""; var tx := ""; var id := ""
 	if f.hold_f != null: a = "grab"; tx = "¡SUJETA!"; id = "h"
 	elif f.carry is Fighter or f.carry is Prop: a = "punch"; tx = "LANZAR" if not f.carry is Ball else ("TIRAR AL ARO" if m.mode == "basquet" else "LANZAR"); id = "t"
@@ -151,10 +160,7 @@ func _hint(f, p: Vector2) -> void:
 	elif f.wall_hint and f.grounded and f.pd.tips.get("w", 0) <= 3 and f.near_t == null: a = "grab"; tx = "TREPAR"; id = "w"
 	elif f.weapon == "" and f.hold_f == null:
 		var g = f.grab_target(1.35); if g and not g is Fighter or g is Fighter and g.is_limp(): a = "grab"; tx = "AGARRAR"; id = "g"
-	if a == "": tip_t[f.pd] = ""; return
-	if tip_t.get(f.pd, "") != id: tip_t[f.pd] = id; f.pd.tips[id] = f.pd.tips.get(id, 0) + 1
-	var y := p.y - (62 if f.weapon == "" else 78) - absf(sin(t * 5)) * 5; var say: bool = f.pd.tips.get(id, 0) <= 4; var w := Kit.width(Kit.big(), tx, 24) if say else 0.0
-	Kit.glyph(c, Vector2(p.x - (w * .5 + 8 if say else 0.0), y), 22, f.pd.dev, a); if say: Kit.text(c, Kit.big(), Vector2(p.x + 20 - w * .5 + 4, y), tx, 24, Kit.CREAM, 10, Kit.INK, -1)
+	return [] if a == "" else [a, tx, id]
 ## Reloj y, si hay equipos, los tantos de cada uno.
 func _board() -> void:
 	var s: Modo = m.modo; var cx := 960.0; var sc: Array = s.side_score()

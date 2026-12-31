@@ -1,13 +1,16 @@
 extends Node
 ## Entrada para hasta 8 jugadores: controles (Xbox, PlayStation, genéricos USB/Bluetooth) y 2 personas en el teclado.
-## Cada dispositivo se identifica con un número: 0..15 = control, -1 = teclado izquierdo, -2 = teclado derecho.
+## Cada dispositivo se identifica con un número: 0..15 = control, -1 = teclado izquierdo, -2 = teclado derecho,
+## 200 en adelante = control de alguien que juega desde otra PC.
 
 signal action(dev: int, act: String)      # pulsación nueva (incluye left/right/up/down con repetición)
 signal raw(dev: int, ev: InputEvent)      # evento crudo, para el asistente de configuración
 signal pads_changed()
+signal pulso(dev: int, act: String)       # pulsación nueva, sin las repeticiones: es lo que viaja a la sala
 
 const ACTS := ["jump", "punch", "head", "grab", "drop", "start", "select"]
 const ACT_NAMES := {"jump": "SALTAR", "punch": "GOLPEAR / USAR ARMA", "head": "CABEZAZO / PATADA", "grab": "AGARRAR", "drop": "SOLTAR ARMA", "start": "PAUSA"}
+const TODAS := ["jump", "punch", "head", "grab", "drop", "start", "select", "left", "right", "up", "down"]
 const DEF := {"jump": [["b", 0]], "head": [["b", 1]], "punch": [["b", 2]], "drop": [["b", 3]], "select": [["b", 4]], "start": [["b", 6]],
 	"grab": [["b", 9], ["b", 10], ["a", 4, 1], ["a", 5, 1]], "left": [["a", 0, -1], ["b", 13]], "right": [["a", 0, 1], ["b", 14]], "up": [["a", 1, -1], ["b", 11]], "down": [["a", 1, 1], ["b", 12]]}
 const KEYS := {
@@ -46,16 +49,25 @@ func get_ctrl(dev: int) -> Ctrl:
 var fake = null   # solo para pruebas: {número: guid}
 func connected() -> Array: return Input.get_connected_joypads() if fake == null else fake.keys()
 
-func guid(dev: int) -> String: return fake.get(dev, "") if fake != null else Input.get_joy_guid(dev) if Input.get_connected_joypads().has(dev) else ""
+var far := {}             # controles a distancia: número -> {kind, kb, map, nick}
+const LEJOS := 200
+## ¿Es de esta PC? (los bots no son de nadie)
+func mine(dev: int) -> bool: return dev > -9 and dev < LEJOS
+func alive(dev: int) -> bool: return dev < 0 or (far.has(dev) if dev >= LEJOS else connected().has(dev))
+## Teclado que usa ese dispositivo (-1 o -2), esté acá o en otra casa.
+func kb(dev: int) -> int: return far[dev].kb if far.has(dev) else dev
 
-func map_of(dev: int) -> Dictionary: return custom.get(guid(dev), DEF)
+func guid(dev: int) -> String: return "" if dev >= LEJOS else fake.get(dev, "") if fake != null else Input.get_joy_guid(dev) if Input.get_connected_joypads().has(dev) else ""
+
+func map_of(dev: int) -> Dictionary: return far[dev].map if far.has(dev) and not far[dev].map.is_empty() else custom.get(guid(dev), DEF)
 
 ## Un control sin mapa conocido puede tener los botones cruzados: conviene configurarlo.
-func needs_setup(dev: int) -> bool: return dev >= 0 and not custom.has(guid(dev)) and not Input.is_joy_known(dev)
+func needs_setup(dev: int) -> bool: return dev >= 0 and dev < LEJOS and not custom.has(guid(dev)) and not Input.is_joy_known(dev)
 
 ## "xbox", "ps", "gen" o "key": define qué dibujo de botón se muestra.
 func kind(dev: int) -> String:
 	if dev < 0: return "key"
+	if dev >= LEJOS: return far[dev].kind if far.has(dev) else "xbox"
 	if dev >= 100: return ["xbox", "ps"][dev - 100]      # muestra para la pantalla de ayuda
 	if custom.has(guid(dev)): return "gen"
 	var n := Input.get_joy_name(dev).to_lower()
@@ -74,7 +86,8 @@ func _put(dev: int, a: String, on: bool) -> void:
 	if _dig[dev].get(a, false) == on: return
 	_dig[dev][a] = on; var c := get_ctrl(dev); c.held[a] = on
 	if on:
-		c.just[a] = true; c.mash += 1; last = dev; action.emit(dev, a)
+		c.just[a] = true; c.mash += 1; if dev < LEJOS: last = dev
+		pulso.emit(dev, a); action.emit(dev, a)
 		if a in ["left", "right", "up", "down"]: _rep[dev] = [a, 0.38]
 	elif _rep.has(dev) and _rep[dev][0] == a: _rep.erase(dev)
 
@@ -124,6 +137,15 @@ func _process(dt: float) -> void:
 		_rep[d][1] -= rdt
 		if _rep[d][1] <= 0.0: _rep[d][1] = 0.11; action.emit(d, _rep[d][0])
 
+## Control a distancia: qué está apretado y cuántas veces se apretó cada botón desde el último aviso.
+func remoto(dev: int, mv: Vector2, held: int, veces: Array) -> void:
+	for i in TODAS.size():
+		var a: String = TODAS[i]
+		for k in veces[i]: _put(dev, a, false); _put(dev, a, true)
+		_put(dev, a, held >> i & 1 == 1)
+	get_ctrl(dev).move = mv
+func soltar_remoto(dev: int) -> void: reset(dev); ctrl.erase(dev); far.erase(dev)
+
 ## Olvida lo que estaba presionado (al cambiar el mapa de un control).
 func reset(dev: int) -> void:
 	_dig.erase(dev); _ax.erase(dev); _rep.erase(dev)
@@ -139,4 +161,5 @@ func flush() -> void:
 
 func rumble_all(weak: float, strong: float, t: float) -> void: for p in Game.players: if not p.bot: rumble(p.dev, weak, strong, t)
 func rumble(dev: int, weak: float, strong: float, t: float) -> void:
+	if dev >= LEJOS: Red.vibra(dev, weak, strong, t); return
 	if dev >= 0 and Game.opt.rumble: Input.start_joy_vibration(dev, weak, strong, t)

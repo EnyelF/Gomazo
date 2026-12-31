@@ -1,5 +1,5 @@
 wait .5
-b 0 12
+b 0 12 2
 b 0 0
 wait 1.6
 shot
@@ -11,7 +11,7 @@ shot
 mouse 180 82
 wait 1.6
 print RATON_en_controles
-b 0 12 2
+b 0 12 3
 b 0 0
 wait 1.6
 shot

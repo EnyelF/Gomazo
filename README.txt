@@ -1,4 +1,4 @@
-¡GOMAZO! 1.3.1  -  gummy brawler for 2 to 8 players on the same PC
+¡GOMAZO! 1.4  -  gummy brawler for 2 to 8 players, on one PC or online
 ==================================================================
 
 HOW TO PLAY
@@ -96,6 +96,30 @@ SURPRISE ROULETTE
 Before a round, a crazy rule may come up for everyone: moon gravity, turbo, big
 heads, double punch, spring feet, soapy floor, lights out and more. It works in
 every minigame. In the rules you can choose SOMETIMES, EVERY ROUND or NO.
+
+PLAYING ONLINE (beta)
+Everyone at home on their own screen, up to 8 players. One or more people can play
+on each PC. Everybody needs the same version of the game.
+1. One person chooses PLAY ONLINE > CREATE A ROOM and sends the code to the rest.
+   Best if it's whoever has the best PC and connection, because the match runs
+   there. If they close the game, the room closes.
+2. The others choose PLAY ONLINE > JOIN WITH A CODE.
+3. Whoever created the room sets the rules; then everyone picks a character.
+- If Windows asks about the firewall the first time, choose ALLOW.
+- SOMEONE CAN'T GET IN: after a few seconds they'll see a code on their screen.
+  Whoever created the room chooses HELP SOMEONE JOIN and enters it. If that doesn't
+  work either, try having another person create the room: some connections (mobile
+  ones above all) don't let anyone in from outside.
+- DELAY: people who join see at the top left how long it takes for their button
+  presses to show. Green is barely noticeable, yellow is noticeable and red is a
+  lot; the game warns you if it gets slow. A cable instead of wifi and pausing
+  downloads both help. Dodgeball and Wall incoming! suffer the most.
+- If someone's internet drops, a bot fills in and they get their character back
+  when they return.
+- PRIVACY: the PCs connect directly to each other, and the code contains the
+  internet address of whoever created the room. Share it only with friends and
+  don't show it on stream. To find out that address, the game asks a public Google
+  service and a Cloudflare one; nothing else is sent to them.
 
 CONNECTING CONTROLLERS
 - USB: plug in and play, even with the game already open.

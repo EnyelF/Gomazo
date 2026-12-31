@@ -12,7 +12,7 @@ eval G.opt.lang
 mouse 1700 975
 wait 1.6
 eval G.opt.lang
-b 0 12 2
+b 0 12 3
 b 0 0
 wait 1.6
 shot opciones

@@ -16,8 +16,10 @@ class Slot:
 	var pop := 0.0
 	var press := 0.0
 	var first := true
+func lejos() -> bool: return true
 func opened() -> void:
 	for i in 8: var s := Slot.new(); s.team = i % maxi(1, Game.teams()); P.append(s)
+	if Red.invitado(): return
 	for p in main.roster:   # volver con los mismos jugadores
 		var s: Slot = P[p.slot]; if p.bot: continue
 		s.dev = p.dev; s.chr = p.chr; s.nick = Idioma.nombre(p.name, p.chr); s.st = READY; s.team = p.team if p.team >= 0 and p.team < Game.teams() else s.team; _doll(s)
@@ -54,11 +56,19 @@ func slot_of(d: int) -> Slot:
 ## Retrocede un paso: si el jugador ya se unió, deshace lo último que eligió; si no, sale a las reglas.
 func back() -> void:
 	var s := slot_of(Pads.last) if Pads.last >= -2 else null
+	if Red.invitado():
+		if s == null: main.open(main.make("pause"))
+		else: Red.toca(Pads.last, "head")
+		return
 	if s == null: snd("ui_back"); main.go("setup")
 	elif s.st == NAME: s.st = CHAR; s.pop = 1; go_t = -1; snd("ui_back")
 	else: act(Pads.last, "head")
 func act(d: int, a: String) -> void:
 	var s := slot_of(d)
+	if Red.invitado():   # los botones ya viajaron a la otra PC; acá solo se puede salir
+		if s == null and a == "head": main.open(main.make("pause"))
+		return
+	if s == null and a == "head" and d >= Pads.LEJOS: return
 	if s == null:
 		if a in ["jump", "start"]: _join(d)
 		elif a == "head": snd("ui_back"); main.go("setup")
@@ -67,7 +77,7 @@ func act(d: int, a: String) -> void:
 	match s.st:
 		CHAR:
 			if a in ["left", "right"]: s.chr = _free_chr(1 if a == "right" else -1, s.chr, s); _doll(s); snd(); Sfx.play("v_jump0", null, 0, -6, Game.CHARS[s.chr].pitch); _bots()
-			elif a in ["jump", "start"]: s.st = NAME; s.cx = 0 if d >= 0 else 2; s.cy = 0 if d >= 0 else 4; s.pop = 1; s.nick = Idioma.nombre(Game.names.get(_key(d), _def(s)), s.chr); s.first = true; snd("ui_ok")
+			elif a in ["jump", "start"]: s.st = NAME; s.cx = 0 if Pads.kb(d) >= 0 else 2; s.cy = 0 if Pads.kb(d) >= 0 else 4; s.pop = 1; s.nick = Idioma.nombre(_antes(d, _def(s)), s.chr); s.first = true; snd("ui_ok")
 			elif a == "head": s.st = EMPTY; _doll(s); s.dev = -99; snd("ui_back"); _bots()
 		NAME: _type(s, d, a)
 		READY:
@@ -76,6 +86,9 @@ func act(d: int, a: String) -> void:
 			elif a == "drop":   # sumar bots sin salir de esta pantalla
 				var hum := P.filter(func(o): return o.st in [CHAR, NAME, READY]).size(); Game.cfg.bots = (mini(Game.cfg.bots, 8 - hum) + 1) % (9 - hum); snd("pop"); _bots()
 			elif a == "start" or a == "jump": _start()
+func _antes(d: int, def: String) -> String:   # el último nombre que usó ese control
+	if Pads.far.has(d): return Pads.far[d].nick if Pads.far[d].nick != "" else def
+	return Game.names.get(_key(d), def)
 func _key(d: int) -> String: return "kb%d" % d if d < 0 else "%s_%d" % [Pads.guid(d), d]
 func _join(d: int) -> void:
 	for s in P:
@@ -111,7 +124,8 @@ func _def(s: Slot) -> String: return Idioma.t(Game.CHARS[s.chr].name)
 func _del(s: Slot) -> void: s.first = false; s.nick = s.nick.left(-1); snd("ui_back")
 func _ok(s: Slot, d: int) -> void:
 	s.nick = s.nick.strip_edges(); if s.nick == "": s.nick = _def(s)
-	if s.nick == _def(s): Game.names.erase(_key(d))   # el nombre de fábrica no se guarda: cambia con el personaje y con el idioma
+	if d >= Pads.LEJOS: Pads.far[d].nick = s.nick
+	elif s.nick == _def(s): Game.names.erase(_key(d))   # el nombre de fábrica no se guarda: cambia con el personaje y con el idioma
 	else: Game.names[_key(d)] = s.nick
 	s.st = READY; s.pop = 1; if s.view: s.view.get_node("doll").hop()
 	snd("ready"); Sfx.play("v_rage0", null, 0, -4, Game.CHARS[s.chr].pitch)
@@ -129,10 +143,23 @@ func _start() -> void:
 		var s: Slot = P[i]; if s.st == EMPTY: continue
 		var p := Game.PlayerData.new(); p.slot = i; p.dev = s.dev; p.bot = s.st == BOT; p.chr = s.chr; p.name = s.nick; p.team = s.team if Game.teams() > 0 else -1; p.ctrl = Pads.Ctrl.new() if p.bot else Pads.get_ctrl(s.dev); p.guid = Pads.guid(s.dev) if s.dev >= 0 else ""; p.reset_stats(); main.roster.append(p)
 	Game.save_cfg(); snd("ready"); main.go("match")
+## Lo que ven los invitados de esta pantalla.
+func foto() -> Dictionary: return {"cfg": Game.cfg.duplicate(), "msg": msg if msg_t > 0.0 else "", "p": P.map(func(s): return [s.st, s.dev, s.chr, s.nick, s.cx, s.cy, s.team, s.first])}
+func poner(q: Dictionary) -> void:
+	Game.cfg = q.cfg; if q.msg != "": msg = q.msg; msg_t = 2.5
+	for i in 8:
+		var s: Slot = P[i]; var v: Array = q.p[i]; var st0 := s.st; var c0 := s.chr; var k0 := [s.cx, s.cy, s.nick]; s.st = v[0]; s.dev = Red.a_mio(v[1]); s.chr = v[2]; s.nick = Red.traduce(v[3]); s.cx = v[4]; s.cy = v[5]; s.team = v[6]; s.first = v[7]
+		if k0 != [s.cx, s.cy, s.nick]: s.press = 1.0
+		if st0 != s.st: s.pop = 1.0
+		if c0 != s.chr or (st0 == EMPTY) != (s.st == EMPTY): _doll(s)
+		if st0 != READY and s.st == READY:
+			if s.view: s.view.get_node("doll").hop()
+			if Pads.mine(s.dev) and s.nick != _def(s): Game.names[_key(s.dev)] = s.nick
 func step(dt: float) -> void:
 	msg_t -= dt
 	for s in P: s.pop = maxf(0, s.pop - dt * 4); s.press = maxf(0, s.press - dt * 6)
-	for s in P: if s.dev >= 0 and s.st in [CHAR, NAME, READY] and not Pads.connected().has(s.dev) and not Game.test: s.st = EMPTY; s.dev = -99; _doll(s); _bots()
+	if Red.invitado(): return
+	for s in P: if s.dev >= 0 and s.st in [CHAR, NAME, READY] and not Pads.alive(s.dev) and (not Game.test or s.dev >= Pads.LEJOS): s.st = EMPTY; s.dev = -99; _doll(s); _bots()
 func paint() -> void:
 	Kit.stripes(self, size, Color("#1f5fa8"), Color("#2569b5"), t); title("¿QUIÉN JUEGA?" if Game.sport() else "¿QUIÉN PELEA?")
 	for i in 8: _panel(i)
@@ -154,12 +181,16 @@ func _panel(i: int) -> void:
 		CHAR:
 			_place(s, Rect2(c.x - 145, r.position.y + 4, 290, 290)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 96), Game.CHARS[s.chr].name, 42, Kit.CREAM, 12)
 			for sd in [-1, 1]: var ax: float = c.x + sd * (150 + sin(t * 6) * 6); var ay := c.y - 40; draw_colored_polygon(PackedVector2Array([Vector2(ax + sd * 34, ay), Vector2(ax - sd * 6, ay - 32), Vector2(ax - sd * 6, ay + 32)]), Kit.CREAM)
-			Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["jump", "Elegir"], ["head", "Salir"]], 17)
+			if Pads.mine(s.dev): Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["jump", "Elegir"], ["head", "Salir"]], 17)
+			else: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "Eligiendo desde otra PC...", 28, Kit.CREAM, 8)
+		NAME when not Pads.mine(s.dev):   # alguien de otra PC está escribiendo: no hace falta ver su teclado
+			_place(s, Rect2(c.x - 132, r.position.y + 30, 264, 264)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick if s.nick != "" else "...", Kit.fit(Kit.big(), s.nick if s.nick != "" else "...", 40, 370, true), Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "Escribiendo su nombre...", 28, Kit.CREAM, 8)
 		NAME: _keyboard(s, r)
 		READY:
 			_place(s, Rect2(c.x - 132, r.position.y + 50, 264, 264)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, Kit.fit(Kit.big(), s.nick, 44, 370, true), Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.big(), Vector2(c.x, r.position.y + 36), "¡LISTO!", 34, Kit.YEL, 10)
 			if Game.teams() > 0: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), Idioma.t("‹  EQUIPO %s  ›") % Idioma.t(Game.TEAMS[s.team].name), 30, Kit.CREAM, 8)
-			else: Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["head", "Nombre"], ["drop", "Sumar bot"]], 16)
+			elif Pads.mine(s.dev): Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["head", "Nombre"], ["drop", "Sumar bot"]], 16)
+			else: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "En otra PC", 28, Kit.CREAM, 8)
 func _place(s: Slot, r: Rect2) -> void:
 	if s.pic: s.pic.visible = true; s.pic.position = r.position; s.pic.size = r.size
 	if s.view: s.view.get_node("doll").pose = "cheer" if s.st == READY else ("wave" if s.st == CHAR else "idle")

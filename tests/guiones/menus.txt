@@ -1,6 +1,6 @@
 wait 3
 shot
-b 0 12
+b 0 12 2
 b 0 0
 wait 1.6
 shot
@@ -9,7 +9,7 @@ wait .5
 shot
 b 0 1
 wait 1.6
-b 0 12 2
+b 0 12 3
 b 0 0
 wait 1.6
 shot

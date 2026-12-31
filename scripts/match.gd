@@ -9,7 +9,7 @@ var arena: Arena
 var world: Node3D
 var fighters: Array[Fighter] = []
 var bots: Array[Bot] = []
-var ghosts: Array[Ghost] = []
+var ghosts: Array = []
 var pickups: Array = []
 var weapons: Weapons
 var hud
@@ -190,6 +190,7 @@ func _on_died(f: Fighter, why: String) -> void:
 	if _respawning(): respawns.append([f.pd, 2.2])
 	elif not demo and state == "pelea" and (modo == null or modo.ghosts()): var g := Ghost.new(); g.pd = f.pd; g.m = self; world.add_child(g); g.global_position = Vector3(clampf(p.x, -arena.bounds.x, arena.bounds.x), 5.0, clampf(p.z, -arena.bounds.y, arena.bounds.y)); ghosts.append(g)
 	if not _respawning() and sides_alive().size() == 1 and not demo: slowmo(1.1, 0.25)
+	if Red.emite: Red.ev(["muere", f])
 	fighters.erase(f); Game.later(1.0, f, func(o): o.strip())
 
 ## Columna de luz y corona flotante, para que la zona se vea aunque esté llena de gente.

@@ -1,4 +1,4 @@
-¡GOMAZO! 1.3.1  -  pelea de gomitas para 2 a 8 jugadores en una misma PC
+¡GOMAZO! 1.4  -  pelea de gomitas para 2 a 8 jugadores, en una PC o en línea
 ====================================================================
 
 COMO JUGAR
@@ -98,6 +98,30 @@ Antes de la ronda puede salir una regla loca para todos: gravedad lunar, turbo,
 cabezones, golpes dobles, pies de resorte, piso enjabonado, se corta la luz y
 otras más. Funciona en todos los minijuegos. En las reglas se elige A VECES, EN CADA
 RONDA o NO.
+
+JUGAR EN LÍNEA (beta)
+Cada quien en su casa y con su pantalla, hasta 8 jugadores. En cada PC pueden
+jugar una o varias personas. Todos necesitan la misma versión del juego.
+1. Una persona elige JUGAR EN LÍNEA > CREAR UNA SALA y les pasa el código a los
+   demás. Conviene que sea quien tenga la mejor PC y la mejor conexión, porque la
+   partida corre ahí. Si cierra el juego, se cierra la sala.
+2. Los demás eligen JUGAR EN LÍNEA > ENTRAR CON UN CÓDIGO.
+3. Quien creó la sala elige las reglas; después, cada persona elige su personaje.
+- Si Windows pregunta por el firewall la primera vez, elige PERMITIR.
+- NO PUEDE ENTRAR: a los pocos segundos le aparece un código a quien intenta
+  entrar. Quien creó la sala elige AYUDAR A ALGUIEN A ENTRAR y lo escribe. Si
+  tampoco funciona, prueben que la sala la cree otra persona: algunas conexiones
+  (sobre todo las de celular) no dejan que nadie entre desde afuera.
+- RETRASO: a quienes entran les aparece arriba a la izquierda cuánto tarda en
+  verse lo que aprietan. Verde casi no se nota, amarillo se nota y rojo es mucho;
+  si se pone lento, el juego avisa. Ayuda usar cable en vez de wifi y pausar las
+  descargas. Quemados y ¡Pared a la vista! son los que más lo sienten.
+- Si a alguien se le corta internet, lo reemplaza un bot y recupera su personaje
+  cuando vuelve.
+- PRIVACIDAD: las PC se conectan directo entre sí, y el código lleva la dirección
+  de internet de quien creó la sala. Compártelo solo con amigos y no lo muestres
+  en un directo. Para averiguar esa dirección, el juego consulta un servicio
+  público de Google y otro de Cloudflare; no se les manda nada más.
 
 CONECTAR CONTROLES
 - USB: enchufar y listo, también con el juego abierto.

@@ -111,7 +111,8 @@ func save_cfg() -> void:
 	if test: return
 	var c := ConfigFile.new()
 	for k in opt: c.set_value("opt", k, opt[k])
-	for k in cfg: c.set_value("cfg", k, cfg[k])
+	var mia: Dictionary = cfg if not Red.invitado() else Red.cfg0   # en una sala ajena mandan las reglas de la otra PC: no se guardan
+	for k in mia: c.set_value("cfg", k, mia[k])
 	c.set_value("cfg", "ver", 3); c.set_value("p", "names", names); c.set_value("p", "pads", Pads.custom); c.save(SAVE)
 
 ## Cambia de español a inglés y al revés.
