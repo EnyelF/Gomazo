@@ -42,14 +42,14 @@ func _draw_all() -> void:
 		if m.stage and is_instance_valid(m.stage): m.stage.paint(c)
 		if wipe_t >= 0: draw_wipe(c, wipe_t)
 		return
-	_tags(); if m.modo and m.state == "pelea": m.modo.draw_hud(self)
+	_tags(); _rumbo(); if m.modo and m.state == "pelea": m.modo.draw_hud(self)
 	_score(); _feed(); var tall: bool = m.arena.cam.has("tall")
 	_goal_pill()
 	if m.modo and m.modo.clock >= 0.0: _board()
 	elif m.rate_n > 1.0 and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70) if not tall else Vector2(170, 112 if m.sorp else 70), Idioma.t("TIEMPO x%d") % int(m.rate_n), 34, Color(Kit.YEL, .75 + .25 * sin(t * 6)), 12)
 	elif m.sudden and m.state == "pelea": Kit.text(c, Kit.big(), Vector2(960, 70), "MUERTE SÚBITA", 34, Color(Kit.RED, .7 + .3 * sin(t * 6)), 12)
 	if al_t > 0 and al != "": var k := Kit.back((1.8 - al_t) * 5); Kit.text(c, Kit.big(), Vector2(960, 190 if not tall else 78), al, int(maxf(1, (62 if not tall else 54) * k)), Color(Kit.YEL, minf(1, al_t * 3)), 18, Color(Kit.INK, minf(1, al_t * 3)))
-	if m.state == "intro": var n := ceili(m.intro - m.st); if n > 0 and n <= 3: var u := 1.0 - fmod(m.intro - m.st, 1.0); Kit.text(c, Kit.big(), Vector2(960, 640), str(n), int(210 * (1.35 - .35 * Kit.ease_out(u * 3))), [Kit.RED, Kit.YEL, Kit.MINT][n - 1], 44)
+	if m.state == "intro": var n := ceili(m.intro - m.st); if n > 0 and n <= 3: var u := 1.0 - fmod(m.intro - m.st, 1.0); Kit.text(c, Kit.big(), Vector2(960, 640 if m.mio() == null else 800), str(n), int(210 * (1.35 - .35 * Kit.ease_out(u * 3))), [Kit.RED, Kit.YEL, Kit.MINT][n - 1], 44)
 	if go_t > 0: Kit.text(c, Kit.big(), Vector2(960, 560), Game.MODES[m.mode].go, int(150 * Kit.back((1 - go_t) * 4)) + 1, Color(Kit.RED, minf(1, go_t * 4)), 40, Color(Kit.INK, minf(1, go_t * 4)))
 	if ban_t >= 0: _banner()
 	if m.sorp and is_instance_valid(m.sorp): m.sorp.paint(self)
@@ -92,7 +92,16 @@ func _feed() -> void:
 		Kit.text(c, Kit.ui(), Vector2(x - 10, y), tx, 28, Color(f.b.color().lightened(.3), a), 6, Color(Kit.INK, a), 1, true); c.draw_texture_rect(Portraits.tex[f.b.chr], Rect2(x - wb - 66, y - 28, 54, 54), false, Color(1, 1, 1, a))
 		if f.a: var q := x - wb - 88; c.draw_colored_polygon(PackedVector2Array([Vector2(q + 14, y), Vector2(q - 8, y - 11), Vector2(q - 8, y + 11)]), Color(Kit.RED, a)); Kit.text(c, Kit.ui(), Vector2(q - 18, y), f.a.name, 28, Color(f.a.color().lightened(.3), a), 6, Color(Kit.INK, a), 1, true)
 		y += 60
+## Lo que hay que buscar y quedó fuera de la pantalla: una flecha en el borde.
+func _rumbo() -> void:
+	if m.state != "pelea" or m.mio() == null or not m.mode in ["futbol", "hockey", "basquet", "corona", "carrito", "escalada", "colina", "bomba"]: return
+	var bo := Kit.orilla
+	for w in m.focos():
+		if m.camr.is_position_behind(w): continue
+		var p := Kit.en(m.camr, w); var r := Rect2(70 - bo, 130, 1780 + 2 * bo, 800); if r.has_point(p): continue
+		var q := p.clamp(r.position, r.end); var d := (p - q).normalized(); var k := 1.0 + .1 * sin(t * 9.0); c.draw_circle(q, 34 * k, Kit.INK); c.draw_circle(q, 28 * k, Kit.YEL); var u := d.orthogonal(); c.draw_colored_polygon(PackedVector2Array([q + d * 20, q - d * 10 + u * 17, q - d * 10 - u * 17]), Kit.RED)
 func _tags() -> void:
+	var yo = m.mio()
 	var cam: Camera3D = m.camr; var L: Array = []; var n: int = m.fighters.size(); var fs := (27 if n <= 4 else 23) + (6 if Pads.tactil else 0); var bo := Kit.orilla
 	for f in m.fighters:
 		if not f.alive or f.b.is_empty(): continue
@@ -106,7 +115,11 @@ func _tags() -> void:
 		for k in i: if absf(L[i].p.x - L[k].p.x) < (L[i].w + L[k].w) * .5 and absf(L[i].p.y - L[k].p.y) < fs * 1.25: L[i].p.y = L[k].p.y - fs * 1.25
 	for e in L:
 		var f = e.f; var id: int = f.get_instance_id(); var p: Vector2 = tags.get(id, e.p); p = e.p if p.distance_to(e.p) > 220 else p.lerp(e.p, .45); tags[id] = p; var col: Color = f.pd.color().lightened(.28)
-		Kit.text(c, Kit.big(), p, f.pd.name, fs, col, 12, Kit.INK, 0, true)
+		if f == yo:   # este eres tú
+			var ty := p.y - fs * .5 - (30.0 if f.weapon != "" and f.ammo > 0 else 14.0) - absf(sin(t * 5.0)) * 5.0; var gr := 1.0 if m.state != "intro" else 1.7
+			if f.combo.is_empty(): c.draw_colored_polygon(PackedVector2Array([Vector2(p.x, ty + 3 + 5 * gr), Vector2(p.x - 16 * gr - 5, ty - 13 * gr), Vector2(p.x + 16 * gr + 5, ty - 13 * gr)]), Kit.INK); c.draw_colored_polygon(PackedVector2Array([Vector2(p.x, ty + 3 * gr), Vector2(p.x - 15 * gr, ty - 11 * gr), Vector2(p.x + 15 * gr, ty - 11 * gr)]), Kit.YEL)
+			if m.state == "intro": Kit.text(c, Kit.big(), Vector2(p.x, ty - 48), "¡TÚ!", int(46 + 4 * sin(t * 9.0)), Kit.YEL, 15)
+		Kit.text(c, Kit.big(), p, f.pd.name, fs if f != yo else fs + 4, col, 12 if f != yo else 14, Kit.INK, 0, true)
 		if e.off: var d: Vector2 = (e.raw - p).normalized(); var o := p + d * 46; c.draw_colored_polygon(PackedVector2Array([o + d * 18, o + d.orthogonal() * 11, o - d.orthogonal() * 11]), col)
 		if f.stamina < 99 and not f.ko: var b := Rect2(p.x - 34, p.y + 15, 68, 8); Kit.rrect(c, b.grow(3), Kit.INK, 7); Kit.rrect(c, Rect2(b.position, Vector2(maxf(8, 68 * f.stamina / 100), 8)), Kit.MINT if f.stamina > 55 else (Kit.YEL if f.stamina > 28 else Kit.RED), 4)
 		if f.pd.sup > 0.05 and not m.demo:   # medidor del súper: 6 gomitas
@@ -159,7 +172,7 @@ func _hint(f, p: Vector2) -> void:
 	var hn: Array = f.pista if f is FighterRed else hint_of(f); if hn.is_empty(): tip_t[f.pd] = ""; return
 	var a: String = hn[0]; var tx: String = hn[1]; var id: String = hn[2]
 	if tip_t.get(f.pd, "") != id: tip_t[f.pd] = id; f.pd.tips[id] = f.pd.tips.get(id, 0) + 1
-	var y := p.y - (62 if f.weapon == "" else 78) - absf(sin(t * 5)) * 5; var say: bool = f.pd.tips.get(id, 0) <= 4; var w := Kit.width(Kit.big(), tx, 24) if say else 0.0
+	var y := p.y - ((62 if f.weapon == "" else 78) + (14 if m.mio() == f else 0)) - absf(sin(t * 5)) * 5; var say: bool = f.pd.tips.get(id, 0) <= 4; var w := Kit.width(Kit.big(), tx, 24) if say else 0.0
 	Kit.glyph(c, Vector2(p.x - (w * .5 + 8 if say else 0.0), y), 22, f.pd.dev, a); if say: Kit.text(c, Kit.big(), Vector2(p.x + 20 - w * .5 + 4, y), tx, 24, Kit.CREAM, 10, Kit.INK, -1)
 ## [botón, texto, clave] de lo que se puede hacer ahora, o vacío.
 func hint_of(f) -> Array:

@@ -15,7 +15,7 @@ shot linea2
 gd Pads.last = Pads.DEDO; main.screen.modo = "codigo"
 wait .3
 shot codigo
-gd G.set_meta("con_info", 1); G.cfg.merge({"mode": "clasico", "arena": "sushi", "bots": 3, "remate": 2, "rounds": 1, "sorpresa": 0, "teams": 0}, true); main.go("lobby")
+gd G.set_meta("con_info", 1); G.cfg.merge({"mode": "clasico", "arena": "granja", "bots": 3, "remate": 2, "rounds": 1, "sorpresa": 0, "teams": 0}, true); main.go("lobby")
 wait 1.6
 toca 260 350
 wait .3
@@ -31,6 +31,7 @@ wait .25
 shot instrucciones_listo
 wait 4.6
 shot pelea
+gd for q in m.fighters: if q.pd.bot: q.pd.dev = -99; q.stamina = 1.0
 apoya 0 200 800
 desliza 0 300 760
 apoya 1 1570 730

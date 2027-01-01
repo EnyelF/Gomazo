@@ -1,4 +1,4 @@
-¡GOMAZO! 1.5  -  pelea de gomitas para 2 a 8 jugadores, en PC, celular o en línea
+¡GOMAZO! 1.6  -  pelea de gomitas para 2 a 8 jugadores, en PC, celular o en línea
 ================================================================================
 
 COMO JUGAR
@@ -21,7 +21,11 @@ Necesita Android 7 o más nuevo.
   aparece cuando tienes una. El botón que conviene se ilumina.
 - Desliza el pulgar de SALTAR a GOLPEAR para la patada voladora. Si empiezas en
   AGARRAR y deslizas a otro botón, sigues agarrando: así se lanza y se trepa.
-- El tamaño de los botones se cambia en OPCIONES > BOTONES EN PANTALLA.
+- En las reglas, el primer toque elige la fila y los siguientes la cambian.
+- ACOMODAR LOS BOTONES: en OPCIONES > LUGAR DE LOS BOTONES arrastras la palanca y cada
+  botón a donde te quede cómodo y cambias su tamaño. Ahí también están la palanca
+  fija, los botones transparentes, la versión para zurdos y volver a lo de fábrica.
+  Para agrandarlos todos juntos: OPCIONES > BOTONES EN PANTALLA.
 - También sirven los controles Bluetooth: varias personas en una tableta, o en un
   celular conectado a la tele.
 - CADA UNO CON SU CELULAR: una persona crea la sala (en la PC o en un celular) y los
@@ -46,6 +50,21 @@ Tirar el arma       Y           Triángulo     R            O
 Pausa               Menú        Options       Esc          Borrar
 Volver (menús)      B / View    Círculo       Esc          Esc
                     También se puede hacer clic en VOLVER, arriba a la izquierda.
+
+CAMBIAR LOS BOTONES
+En CONTROLES > CAMBIAR BOTONES (o en OPCIONES > MANDOS Y TECLADO) eliges el teclado o
+el control, la acción, y presionas el botón nuevo. Si otra acción ya lo usaba, las dos
+se intercambian. El cambio se guarda, y las ayudas del juego muestran tus botones. Cada
+modelo de control guarda los suyos. Esc siempre sirve para pausar y volver.
+
+CÁMARA
+Si eres la única persona en tu pantalla, la cámara te sigue a ti: tu personaje lleva
+una flecha amarilla y un aro en el piso. Si la pelota, la corona o el dulce quedan
+fuera de la vista, una flecha roja en el borde señala dónde están. Si son varias
+personas en la misma pantalla, muestra a todos. Para verlos siempre a todos:
+OPCIONES > CÁMARA > MUESTRA A TODOS.
+
+TRUCOS
 
 - PATADA VOLADORA: salta y presiona GOLPEAR en el aire. Si conecta, es crítico.
 - SÚPER GOMAZO: cada golpe acertado llena la barra amarilla que está bajo tu
@@ -76,8 +95,10 @@ Cada ronda toca un minijuego al azar, y cuando alguien gana viene uno distinto.
 No se repite ninguno hasta haberlos jugado todos. Los individuales se alternan
 con los de equipo; en estos, los equipos se arman solos y cambian cada vez (si
 son impares entra un SUPLENTE). Gana quien junte más rondas; si varios llegan a
-la vez, hay desempate. En las reglas, MINIJUEGOS permite dejar solo los
-individuales o solo los de equipo, y MODO permite jugar siempre al mismo.
+la vez, hay desempate. En las reglas, MINIJUEGOS abre unas ventanitas para marcar los
+que quieres que toquen (o solo los individuales, o solo los de equipo), y MODO abre
+las de todos los modos para jugar siempre al mismo. En celulares, el primer toque
+cuenta de qué se trata y el segundo lo elige.
 
 Antes de cada mapa, una pantalla explica en 10 segundos qué hay que hacer, con
 qué botones y quién juega con quién. Si todos presionan SALTAR empieza antes, y
@@ -123,7 +144,7 @@ RONDA o NO.
 JUGAR EN LÍNEA (beta)
 Cada quien en su casa y con su pantalla, hasta 8 jugadores, mezclando PC y
 celulares. En cada PC pueden jugar una o varias personas. Todos necesitan la misma
-versión del juego.
+versión del juego: la 1.6 no entra a salas de la 1.5.
 1. Una persona elige JUGAR EN LÍNEA > CREAR UNA SALA y les pasa el código a los
    demás. Conviene que sea quien tenga la mejor PC y la mejor conexión, porque la
    partida corre ahí. Si cierra el juego, se cierra la sala.

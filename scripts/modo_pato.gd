@@ -59,4 +59,5 @@ func bot(b: Bot) -> Dictionary:
 	var go := Vector3(fin + 1.5, 0, p.z)
 	for q in bales: if q.x > p.x and q.x - p.x < 2.2 and absf(q.z - p.z) < 1.25: go = Vector3(q.x, 0, q.z + (1.7 if p.z > q.z and q.z < m.arena.bounds.y - 1.8 or q.z < -m.arena.bounds.y + 1.8 else -1.7)); break
 	return {"go": go, "near": .1, "calm": true, "quiet": ph != "espalda" or words > 1 or randf() < [.9, .75, .6][b.lvl], "free": true}
-func focus() -> Array: return [duck.position + Vector3(.3, 2.5, 0)]
+func clave() -> bool: return true
+func focus() -> Array: return [duck.position + Vector3(1.9, 2.5, 0)]

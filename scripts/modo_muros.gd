@@ -62,4 +62,5 @@ func bot(b: Bot) -> Dictionary:
 	var err: float = [.9, .4, .12][b.lvl] * sin(b.get_instance_id() * 1.7 + n) ; var o := {"go": Vector3(clampf(tx + err, -m.arena.bounds.x + .3, m.arena.bounds.x - .3), 0, -m.arena.bounds.y * .1), "near": .12, "calm": true, "quiet": eta < .9, "free": absf(p.z) < m.arena.bounds.y - .7}
 	if w.low and absf(p.x - tx) < hw * .5 and eta < [.30, .27, .25][b.lvl] and eta > .02: o["jump"] = true
 	return o
+func clave() -> bool: return true
 func focus() -> Array: return [Vector3(0, .5, -m.arena.bounds.y - 2.5)]

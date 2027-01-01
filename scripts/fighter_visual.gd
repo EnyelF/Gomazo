@@ -18,7 +18,7 @@ var blink := 2.0; var hurt_v := 0.0; var squash := 0.0; var squash_v := 0.0; var
 var held: MeshInstance3D
 var held_id := ""
 var stars: Node3D
-var ring: MeshInstance3D
+var ring: MeshInstance3D; var aro: MeshInstance3D   # aro: el anillo punteado que marca a quien juega en esta pantalla
 var smoke_t := 0.0; var cream: Node3D; var sup_a := 0.0
 
 static func make_mat(tex: String) -> ShaderMaterial:
@@ -51,7 +51,7 @@ func _ready() -> void:
 	stars = Node3D.new(); stars.visible = false; add_child(stars)
 	for i in 4:
 		var s := MeshInstance3D.new(); s.mesh = mesh("fx_star"); s.material_override = toy(); s.position = Vector3(cos(i * TAU / 4) * .38, 0, sin(i * TAU / 4) * .38); s.scale = Vector3.ONE * 0.8; stars.add_child(s)
-	ring = Fx.disc(0.42, f.pd.color(), 0.55); add_child(ring); sync()
+	ring = Fx.disc(0.42, f.pd.color(), 0.55); add_child(ring); aro = Fx.disc(0.70, Color("#fff3d6"), 0.80); aro.material_override.set_shader_parameter("dash", 8.0); aro.visible = false; add_child(aro); sync()
 
 static func add_eyes(par: Node3D, off: Vector3, out: Array[ShaderMaterial], nodes: Array[MeshInstance3D], col: Color) -> void:
 	for sx in [1.0, -1.0]:
@@ -137,3 +137,4 @@ func _status(dt: float) -> void:
 	mat.set_shader_parameter("frost", 1.0 if f.box != null and f.box.has_meta("ice") else 0.0)
 	ring.visible = f.grounded and f.box == null
 	if ring.visible: ring.global_position = Vector3(sk.global_position.x, f.ground_p.y + 0.03, sk.global_position.z)
+	aro.visible = ring.visible and f.match_ref != null and f.match_ref.has_method("mio") and f.match_ref.mio() == f; if aro.visible: aro.global_position = ring.global_position + Vector3(0, .01, 0)   # quién eres tú

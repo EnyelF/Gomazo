@@ -15,7 +15,7 @@ const ACTS := ["jump", "punch", "head", "grab", "drop", "start", "select"]
 const ACT_NAMES := {"jump": "SALTAR", "punch": "GOLPEAR / USAR ARMA", "head": "CABEZAZO / PATADA", "grab": "AGARRAR", "drop": "SOLTAR ARMA", "start": "PAUSA"}
 const TODAS := ["jump", "punch", "head", "grab", "drop", "start", "select", "left", "right", "up", "down"]
 const DEF := {"jump": [["b", 0]], "head": [["b", 1]], "punch": [["b", 2]], "drop": [["b", 3]], "select": [["b", 4]], "start": [["b", 6]],
-	"grab": [["b", 9], ["b", 10], ["a", 4, 1], ["a", 5, 1]], "left": [["a", 0, -1], ["b", 13]], "right": [["a", 0, 1], ["b", 14]], "up": [["a", 1, -1], ["b", 11]], "down": [["a", 1, 1], ["b", 12]]}
+	"grab": [["a", 5, 1], ["a", 4, 1], ["b", 10], ["b", 9]], "left": [["a", 0, -1], ["b", 13]], "right": [["a", 0, 1], ["b", 14]], "up": [["a", 1, -1], ["b", 11]], "down": [["a", 1, 1], ["b", 12]]}
 const KEYS := {
 	-1: {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "jump": KEY_SPACE, "punch": KEY_F, "head": KEY_H, "grab": KEY_G, "drop": KEY_R, "start": KEY_ESCAPE, "select": KEY_TAB},
 	-2: {"left": KEY_LEFT, "right": KEY_RIGHT, "up": KEY_UP, "down": KEY_DOWN, "jump": KEY_ENTER, "punch": KEY_K, "head": KEY_J, "grab": KEY_L, "drop": KEY_O, "start": KEY_BACKSPACE, "select": KEY_DELETE}}
@@ -33,7 +33,10 @@ class Ctrl:
 
 var ctrl := {}           # dev -> Ctrl
 var last := -9           # último dispositivo usado (para dibujar el botón correcto en los menús)
-var custom := {}         # guid -> mapa propio
+var custom := {}         # guid -> mapa propio ("propio" adentro: lo cambió la persona en un control conocido, que se sigue dibujando con sus botones)
+var teclas := {}         # -1 y -2 -> {acción: tecla}, si se cambió alguna
+var caza := Callable()   # quien espera "el próximo botón o tecla" para asignarlo: se lleva todo lo que se aprieta
+var vio_teclas := false  # en un celular: hay un teclado conectado
 var _ax := {}            # dev -> {eje: valor}
 var _dig := {}           # dev -> {acción: bool}
 var _rep := {}           # dev -> [acción, tiempo]
@@ -74,7 +77,7 @@ func kind(dev: int) -> String:
 	if dev < 0: return "key"
 	if dev >= LEJOS: return far[dev].kind if far.has(dev) else "xbox"
 	if dev >= 100: return ["xbox", "ps"][dev - 100]      # muestra para la pantalla de ayuda
-	if custom.has(guid(dev)): return "gen"
+	if custom.has(guid(dev)) and not custom[guid(dev)].has("propio"): return "gen"
 	var n := Input.get_joy_name(dev).to_lower()
 	for k in ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony", "wireless controller"]:
 		if k in n and not "xbox" in n: return "ps"
@@ -97,11 +100,14 @@ func _put(dev: int, a: String, on: bool) -> void:
 	elif _rep.has(dev) and _rep[dev][0] == a: _rep.erase(dev)
 
 func _input(ev: InputEvent) -> void:
+	if caza.is_valid() and (ev is InputEventKey or ev is InputEventJoypadButton or ev is InputEventJoypadMotion): caza.call(ev); return
 	if ev is InputEventKey:
 		if ev.echo: return
+		vio_teclas = vio_teclas or not ev.keycode in [KEY_BACK, KEY_HOMEPAGE, KEY_MENU, KEY_VOLUMEUP, KEY_VOLUMEDOWN]; var cod: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
 		for d in KEYS:
-			for a in KEYS[d]:
-				if KEYS[d][a] == ev.physical_keycode or (ev.physical_keycode == 0 and KEYS[d][a] == ev.keycode): _put(d, a, ev.pressed)
+			var mt := mapa_t(d)
+			for a in mt: if mt[a] == cod: _put(d, a, ev.pressed)
+			if d == -1 and cod == KEY_ESCAPE and mt.start != KEY_ESCAPE: _put(d, "start", ev.pressed)   # ESC siempre pausa o vuelve
 			var g: Dictionary = _dig.get(d, {}); get_ctrl(d).move = Vector2(float(g.get("right", false)) - float(g.get("left", false)), float(g.get("down", false)) - float(g.get("up", false))).limit_length()
 	elif ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
 		var d := ev.device; raw.emit(d, ev)
@@ -118,6 +124,30 @@ func _input(ev: InputEvent) -> void:
 		var g2: Dictionary = _dig.get(d, {})
 		if mv == Vector2.ZERO: mv = Vector2(float(g2.get("right", false)) - float(g2.get("left", false)), float(g2.get("down", false)) - float(g2.get("up", false)))
 		get_ctrl(d).move = mv.limit_length()
+
+# ---------------------------------------------------------------- cambiar botones
+func mapa_t(d: int) -> Dictionary: return teclas.get(d, KEYS[d])
+func conocido(dev: int) -> bool: return fake != null or Input.is_joy_known(dev)
+## ¿Ese dispositivo tiene algo cambiado?
+func cambiado(dev: int) -> bool: return not teclas.is_empty() if dev < 0 else custom.has(guid(dev))
+## Pone esa tecla en esa acción. Si ya la usaba otra, se intercambian. Devuelve la otra acción, o "".
+func cambia_tecla(d: int, a: String, k: int) -> String:
+	for e in KEYS: if not teclas.has(e): teclas[e] = KEYS[e].duplicate()
+	var vieja: int = teclas[d][a]; var otra := ""
+	for e in teclas: for b in teclas[e]: if teclas[e][b] == k and not (e == d and b == a): teclas[e][b] = vieja; otra = b
+	teclas[d][a] = k; reset(-1); reset(-2); return otra
+## Lo mismo con un botón o gatillo de un control: ["b", número] o ["a", eje, signo].
+func cambia_boton(dev: int, a: String, b: Array) -> String:
+	var g := guid(dev); var m: Dictionary = map_of(dev).duplicate(true); var otra := ""
+	if conocido(dev) and (not custom.has(g) or custom[g].has("propio")): m["propio"] = []
+	var viejos: Array = m.get(a, []).filter(func(x): return x != b)
+	for o in ACTS:
+		if o == a or not m.has(o) or not b in m[o]: continue
+		m[o].erase(b); otra = o; if m[o].is_empty(): m[o] = viejos.duplicate(true)
+	m[a] = [b]; custom[g] = m; reset(dev); return otra
+func de_fabrica(dev: int) -> void:
+	if dev < 0: teclas.clear(); reset(-1); reset(-2)
+	else: custom.erase(guid(dev)); reset(dev)
 
 var _btn := {}
 func _refresh(d: int, a: String, binds: Array, ev: InputEvent, _b: Array) -> void:

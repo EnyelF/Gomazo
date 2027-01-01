@@ -4,9 +4,11 @@ const COLS := 6; const ROWS := 5; const FPS := 10.0   # el video de muestra es u
 var m; var mo: Dictionary; var ct: Dictionary; var tex: Texture2D; var film := false; var hs: Array = []; var tms := false
 func _init(m_) -> void:
 	m = m_; mo = Game.MODES[m.mode]; ct = Game.CATS[mo.cat]; hs = Game.players.filter(func(p): return not p.bot and Pads.mine(p.dev)); tms = Game.players.any(func(p): return p.team >= 0)
-	var v := Idioma.img("res://textures/demo_%s" % m.mode, "jpg"); film = ResourceLoader.exists(v)
-	if not film: v = "res://textures/arena_%s.jpg" % m.arena_id
+	# la muestra tiene que ser en el mismo mapa que se va a jugar: los modos con mapa sorteado tienen una por mapa
+	var v := Idioma.img("res://textures/demo_%s" % muestra(m.mode, m.arena_id), "jpg" if Arena.fixed(m.mode) != "" else "webp"); film = ResourceLoader.exists(v)
+	if not film: v = Idioma.img("res://textures/arena_%s" % m.arena_id, "jpg")
 	if ResourceLoader.exists(v): tex = load(v)
+static func muestra(modo: String, mapa: String) -> String: return modo if Arena.fixed(modo) == mapa else "%s_%s" % [modo, mapa]
 ## Va turnando los controles de quienes juegan, para que cada uno vea sus propios botones.
 func dev() -> int: return 100 if hs.is_empty() else hs[int(m.st / 2.0) % hs.size()].dev
 static func para(c: CanvasItem, f: Font, p: Vector2, tx: String, s: int, w: float, col: Color, al := 0, lh := 1.12, ol := 0, mid := false) -> int:
@@ -32,7 +34,7 @@ static func acts(c: CanvasItem, p: Vector2, r: float, d: int, id: String, t: flo
 		else: Kit.glyph(c, o + Vector2(0, absf(sin(t * 5.0)) * -4.0 if q.size() == 1 else (-4.0 if int(t * 2.5) % 2 == i else 0.0)), r, d, q[i])
 		if i > 0: Kit.text(c, Kit.big(), Vector2(o.x - (ws[i] + gap) * .5, p.y), "+", int(r * 1.1), Kit.INK)
 static func _stick(c: CanvasItem, o: Vector2, r: float, d: int, t: float) -> void:
-	if Pads.kind(d) == "key": Kit.key(c, o, r * .86, "WASD" if Pads.kb(d) == -1 else "FLECHAS"); return
+	if Pads.kind(d) == "key": Kit.key(c, o, r * .86, Kit.mover(d)); return
 	c.draw_circle(o + Vector2(0, 3), r + 3, Kit.INK); c.draw_circle(o, r, Color("#5a4a70")); var v := Vector2.from_angle(t * 2.2) * r * .34; c.draw_circle(o + v, r * .58, Kit.INK); c.draw_circle(o + v, r * .48, Kit.CREAM)
 	for k in 4: var u := Vector2.from_angle(k * PI / 2); c.draw_colored_polygon(PackedVector2Array([o + u * r * 1.42, o + u * r * 1.14 + u.orthogonal() * r * .2, o + u * r * 1.14 - u.orthogonal() * r * .2]), Kit.INK)
 

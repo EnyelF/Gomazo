@@ -2,7 +2,7 @@ extends Node
 ## Salas online. La PC que crea la sala juega la partida de verdad; las demás mandan sus botones y reciben lo que pasa.
 ## No hay servidores propios: el código de sala lleva la dirección de quien la creó.
 signal cambio()
-const VER := 2               # se cambia cuando dos versiones del juego ya no se entienden
+const VER := 3               # se cambia cuando dos versiones del juego ya no se entienden
 const PUERTA_CASA := 24800   # para encontrarse dentro de la misma red
 const STUN := [["stun.l.google.com", 19302], ["stun.cloudflare.com", 3478]]   # solo contestan "te veo en esta dirección"
 const LENTO := 150; const MUY_LENTO := 250   # ms desde los que se avisa
@@ -324,7 +324,8 @@ func _a_todos(d: PackedByteArray, now: int) -> void:   # a cada uno le vuelve su
 func _cuadro(m: MatchScene, mov: Array, now: int) -> void:
 	var b := StreamPeerBuffer.new(); b.put_u8(K_CUADRO); b.put_u8(espejo.epoca); b.put_u32(now); b.put_u32(0); b.put_u8(clampi(int(Engine.time_scale * 200.0), 0, 255) if not get_tree().paused else 0)
 	var c := m.camr; var q := c.global_basis.get_rotation_quaternion(); var p := c.global_position; b.put_float(p.x); b.put_float(p.y); b.put_float(p.z); for k in [q.x, q.y, q.z, q.w]: b.put_16(roundi(k * 32767))
-	b.put_half(c.fov); b.put_half(c.h_offset); var fs := m.fighters.filter(func(f): return is_instance_valid(f) and f.alive and not f.b.is_empty() and espejo.fids.has(f)); b.put_u8(fs.size())
+	b.put_half(c.fov); b.put_half(c.h_offset); b.put_half(m.trauma); var fo: Array = m.focos() if m.state in ["intro", "pelea", "fin"] else []; b.put_u8(fo.size()); for v in fo: for j in 3: b.put_half(v[j])
+	var fs := m.fighters.filter(func(f): return is_instance_valid(f) and f.alive and not f.b.is_empty() and espejo.fids.has(f)); b.put_u8(fs.size())
 	for f in fs: Marco.poner(b, espejo.fids[f], f)
 	var i := 0
 	while true:
@@ -402,7 +403,7 @@ func _oye(d: PackedByteArray) -> void:
 			if d.size() < 11: return
 			var b := StreamPeerBuffer.new(); b.data_array = d; b.get_u8(); var ep := b.get_u8(); var ht := b.get_u32(); var eco := b.get_u32(); var q := {"t": ht, "eco": eco, "ep": ep, "f": {}, "n": []}
 			if d[0] == K_CUADRO:
-				_marca(ht); q.ts = b.get_u8() / 200.0; q.cp = Vector3(b.get_float(), b.get_float(), b.get_float()); q.cq = Quaternion(b.get_16() / 32767.0, b.get_16() / 32767.0, b.get_16() / 32767.0, b.get_16() / 32767.0).normalized(); q.fov = b.get_half(); q.ho = b.get_half()
+				_marca(ht); q.ts = b.get_u8() / 200.0; q.cp = Vector3(b.get_float(), b.get_float(), b.get_float()); q.cq = Quaternion(b.get_16() / 32767.0, b.get_16() / 32767.0, b.get_16() / 32767.0, b.get_16() / 32767.0).normalized(); q.fov = b.get_half(); q.ho = b.get_half(); q.tr = b.get_half(); q.fo = []; for i in b.get_u8(): q.fo.append(Vector3(b.get_half(), b.get_half(), b.get_half()))
 				for i in b.get_u8(): var f := Marco.sacar(b); q.f[f.id] = f
 			for i in b.get_u8(): q.n.append(Marco.sacar_nodo(b))
 			if d[0] == K_CUADRO: _guarda(q)
@@ -479,7 +480,7 @@ func _pulso(dev: int, a: String) -> void:
 func letra(dev: int, ch: String) -> void: if disp.has(dev): _manda(jefe, 0, _emp(0, [["letra", disp[dev], ch]]), true)
 func toca(dev: int, a: String) -> void: if disp.has(dev): var i := Pads.TODAS.find(a); cnt[dev][i] = cnt[dev][i] + 1 & 255
 func _presenta(dev: int) -> void:
-	cnt[dev] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; var mp := {}; if dev >= 0 and Pads.custom.has(Pads.guid(dev)): var o: Dictionary = Pads.map_of(dev); for a in Pads.ACTS: if o.has(a): mp[a] = [o[a][0][0], int(o[a][0][1])]
+	cnt[dev] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; var mp := {}; if dev >= 0 and Pads.custom.has(Pads.guid(dev)): var o: Dictionary = Pads.map_of(dev); for a in Pads.ACTS: if o.has(a) and not o[a].is_empty(): mp[a] = [o[a][0][0], int(o[a][0][1])]
 	_manda(jefe, 0, _emp(0, [["disp", disp[dev], {"kind": Pads.kind(dev), "kb": dev if dev < 0 else 0, "map": mp, "nick": Game.names.get("kb%d" % dev if dev < 0 else "%s_%d" % [Pads.guid(dev), dev], "")}]]), true)
 var bot_en := 0
 func _mandar_botones() -> void:

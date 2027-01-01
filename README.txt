@@ -1,4 +1,4 @@
-¡GOMAZO! 1.5  -  gummy brawler for 2 to 8 players, on PC, phone or online
+¡GOMAZO! 1.6  -  gummy brawler for 2 to 8 players, on PC, phone or online
 ========================================================================
 
 HOW TO PLAY
@@ -19,7 +19,11 @@ Needs Android 7 or newer.
   one. The most useful button lights up.
 - Slide your thumb from JUMP to PUNCH for the flying kick. If you start on GRAB and
   slide to another button you keep grabbing: that's how you throw and climb.
-- Change the button size in OPTIONS > ON-SCREEN BUTTONS.
+- In the rules, the first tap picks the row and the next ones change it.
+- ARRANGE THE BUTTONS: in OPTIONS > BUTTON LAYOUT, drag the stick and every button
+  wherever it feels comfortable and change their size. You'll also find a fixed stick,
+  see-through buttons, a left-handed layout and a reset there. To make them all
+  bigger at once: OPTIONS > ON-SCREEN BUTTONS.
 - Bluetooth controllers work too: several people on one tablet, or on a phone
   connected to the TV.
 - EVERYONE ON THEIR OWN PHONE: one person creates the room (on the PC or a phone) and
@@ -44,6 +48,20 @@ Drop weapon         Y           Triangle      R            O
 Pause               Menu        Options       Esc          Backspace
 Back (menus)        B / View    Circle        Esc          Esc
                     You can also click BACK, at the top left.
+
+CHANGING THE BUTTONS
+In CONTROLS > CHANGE BUTTONS (or OPTIONS > GAMEPADS & KEYBOARD) pick the keyboard or
+controller, pick the action and press the new button. If another action was using it,
+the two swap. The change is saved, and the hints in the game show your own buttons.
+Each controller model keeps its own. Esc always pauses and goes back.
+
+CAMERA
+If you are the only person on your screen, the camera follows you: your character has
+a yellow arrow and a ring on the floor. If the ball, the crown or the candy is out of
+view, a red arrow at the edge points to it. With several people on the same screen,
+it shows everyone. To always see everyone: OPTIONS > CAMERA > SHOWS EVERYONE.
+
+TRICKS
 
 - FLYING KICK: jump and press PUNCH in the air. If it lands, it's a critical hit.
 - SUPER GOMAZO: every hit you land fills the yellow bar under your name. When it
@@ -74,8 +92,10 @@ Every round is a random minigame, and a different one follows when somebody wins
 None repeats until you've played them all. Free-for-all games alternate with team
 games; in those, teams are picked for you and change every time (if you're an odd
 number, a SUB joins in). Whoever wins the most rounds wins; if several get there
-at once, there's a tiebreaker. In the rules, MINIGAMES lets you keep only
-free-for-all or only team games, and MODE lets you always play the same one.
+at once, there's a tiebreaker. In the rules, MINIGAMES opens small windows where you
+tick the ones you want (or only free-for-all, or only team games), and MODE opens the
+ones for every mode, to always play the same one. On phones, the first tap tells you
+what it's about and the second one chooses it.
 
 Before each map, a 10-second screen explains what to do, which buttons to use and
 who plays with whom. If everyone presses JUMP it starts sooner, and PAUSE skips it.
@@ -118,7 +138,8 @@ every minigame. In the rules you can choose SOMETIMES, EVERY ROUND or NO.
 
 PLAYING ONLINE (beta)
 Everyone at home on their own screen, up to 8 players, mixing PCs and phones. One or
-more people can play on each PC. Everybody needs the same version of the game.
+more people can play on each PC. Everybody needs the same version of the game: 1.6
+can't join 1.5 rooms.
 1. One person chooses PLAY ONLINE > CREATE A ROOM and sends the code to the rest.
    Best if it's whoever has the best PC and connection, because the match runs
    there. If they close the game, the room closes.

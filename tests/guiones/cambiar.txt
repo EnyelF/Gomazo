@@ -1,0 +1,70 @@
+# cambiar botones de mandos y teclado, y que se use y se dibuje lo nuevo
+wait .5
+gd Pads.fake = {0: "aaa", 1: "bbb"}
+gd main.go("controls")
+wait 1.3
+shot controles
+b 0 14
+b 0 14
+wait .2
+shot cambiar
+b 0 12 2
+wait .1
+gd print("fila ", main.screen.sel, " quien ", main.screen.quien)
+b 0 0
+wait .3
+shot espera
+b 0 3
+wait .5
+gd print("golpear=", Pads.map_of(0).punch, " soltar=", Pads.map_of(0).drop, " tipo ", Pads.kind(0), " | ", main.screen.aviso)
+shot cambiado
+b 0 12 2
+b 0 0
+wait .1
+axis 0 5 1.0
+wait .2
+gd print("agarrar=", Pads.map_of(0).grab)
+axis 0 5 0.0
+wait .5
+b 0 13
+wait .2
+gd print("quien ", main.screen.quien, " filas ", main.screen.lista().size())
+shot teclado
+gd main.screen.sel = 4; main.screen._hacer()
+wait .2
+key E
+wait .5
+gd print("saltar teclado 2 = ", OS.get_keycode_string(Pads.mapa_t(main.screen.quien).jump))
+gd main.screen.sel = 5; main.screen._hacer()
+wait .2
+key A
+wait .5
+gd print("golpear teclado 2 = ", OS.get_keycode_string(Pads.mapa_t(main.screen.quien).punch), "  izquierda teclado 1 = ", OS.get_keycode_string(Pads.mapa_t(-1).left), " ", main.screen.aviso)
+shot teclado2
+gd main.screen.sel = 6; main.screen._hacer()
+wait .2
+key Escape
+wait .5
+gd print("cancelado, sigue en ", main.cur, " caza ", main.screen.caza)
+mouse 760 84
+wait .3
+shot cols
+gd G.cfg.merge({"mode": "clasico", "arena": "disco", "bots": 3, "remate": 0, "rounds": 1, "sorpresa": 0, "teams": 0}, true); G.set_meta("con_info", true); main.go("lobby")
+wait 1.5
+b 0 0
+b 0 0
+wait .3
+b 0 6
+wait .3
+b 0 0
+wait .3
+b 0 6
+wait 1.8
+shot info
+gd print("estado ", m.state if m else "-", " ", main.cur)
+gd if m: m.skip_info(true)
+wait 4
+b 0 3
+wait .05
+gd print("con Y golpea: ", m.fighters.filter(func(q): return q.pd.dev == 0).map(func(q): return q.punch_t))
+gd Pads.de_fabrica(0); Pads.de_fabrica(-1); print("fabrica ", Pads.custom, Pads.teclas)

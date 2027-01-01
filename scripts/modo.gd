@@ -22,6 +22,7 @@ func respawn_at(_p) -> Vector3: return m.arena.safe_point()
 func bot(_b: Bot) -> Dictionary: return {}
 func draw_hud(_h) -> void: pass
 func focus() -> Array: return []                           # puntos extra que la cámara tiene que mostrar
+func clave() -> bool: return false                       # ¿focus() se tiene que ver siempre? (el pato, las paredes)
 func side_score() -> Array: return []                      # tantos de cada equipo, para el tablero de arriba
 func side_tx(i: int) -> String: return str(side_score()[i])
 func clock_tx() -> String: return "" if not golden else "EL PRÓXIMO GANA"

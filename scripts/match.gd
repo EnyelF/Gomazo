@@ -35,7 +35,7 @@ var sudden := false; var rate_n := 1.0
 var zoom_p := Vector3.ZERO; var zoom_t := 0.0
 # fiesta: un minijuego distinto en cada ronda
 var party := false; var guest = null; var tie := false; var outs: Array = []   # outs: eliminados de la ronda, en orden
-static var bag_solo: Array = []; static var bag_duo: Array = []; static var bag_last := ""; static var bag_mix := -1
+static var bag_solo: Array = []; static var bag_duo: Array = []; static var bag_last := ""; static var bag_van: Array = []
 # pantalla de instrucciones
 const INFO := 10.0
 var ready_ := {}; var instr
@@ -63,8 +63,8 @@ func pick_arena() -> String:
 ## Sortea el próximo minijuego: alterna individuales y de equipo, y no repite hasta haberlos jugado todos.
 func next_mode() -> String:
 	if Game.has_meta("fiesta"): var q: Array = Game.get_meta("fiesta"); return q[(round_n - 1) % q.size()]   # pruebas
-	if bag_mix != Game.cfg.mix: bag_mix = Game.cfg.mix; bag_solo = []; bag_duo = []
-	var one := Game.minis(1) if Game.cfg.mix != 2 or tie else []; var two := Game.minis(2) if Game.cfg.mix != 1 else []
+	var van := Game.minis(Game.cfg.mix); if bag_van != van: bag_van = van; bag_solo = []; bag_duo = []
+	var one := van.filter(func(k): return not Game.duo(k)); var two := van.filter(func(k): return Game.duo(k)); if tie and one.is_empty(): one = Game.minis(1)
 	var duo := not two.is_empty() and not tie and (one.is_empty() or (randf() < .5 if bag_last == "" else not Game.duo(bag_last)))   # el desempate siempre es individual
 	var b := bag_duo if duo else bag_solo
 	if b.is_empty(): b.append_array(two if duo else one); b.shuffle(); if b.size() > 1 and b[-1] == bag_last: b.push_front(b.pop_back())
@@ -282,7 +282,7 @@ func _go_on(champ) -> void:
 
 ## Fin de un partido (fútbol, básquet, hockey): no hay más rondas.
 func end_match(w) -> void: last_out = null; end_round(w)
-func zoom_on(p: Vector3, t: float) -> void: if not demo: zoom_p = p; zoom_t = t
+func zoom_on(p: Vector3, t: float) -> void: if not demo: zoom_p = p; zoom_t = t; Red.hud("zoom", [p, t])
 
 func _process(dt: float) -> void:
 	var now := Time.get_ticks_msec()
@@ -319,17 +319,42 @@ func _fit(pts: Array) -> Array:
 	for i in 2:   # lo que haya quedado afuera por mirar hacia el centro
 		var r := _span(pts, f, d); var ov := Vector2(maxf(0, r.end.x - sf.end.x) - maxf(0, sf.position.x - r.position.x), maxf(0, r.end.y - sf.end.y) - maxf(0, sf.position.y - r.position.y)); f.x += ov.x * d * th * 1.778; f.z -= 0.0 if tall else ov.y * d * th / sn; f.y += ov.y * d * th / cs if tall else 0.0
 	return [f, d]
+## El muñeco que sigue la cámara: si una sola persona mira esta pantalla, el suyo. Con varias personas se encuadra a todos.
+func mio() -> Fighter:
+	if demo or Game.opt.camara == 0: return null
+	var yo = null
+	for p in Game.players:
+		if p.bot or not Pads.mine(p.dev): continue
+		if yo != null: return null
+		yo = p
+	if yo != null: for f in fighters: if is_instance_valid(f) and f.pd == yo and f.alive: return f
+	return null
+## Lo que además hay que tener a la vista: la pelota, la corona, el carrito...
+func focos() -> Array: return modo.focus() if modo else ([hill.position] if mode == "colina" and is_instance_valid(hill) else [])
+func _dentro(p: Vector3, mx: float) -> Vector3: return p.clamp(Vector3(-arena.bounds.x - mx, -2 if mx > 3.0 else 0, -arena.bounds.y - 3), Vector3(arena.bounds.x + mx, arena.cam.get("top", 6.0), arena.bounds.y + 3))
+## Encuadre para una sola persona: su muñeco queda cerca del centro, sin acercarse demasiado, y se abre un poco para mostrar a quien tiene cerca.
+func _sigue(f: Fighter, mx: float, ex: Array) -> Array:
+	var p := _dentro(f.center(), mx); var pts := [p]; var tall: bool = arena.cam.has("tall")
+	for g in fighters: if g != f and g.alive and g.center().distance_to(p) < 6.5: pts.append(_dentro(g.center(), mx))
+	var ft := _fit(pts + ex); var foc: Vector3 = ft[0]; var mxd: float = arena.cam.max; var clave: bool = modo != null and modo.clave(); var d := clampf(ft[1], maxf(arena.cam.min, mxd * (.70 if not tall else .58)), maxf(arena.cam.min, mxd * (1.14 if clave else .84 if ex.is_empty() else .95)))
+	var cj := Vector2(.80, .6) if clave else Vector2(.12, .10) if ex.is_empty() else Vector2(.24, .20)   # cuánto se puede alejar del centro
+	var th := tan(deg_to_rad(camr.fov) * .5)
+	for i in 2:
+		var s := _span([p], foc, d).get_center() - Vector2(0, .05); var ov := s - s.clamp(-cj, cj); foc.x += ov.x * d * th * 1.778
+		if tall: foc.y += ov.y * d * th / cos(deg_to_rad(arena.cam.pitch))
+		else: foc.z -= ov.y * d * th / sin(deg_to_rad(arena.cam.pitch))
+	return [foc, d]
 func _camera(dt: float) -> void:
 	var pts := []; var n := 0; var mx := .5 if arena.cam.has("tall") else 4.0
 	for f in fighters:
 		if not f.alive: continue
 		var p := f.center(); if p.y < arena.kill_y * .5: continue
-		pts.append(p.clamp(Vector3(-arena.bounds.x - mx, -2 if mx > 3.0 else 0, -arena.bounds.y - 3), Vector3(arena.bounds.x + mx, arena.cam.get("top", 6.0), arena.bounds.y + 3))); n += 1
+		pts.append(_dentro(p, mx)); n += 1
 	var foc: Vector3 = arena.cam.center; var dist: float = arena.cam.max
-	if n > 0:
-		if modo: pts.append_array(modo.focus())
-		var ft := _fit(pts); foc = ft[0]; dist = ft[1]
-	if zoom_t > 0.0: zoom_t -= dt; foc = foc.lerp(zoom_p, .4); dist *= .74
+	var yo := mio() if state != "fin" else null; var ex := focos()
+	if n > 0: var ft := _fit(pts + ex) if yo == null else _sigue(yo, mx, ex); foc = ft[0]; dist = ft[1]
+	if zoom_t > 0.0:
+		zoom_t -= dt; if yo == null or yo.center().distance_to(zoom_p) < 5.0: foc = foc.lerp(zoom_p, .4); dist *= .74
 	if state == "intro": dist = lerpf(arena.cam.max * 1.35, dist, smoothstep(0.2, 2.6, st)); foc = arena.cam.center.lerp(foc, smoothstep(.5, 2.6, st))
 	if state == "fin" and n > 0:
 		dist = maxf(arena.cam.min * .62, 6.5)

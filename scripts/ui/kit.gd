@@ -53,29 +53,50 @@ static func candy(c: CanvasItem, p: Vector2, r: float, col: Color, on := true, o
 	if on: c.draw_circle(p + Vector2(-r * .3, -r * .35), r * .28, Color(1, 1, 1, .75))
 static func key(c: CanvasItem, p: Vector2, r: float, nm: String) -> void: var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK)
 ## Nombre de la tecla que hace esa acción.
-static func tecla(dev: int, act: String) -> String: var nm := OS.get_keycode_string(Pads.KEYS[Pads.kb(dev)][act]).to_upper(); return ({"ESCAPE": "ESC", "DELETE": "DEL"} if Idioma.en else {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR"}).get(nm, nm)
-## Dibujo del botón según el tipo de control.
+static func tecla(dev: int, act: String) -> String: return nombre_tecla((Pads.KEYS[Pads.kb(dev)] if dev >= Pads.LEJOS else Pads.mapa_t(dev))[act])
+## Las teclas para moverse, juntas: WASD, FLECHAS o las que haya puesto cada quien.
+static func mover(dev: int) -> String:
+	var d := Pads.kb(dev); var m: Dictionary = Pads.mapa_t(d); if d == -2 and ["left", "right", "up", "down"].all(func(a): return m[a] == Pads.KEYS[d][a]): return "FLECHAS"
+	var l := ["up", "left", "down", "right"].map(func(a): return nombre_tecla(m[a])); return "".join(l) if l.all(func(x): return x.length() == 1) else " ".join(l)
+static func nombre_tecla(k: int) -> String:
+	if OS.get_name() == "Windows": var q := DisplayServer.keyboard_get_label_from_physical(k as Key); if q != 0: k = q   # lo que dice la tecla en ese teclado
+	var nm := OS.get_keycode_string(k).to_upper(); var otros := {"PERIOD": ".", "COMMA": ",", "SEMICOLON": ";", "SLASH": "/", "MINUS": "-", "EQUAL": "=", "APOSTROPHE": "'", "BRACKETLEFT": "[", "BRACKETRIGHT": "]", "BACKSLASH": "\\", "QUOTELEFT": "`", "LESS": "<"}; if otros.has(nm): return otros[nm]
+	return ({"ESCAPE": "ESC", "DELETE": "DEL"} if Idioma.en else {"SPACE": "ESPACIO", "BACKSPACE": "BORRAR", "ESCAPE": "ESC", "DELETE": "SUPR", "UP": "ARRIBA", "DOWN": "ABAJO", "LEFT": "IZQ", "RIGHT": "DER", "CAPSLOCK": "MAYÚS FIJA"}).get(nm, nm)
+## Botón o gatillo que hace esa acción en un control: ["b", número] o ["a", eje, signo]. Vacío si no tiene.
+static func liga(dev: int, act: String) -> Array:
+	var l: Array = (Pads.map_of(dev) if dev >= 0 and dev < 100 or dev >= Pads.LEJOS else Pads.DEF).get(act, []); if l.is_empty(): return [] if dev < Pads.LEJOS else Pads.DEF[act][0]
+	return l[0]
+## Nombre corto de los botones que no son redondos.
+static func corto(kd: String, b: Array) -> String:
+	if b.is_empty(): return "—"
+	if kd == "gen": return str(int(b[1]) + 1) if b[0] == "b" else "E" + str(int(b[1]) + 1)
+	var ps := kd == "ps"
+	if b[0] == "a": return {4: "L2" if ps else "LT", 5: "R2" if ps else "RT"}.get(int(b[1]), "E%d" % (int(b[1]) + 1))
+	return {7: "L3" if ps else "LS", 8: "R3" if ps else "RS", 9: "L1" if ps else "LB", 10: "R1" if ps else "RB"}.get(int(b[1]), str(int(b[1]) + 1))
+static func ancho(b: Array, kd: String) -> bool: return kd != "gen" and not b.is_empty() and (b[0] == "a" or int(b[1]) in [7, 8, 9, 10])
 ## Ancho que ocupa el dibujo de un botón (las teclas con nombre largo ocupan más).
 static func glyph_w(r: float, dev: int, act: String) -> float:
 	if act == "stop": return r * 2.64
 	if Pads.kind(dev) == "touch": return r * 2.3 if act == "move" else r * 2.0
-	if act == "move": return maxf(r * 2, width(ui(), "WASD" if Pads.kb(dev) == -1 else "FLECHAS", int(r * .95)) + r) if Pads.kind(dev) == "key" else r * 2.3
-	if Pads.kind(dev) != "key": return r * (2.6 if act == "grab" else 2.0)
+	if act == "move": return maxf(r * 2, width(ui(), mover(dev), int(r * .95)) + r) if Pads.kind(dev) == "key" else r * 2.3
+	if Pads.kind(dev) != "key": return r * (2.6 if ancho(liga(dev, act), Pads.kind(dev)) else 2.0)
 	var nm := tecla(dev, act); return maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r)
+## Dibujo del botón según el tipo de control.
 static func glyph(c: CanvasItem, p: Vector2, r: float, dev: int, act: String) -> void:
 	var kd := Pads.kind(dev)
 	if kd == "touch": c.draw_circle(p + Vector2(0, 3), r + 2, INK); c.draw_circle(p, r, TOQUE[act]); icono(c, p, r * .66, act, CREAM, INK); return
-	var bind = Pads.map_of(dev).get(act, [["b", 0]])[0] if dev >= 0 and dev < 100 or dev >= Pads.LEJOS else [["b", 0]][0]
 	if kd == "key":
 		var nm := tecla(dev, act); var w := maxf(r * 2, width(ui(), nm, int(r * 1.1)) + r); rrect(c, Rect2(p - Vector2(w * .5, r), Vector2(w, r * 2)), CREAM, int(r * .4), 3, INK, 3); text(c, ui(), p, nm, int(r * 1.15), INK); return
-	if act == "grab" and kd != "gen": rrect(c, Rect2(p - Vector2(r * 1.3, r * .8), Vector2(r * 2.6, r * 1.6)), Color("#5a4a70"), int(r * .5), 3, INK); text(c, ui(), p, "R2" if kd == "ps" else "RT", int(r * 1.1), CREAM); return
-	c.draw_circle(p + Vector2(0, 3), r + 2, INK); c.draw_circle(p, r, Color("#3a2a48"))
-	if act in ["start", "select"] and kd != "gen": 
+	var b := liga(dev, act)
+	if ancho(b, kd): rrect(c, Rect2(p - Vector2(r * 1.3, r * .8), Vector2(r * 2.6, r * 1.6)), Color("#5a4a70"), int(r * .5), 3, INK); text(c, ui(), p, corto(kd, b), int(r * 1.1), CREAM); return
+	c.draw_circle(p + Vector2(0, 3), r + 2, INK); c.draw_circle(p, r, Color("#3a2a48")); var i: int = int(b[1]) if not b.is_empty() and b[0] == "b" else 99
+	if kd == "gen" or b.is_empty(): text(c, ui(), p, corto(kd, b), int(r * 1.3), YEL); return
+	if i in [4, 6]:
 		c.draw_circle(p, r, Color("#5a4a70"))
 		for k in 3: c.draw_line(p + Vector2(-r * .45, (k - 1) * r * .36), p + Vector2(r * .45, (k - 1) * r * .36), CREAM, 3)
 		return
-	if kd == "gen": text(c, ui(), p, (str(int(bind[1]) + 1) if bind[0] == "b" else "E" + str(int(bind[1]) + 1)), int(r * 1.3), YEL); return
-	var i: int = {"jump": 0, "head": 1, "punch": 2, "drop": 3}.get(act, 0)
+	if i >= 11 and i <= 14: var u: Vector2 = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][i - 11]; c.draw_colored_polygon(PackedVector2Array([p + u * r * .6, p - u * r * .3 + u.orthogonal() * r * .55, p - u * r * .3 - u.orthogonal() * r * .55]), CREAM); return
+	if i > 3: text(c, ui(), p, corto(kd, b), int(r * 1.2), CREAM); return
 	if kd == "xbox": c.draw_circle(p, r, [Color("#4cb648"), Color("#e4422e"), Color("#2d7fe0"), Color("#f2b81f")][i]); text(c, ui(), p, "ABXY"[i], int(r * 1.45), Color.WHITE); return
 	var col: Color = [Color("#8fb4ff"), Color("#ff6a6a"), Color("#ff9ad8"), Color("#5fe0b0")][i]; var q := r * .48
 	match i:
@@ -109,7 +130,7 @@ static func hints(c: CanvasItem, p: Vector2, dev: int, items: Array, r := 20.0, 
 	for it in items:
 		var g := r * 2.0
 		if Pads.kind(dev) == "key": g = maxf(r * 2, width(ui(), tecla(dev, it[0]), int(r * 1.1)) + r * 2)
-		elif it[0] == "grab": g = r * 2.6
+		elif Pads.kind(dev) != "touch": g = glyph_w(r, dev, it[0])
 		ws.append(g); tot += g + 8 + width(ui(), it[1], s) + r * 1.4
 	var x := p.x - (tot - r * 1.4) * .5
 	for i in items.size(): glyph(c, Vector2(x + ws[i] * .5, p.y), r, dev, items[i][0]); x += ws[i] + 8; text(c, ui(), Vector2(x, p.y), items[i][1], s, col, 6, INK, -1); x += width(ui(), items[i][1], s) + r * 1.4

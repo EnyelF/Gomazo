@@ -59,8 +59,10 @@ func teams() -> int: return 0 if party() else (2 if duo() else cfg.teams)
 func goal() -> int:
 	if party(): return MODES[live].get("pgoal", 3) if live != "" else cfg.rounds
 	return MODES[cfg.mode].get("goals", {}).get(cfg.rounds, cfg.rounds)
-## Minijuegos de la fiesta: 0 = todos, 1 = solo individuales, 2 = solo en equipo.
-func minis(mix := 0) -> Array: return MODES.keys().filter(func(k): return k != "fiesta" and (mix != 2 and MODES[k].cat == "solo" or mix != 1 and MODES[k].cat == "equipo"))
+## Minijuegos de la fiesta: 0 = todos, 1 = solo individuales, 2 = solo en equipo, 3 = los marcados (todos menos los de cfg.fuera).
+func minis(mix := 0) -> Array:
+	if mix == 3: var l: Array = MODES.keys().filter(func(k): return k != "fiesta" and not k in cfg.get("fuera", [])); return l if not l.is_empty() else minis()
+	return MODES.keys().filter(func(k): return k != "fiesta" and (mix != 2 and MODES[k].cat == "solo" or mix != 1 and MODES[k].cat == "equipo"))
 func arena_size(n: int) -> float:
 	if cfg.size > 0: return SIZES[cfg.size]
 	return 1.3 if n <= 3 else (1.5 if n <= 5 else 1.75)
@@ -70,8 +72,8 @@ class PlayerData:
 	func color() -> Color: return TEAMS[team].col if team >= 0 else CHARS[chr].col
 	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "dulce": 0.0, "sab": 0, "wake": 0, "catches": 0, "sweets": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
 
-var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false, "lang": "", "botones": 1}   # lang: "" = el del sistema, "es" o "en"
-var cfg := {"mode": "fiesta", "mix": 0, "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1}
+var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false, "lang": "", "botones": 1, "camara": 1, "tact": {}, "palo_fijo": false, "velo": false}   # lang: "" = el del sistema, "es" o "en"
+var cfg := {"mode": "fiesta", "mix": 0, "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1, "fuera": []}
 var names := {}              # último nombre usado por dispositivo
 var players: Array = []
 var font_big: Font
@@ -109,7 +111,7 @@ func load_cfg() -> void:
 	Idioma.usar(opt.lang)
 	for k in cfg: cfg[k] = c.get_value("cfg", k, cfg[k])
 	if not MODES.has(cfg.mode) or int(c.get_value("cfg", "ver", 0)) < 3: cfg.mode = "fiesta"   # quien viene de una versión anterior estrena la fiesta
-	names = c.get_value("p", "names", {}); set_meta("pads", c.get_value("p", "pads", {}))
+	names = c.get_value("p", "names", {}); set_meta("pads", c.get_value("p", "pads", {})); set_meta("teclas", c.get_value("p", "teclas", {}))
 
 func save_cfg() -> void:
 	if test: return
@@ -117,7 +119,7 @@ func save_cfg() -> void:
 	for k in opt: c.set_value("opt", k, opt[k])
 	var mia: Dictionary = cfg if not Red.invitado() else Red.cfg0   # en una sala ajena mandan las reglas de la otra PC: no se guardan
 	for k in mia: c.set_value("cfg", k, mia[k])
-	c.set_value("cfg", "ver", 3); c.set_value("p", "names", names); c.set_value("p", "pads", Pads.custom); c.save(SAVE)
+	c.set_value("cfg", "ver", 3); c.set_value("p", "names", names); c.set_value("p", "pads", Pads.custom); c.set_value("p", "teclas", Pads.teclas); c.save(SAVE)
 
 ## Cambia de español a inglés y al revés.
 func toggle_lang() -> void: opt.lang = "es" if Idioma.en else "en"; Idioma.usar(opt.lang); save_cfg()
@@ -125,6 +127,7 @@ func toggle_lang() -> void: opt.lang = "es" if Idioma.en else "en"; Idioma.usar(
 func apply_video() -> void:
 	Pads.custom = get_meta("pads", {}) if has_meta("pads") else Pads.custom
 	if has_meta("pads"): remove_meta("pads")
+	if has_meta("teclas"): Pads.teclas = get_meta("teclas"); remove_meta("teclas")
 	var vp := get_viewport(); var q: int = opt.quality
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; vp.scaling_3d_scale = [0.7, 1.0, 1.0][q] * [1.0, .82, .66, .52][alivio]
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 2, 3][q])

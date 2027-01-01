@@ -1,0 +1,63 @@
+# ventanitas de modos con control, teclado y mouse (y en inglés con GOMAZO_IDIOMA=en)
+wait .5
+b 0 0
+wait 1.5
+b 0 0
+wait .5
+gd print("abierto ", main.screen.pk, " foco ", main.screen.ps)
+shot pad
+b 0 12
+b 0 14
+wait .2
+gd print("foco ", main.screen.ps, " ", main.screen.ventanas("mode")[main.screen.ps][1])
+shot pad2
+b 0 0
+wait .5
+gd print("modo ", G.cfg.mode, " abierto=", main.screen.pk, " pantalla ", main.cur)
+key Space
+wait .5
+key S
+key S
+key D
+wait .2
+gd print("teclado foco ", main.screen.ps)
+key Escape
+wait .5
+gd print("ESC cierra las ventanitas: ", main.screen.pk == "", " sigue en ", main.cur, " modo ", G.cfg.mode)
+mouse 400 187
+wait .5
+mouse 1100 600
+wait .5
+gd print("mouse elige con un clic ", G.cfg.mode, " abierto=", main.screen.pk)
+mouse 400 590
+wait .1
+gd print("mouse en BOTS ", G.cfg.bots)
+gd G.cfg.mode = "fiesta"; main.screen.sel = 1; main.screen.act(0, "jump")
+wait .6
+mouse 1500 930
+wait .3
+gd print("solo individuales ", G.cfg.mix, " ", G.minis(G.cfg.mix).size())
+mouse 800 240
+wait .2
+gd print("sin el primero ", G.cfg.mix, " ", G.cfg.fuera.size(), " ", G.minis(G.cfg.mix).size())
+shot mix
+key Escape
+wait .5
+shot reglas
+gd main.go("options")
+wait 1.4
+shot opciones
+gd main.overlay("controls"); main.focus().cambiar()
+wait .5
+shot cambiar
+gd main.focus().sel = 2; main.focus()._hacer()
+wait .2
+shot espera
+mouse 300 900
+wait .2
+gd print("clic cancela ", main.focus().caza)
+gd main.overlay("disposicion")
+wait .3
+gd main.focus().q = "grab"
+wait .1
+shot editor

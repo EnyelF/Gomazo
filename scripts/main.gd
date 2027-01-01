@@ -1,11 +1,11 @@
 extends Node
 ## Director del juego: cambia de pantalla con la cortina, arranca partidas, pausa y atiende controles que entran y salen.
-var busy := false; var roster: Array = []; var ui: CanvasLayer; var top: CanvasLayer; var screen: Screen; var over: Array[Screen] = []; var match_: MatchScene; var cur := ""; var curtain: Control; var wt := -1.0; var wcb: Callable; var wdone := false; var asked := {}; var champ; var lost := ""; var demo_en := false
+var busy := false; var roster: Array = []; var ui: CanvasLayer; var top: CanvasLayer; var screen: Screen; var over: Array[Screen] = []; var match_: MatchScene; var cur := ""; var curtain: Control; var wt := -1.0; var wcb: Callable; var wdone := false; var asked := {}; var tac: Tactil; var champ; var lost := ""; var demo_en := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; Red.main = self
 	if relaunch(): return
 	ui = CanvasLayer.new(); ui.layer = 10; add_child(ui); top = CanvasLayer.new(); top.layer = 30; add_child(top)
-	curtain = Control.new(); curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_child(curtain); var ta := Tactil.new(); ta.main = self; add_child(ta); curtain.draw.connect(func(): if wt >= 0: Hud.draw_wipe(curtain, wt))
+	curtain = Control.new(); curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_child(curtain); tac = Tactil.new(); tac.main = self; add_child(tac); curtain.draw.connect(func(): if wt >= 0: Hud.draw_wipe(curtain, wt))
 	Pads.action.connect(_act); Pads.pads_changed.connect(_pads); _swap("title")
 ## Más de 4 controles de Xbox: Windows solo entrega 4 por XInput, así que se reinicia leyendo los controles en crudo.
 func relaunch() -> bool:

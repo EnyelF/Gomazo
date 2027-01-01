@@ -2,6 +2,7 @@ class_name Fx
 ## Efectos visuales de un solo uso.
 static var root: Node3D
 static var _said: Array = []   # palabras recientes [lugar, momento, tamaño], para no encimarlas
+static var mudo := false         # sin palabras: las muestras que se graban sirven para los dos idiomas
 static var _pmat: StandardMaterial3D
 static var _sph: SphereMesh
 static var font: Font
@@ -38,7 +39,7 @@ static func pow_(p: Vector3, k: float) -> void:
 	s.scale = Vector3.ONE * 0.1; var t := s.create_tween(); t.tween_property(s, "scale", Vector3.ONE * k, 0.07).set_ease(Tween.EASE_OUT); t.tween_property(s, "scale", Vector3.ONE * 0.01, 0.14).set_delay(0.04); t.tween_callback(s.queue_free)
 
 static func word(p: Vector3, tx: String, col: Color, k := 1.0, hold := 0.35) -> void:
-	if not ok(): return
+	if mudo or not ok(): return
 	var now := Time.get_ticks_msec(); _said = _said.filter(func(w): return now - w[1] < 420)
 	for w in _said:
 		if w[0].distance_to(p) > 2.4: continue

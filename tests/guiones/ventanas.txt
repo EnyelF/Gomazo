@@ -1,0 +1,56 @@
+# reglas con los dedos: primer toque elige, el segundo cambia; ventanitas de modos, minijuegos y escenarios. Usar con GOMAZO_TACTIL=1 PANT=1600x720 RES=1600x720
+wait .5
+toca 330 452
+wait 1.5
+shot reglas
+eval "bots antes " + str(G.cfg.bots) + " sel " + str(main.screen.sel)
+toca 700 590
+wait .2
+eval "bots un toque " + str(G.cfg.bots) + " sel " + str(main.screen.sel)
+shot un_toque
+toca 1000 590
+wait .1
+eval "bots dos toques " + str(G.cfg.bots)
+toca 640 590
+wait .1
+eval "bots flecha izq " + str(G.cfg.bots)
+toca 640 187
+wait .12
+shot abriendo
+wait .5
+shot ventanas
+eval "modo antes " + G.cfg.mode + " pk " + main.screen.pk
+toca 1420 240
+wait .3
+shot describe
+eval "modo un toque " + G.cfg.mode
+toca 1420 240
+wait .5
+eval "modo dos toques " + G.cfg.mode + " pk " + main.screen.pk
+shot elegido
+toca 640 388
+wait .6
+shot escenarios
+toca 860 300
+wait .1
+toca 860 300
+wait .5
+eval "arena " + G.cfg.arena
+toca 640 187
+wait .5
+toca 790 240
+wait .1
+toca 790 240
+wait .5
+eval "modo " + G.cfg.mode
+toca 640 254
+wait .6
+toca 790 240
+toca 1100 240
+wait .2
+shot minijuegos
+eval "fuera " + str(G.cfg.fuera) + " mix " + str(G.cfg.mix) + " van " + str(G.minis(3).size())
+toca 300 590
+wait .5
+eval "cerrado pk=" + main.screen.pk + " sel " + str(main.screen.sel) + " bots " + str(G.cfg.bots)
+shot fin

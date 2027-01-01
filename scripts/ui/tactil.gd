@@ -3,6 +3,7 @@ class_name Tactil extends CanvasLayer
 ## La palanca aparece donde se apoya el pulgar. Si el dedo se desliza de un botón a otro aprieta los dos: así se salta y se patea,
 ## y como AGARRAR queda sujeto mientras no se levante el dedo, también se puede lanzar o trepar y patear con un solo pulgar.
 const BOT := {"punch": [Vector2(-150, -205), 100.0], "jump": [Vector2(-372, -138), 94.0], "grab": [Vector2(-352, -352), 80.0], "head": [Vector2(-142, -428), 76.0], "drop": [Vector2(-548, -238), 58.0]}
+const PALO := Vector2(250, -235); const LLAVES := ["palo", "punch", "jump", "grab", "head", "drop", "start"]
 static var zonas: Array = []    # lo que se puede tocar fuera de la pelea: [rect, acción]; se rellena al dibujar
 var main; var c: Control; var t := 0.0; var k := 1.0; var W := 1920.0; var sl := 0.0; var sr := 0.0; var dedos := {}; var base := Vector2.ZERO; var palo := Vector2.ZERO; var pop := {}; var antes := ""; var tenia := false
 func _ready() -> void:
@@ -23,10 +24,22 @@ func medir() -> void:
 		var e := maxf(v.x / w.x, v.y / w.y); k = clampf(6.3 / 25.4 * dpi * e / 100.0, .62, 1.15); var s := DisplayServer.get_display_safe_area()   # muescas y esquinas redondeadas
 		if s.size.x > 0: sl = clampf(s.position.x * e, 0.0, 200.0); sr = clampf((w.x - s.end.x) * e, 0.0, 200.0)
 	k *= [.84, 1.0, 1.16][clampi(Game.opt.botones, 0, 2)]
-func _reposo() -> Vector2: return Vector2(sl + 250.0 * k, 1080.0 - 235.0 * k)
-func radio() -> float: return 128.0 * k
-func lugar(a: String) -> Vector2: return Vector2(W - sr, 1080.0) + BOT[a][0] * k if a != "start" else Vector2(W - sr - 66.0, 66.0)
-func tam(a: String) -> float: return BOT[a][1] * k if a != "start" else 46.0
+func _reposo() -> Vector2: return lugar("palo")
+func radio() -> float: return tam("palo")
+## Lo que cada quien acomodó: {botón: [lado, distancia a ese costado, distancia al borde de abajo, tamaño]}. Lo que no está va donde siempre.
+static func puesto(a: String) -> Array: var q = Game.opt.tact.get(a, []); return q if q is Array and q.size() == 4 else []
+func lugar(a: String) -> Vector2:
+	var q := puesto(a)
+	if q.is_empty(): return Vector2(W - sr - 66.0, 66.0) if a == "start" else (Vector2(sl, 1080.0) + PALO * k if a == "palo" else Vector2(W - sr, 1080.0) + BOT[a][0] * k)
+	var r := tam(a) * .7; return Vector2(sl + q[1] * k if q[0] < 0 else W - sr - q[1] * k, 1080.0 - q[2] * k).clamp(Vector2(r, r), Vector2(W - r, 1080.0 - r))
+func tam(a: String) -> float:
+	var q := puesto(a); var s: float = q[3] if not q.is_empty() else 1.0; return (46.0 if a == "start" else (128.0 if a == "palo" else BOT[a][1]) * k) * s
+## Guarda un botón en ese punto de la pantalla.
+func poner(a: String, p: Vector2, s := -1.0) -> void:
+	var q := puesto(a); if s < 0.0: s = q[3] if not q.is_empty() else 1.0
+	var lado := -1 if p.x < W * .5 else 1; Game.opt.tact[a] = [lado, (p.x - sl if lado < 0 else W - sr - p.x) / k, (1080.0 - p.y) / k, s]
+## ¿Ese punto está en la mitad de la palanca? (para zurdos puede ser la derecha)
+func del_palo(p: Vector2) -> bool: return (p.x < W * .5) == (_reposo().x < W * .5)
 func _boton(p: Vector2, lejos := 1.32) -> String:
 	var b := ""; var bd := 1e9
 	for a in BOT.keys() + ["start"]:
@@ -57,13 +70,15 @@ func _input(e: InputEvent) -> void:
 		var b := _boton(e.position)
 		if b == "start": Pads.toque(Pads.DEDO, "start"); return
 		if not usa(): return
-		if b == "" and e.position.x > W * .5: b = _boton(e.position, 1.9)   # cerca alcanza
+		if b == "" and not del_palo(e.position): b = _boton(e.position, 1.9)   # cerca alcanza
 		if b != "" and b != "start": dedos[e.index] = {"q": "boton", "o": b, "a": b}; pop[b] = 1.0; _tic()
-		elif b == "" and e.position.x < W * .5 and not dedos.values().any(func(q): return q.q == "palo"): dedos[e.index] = {"q": "palo"}; base = Vector2(maxf(e.position.x, sl + radio() * .9), minf(e.position.y, 1080.0 - radio() * .8)); palo = e.position
+		elif b == "" and del_palo(e.position) and not dedos.values().any(func(q): return q.q == "palo"):
+			if Game.opt.palo_fijo and e.position.distance_to(_reposo()) > radio() * 1.9: return
+			dedos[e.index] = {"q": "palo"}; palo = e.position; base = _reposo() if Game.opt.palo_fijo else Vector2(clampf(e.position.x, sl + radio() * .9, W - sr - radio() * .9), minf(e.position.y, 1080.0 - radio() * .8))
 	elif dedos.has(e.index):
 		var d: Dictionary = dedos[e.index]
 		if d.q == "palo":
-			palo = e.position; var v := palo - base; if v.length() > radio() * 1.25: base = palo - v.normalized() * radio() * 1.25   # la palanca sigue al dedo
+			palo = e.position; var v := palo - base; if v.length() > radio() * 1.25 and not Game.opt.palo_fijo: base = palo - v.normalized() * radio() * 1.25   # la palanca sigue al dedo
 		elif d.q == "boton": var b := _boton(e.position, 1.12); if b != "" and b != "start" and b != d.a: d.a = b; pop[b] = 1.0
 	_aplica()
 func _aplica() -> void:
@@ -87,15 +102,18 @@ func _pinta() -> void:
 		else: var h: Array = f.pista if f is FighterRed else q.hud.hint_of(f); if not h.is_empty(): pide = h[0]; dice = h[1]
 	_disco(lugar("start"), tam("start"), "start", .62, 0.0)
 	if not usa(): return
-	var a := .85 if vivo or q.state != "pelea" else .5; var R := radio(); var tira: Vector2 = ((palo - base) / R).limit_length(); var usando := dedos.values().any(func(d): return d.q == "palo")
-	c.draw_circle(base, R, Color(Kit.INK, .30 * a + (.10 if usando else 0.0))); c.draw_arc(base, R, 0, TAU, 56, Color(Kit.CREAM, .55 * a), 5.0, true)
-	for i in 4: var u := Vector2.from_angle(i * PI / 2); var o := base + u * R * .78; c.draw_colored_polygon(PackedVector2Array([o + u * 17 * k, o + u.orthogonal() * 15 * k, o - u.orthogonal() * 15 * k]), Color(Kit.CREAM, .5 * a))
-	c.draw_circle(base + tira * R * .72 + Vector2(0, 5), R * .46, Color(Kit.INK, .6 * a)); c.draw_circle(base + tira * R * .72, R * .43, Color(Kit.CREAM, .92 * a if usando else .62 * a))
+	var a: float = (.85 if vivo or q.state != "pelea" else .5) * [.55, 1.0][int(not Game.opt.velo)]; var R := radio(); var tira: Vector2 = ((palo - base) / R).limit_length(); var usando := dedos.values().any(func(d): return d.q == "palo")
+	palanca(c, base, R, tira, a, usando)
 	var ap := Pads.get_ctrl(Pads.DEDO)
 	for b in BOT:
 		if b == "drop" and not (vivo and (f.weapon != "" or f.combo.has("drop"))): continue
 		_disco(lugar(b), tam(b), b, a if not ap.on(b) else 1.0, pop.get(b, 0.0), ap.on(b), pide == b, dice if pide == b else "")
-func _disco(p: Vector2, r: float, a: String, al: float, pp := 0.0, on := false, pide := false, dice := "") -> void:
+static func palanca(c: CanvasItem, o: Vector2, R: float, tira: Vector2, a: float, usando: bool) -> void:
+	c.draw_circle(o, R, Color(Kit.INK, .30 * a + (.10 if usando else 0.0))); c.draw_arc(o, R, 0, TAU, 56, Color(Kit.CREAM, .55 * a), 5.0, true); var s := R / 128.0
+	for i in 4: var u := Vector2.from_angle(i * PI / 2); var q := o + u * R * .78; c.draw_colored_polygon(PackedVector2Array([q + u * 17 * s, q + u.orthogonal() * 15 * s, q - u.orthogonal() * 15 * s]), Color(Kit.CREAM, .5 * a))
+	c.draw_circle(o + tira * R * .72 + Vector2(0, 5), R * .46, Color(Kit.INK, .6 * a)); c.draw_circle(o + tira * R * .72, R * .43, Color(Kit.CREAM, .92 * a if usando else .62 * a))
+func _disco(p: Vector2, r: float, a: String, al: float, pp := 0.0, on := false, pide := false, dice := "") -> void: disco(c, t, k, p, r, a, al, pp, on, pide, dice)
+static func disco(c: CanvasItem, t: float, k: float, p: Vector2, r: float, a: String, al: float, pp := 0.0, on := false, pide := false, dice := "") -> void:
 	var rr := r * (1.0 - .07 * float(on) + .10 * pp); var col: Color = Kit.TOQUE[a]
 	if pide: var w := r * (1.16 + .07 * sin(t * 12.0)); c.draw_circle(p, w, Color(Kit.YEL, .95))
 	c.draw_circle(p + Vector2(0, 7 if not on else 2), rr, Color(Kit.INK, .55 * al)); c.draw_circle(p, rr, Color(col.lightened(.18) if on else col, (.72 if not pide and not on else .96) * al)); c.draw_arc(p, rr - 2.0, 0, TAU, 48, Color(Kit.INK, .85 * al), 5.0, true); c.draw_arc(p, rr * .88, -2.4, -1.2, 14, Color(1, 1, 1, .45 * al), 5.0 * k, true)

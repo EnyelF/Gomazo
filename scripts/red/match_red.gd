@@ -26,6 +26,8 @@ func _process(dt: float) -> void:
 ## Mientras viaja el botón, el muñeco propio ya reacciona: se encoge un instante antes de saltar o pegar.
 func anticipa(dev: int, a: String) -> void: if a in ["jump", "punch", "head"]: for f in fighters: if f.pd.dev == dev and not f.ko: f.previo = .13
 func skip_info(_now := false) -> void: pass
+var lejos_f: Array = []; var estado_cam := -1
+func focos() -> Array: return lejos_f
 
 # ---------------------------------------------------------------- lo que llega
 func dec(v):
@@ -77,6 +79,7 @@ func _cartel(n: String, a: Array) -> void:
 		"goal": hud.goal(a[0], Red.traduce(a[1]), a[2])
 		"round_end": hud.round_end(a[0])
 		"feed": if a[0]: hud.feed(a[0], a[1], a[2])
+		"zoom": zoom_on(a[0], a[1])
 		"wipe": telon = true; llego_mundo = false; hud.wipe(func(): pass)
 func _mundo(ep: int, d: Dictionary) -> void:
 	epoca = ep; nodos.clear(); recursos.clear(); pistas.clear(); muñecos.clear(); fighters.clear(); ghosts.clear(); _soltar(); llego_mundo = true; telon = false; instr = null; ready_ = {}
@@ -195,9 +198,13 @@ func pintar(T: float, cuadros: Array) -> void:
 	var k := clampf((T - a.t) / float(z.t - a.t), 0.0, 1.0 + ADIVINA / float(z.t - a.t)) if z.t > a.t else 0.0
 	Engine.time_scale = clampf(a.ts, .02, 1.0) if not Red.pausado else 0.02
 	camr.position = (a.cp as Vector3).lerp(z.cp, k) if a.cp.distance_squared_to(z.cp) < 25.0 else (a.cp if k < .5 else z.cp); camr.quaternion = (a.cq as Quaternion).slerp(z.cq, k) if a.cp.distance_squared_to(z.cp) < 25.0 else (a.cq if k < .5 else z.cq); camr.fov = lerpf(a.fov, z.fov, k); camr.h_offset = a.ho
+	lejos_f = a.fo; trauma = a.tr if Game.opt.shake else 0.0
 	for i in a.f:
 		var f = muñecos.get(i); if f == null or not is_instance_valid(f) or not f.alive: continue
 		f.poner(a.f[i], z.f.get(i, a.f[i]), k, T)
+	if state in ["intro", "pelea", "fin"] and stage == null and arena != null and a.ho == 0.0:   # cada pantalla encuadra a su gente, no a la de la sala
+		if state == "intro" and estado_cam != epoca: estado_cam = epoca; cam_f = arena.cam.center; cam_d = arena.cam.max * 1.35; zoom_t = 0.0
+		camr.fov = arena.cam.fov; _camera(minf(get_process_delta_time() / maxf(Engine.time_scale, .04), .05))
 	for id in pistas:
 		var p: Pista = pistas[id]; if p.quieto: continue
 		if p.n == null: p.n = nodos.get(id)
