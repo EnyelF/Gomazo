@@ -14,3 +14,5 @@ __pycache__/
 *.key
 *.keystore
 export_credentials.cfg
+*.jks
+clave

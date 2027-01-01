@@ -55,7 +55,7 @@ func slot_of(d: int) -> Slot:
 	return null
 ## Retrocede un paso: si el jugador ya se unió, deshace lo último que eligió; si no, sale a las reglas.
 func back() -> void:
-	var s := slot_of(Pads.last) if Pads.last >= -2 else null
+	var s := slot_of(Pads.last) if Pads.last > -9 else null
 	if Red.invitado():
 		if s == null: main.open(main.make("pause"))
 		else: Red.toca(Pads.last, "head")
@@ -86,6 +86,14 @@ func act(d: int, a: String) -> void:
 			elif a == "drop":   # sumar bots sin salir de esta pantalla
 				var hum := P.filter(func(o): return o.st in [CHAR, NAME, READY]).size(); Game.cfg.bots = (mini(Game.cfg.bots, 8 - hum) + 1) % (9 - hum); snd("pop"); _bots()
 			elif a == "start" or a == "jump": _start()
+## Con los dedos cada cosa se toca directo: los toques se convierten en los botones de siempre.
+func click(id) -> void:
+	if not id is String: return
+	if id == "mando": Tactil.cambiar(); return
+	if not id.begins_with("letra:"): Pads.toque(Pads.DEDO, id); return
+	if Red.invitado(): Red.letra(Pads.DEDO, id.substr(6))
+	else: letra(Pads.DEDO, id.substr(6))
+func letra(d: int, ch: String) -> void: var s := slot_of(d); if s and s.st == NAME and (ch == " " or KB.any(func(f): return f.contains(ch))): _put(s, ch); go_t = -1
 func _antes(d: int, def: String) -> String:   # el último nombre que usó ese control
 	if Pads.far.has(d): return Pads.far[d].nick if Pads.far[d].nick != "" else def
 	return Game.names.get(_key(d), def)
@@ -162,35 +170,56 @@ func step(dt: float) -> void:
 	for s in P: if s.dev >= 0 and s.st in [CHAR, NAME, READY] and not Pads.alive(s.dev) and (not Game.test or s.dev >= Pads.LEJOS): s.st = EMPTY; s.dev = -99; _doll(s); _bots()
 func paint() -> void:
 	Kit.stripes(self, size, Color("#1f5fa8"), Color("#2569b5"), t); title("¿QUIÉN JUEGA?" if Game.sport() else "¿QUIÉN PELEA?")
+	var mio := slot_of(Pads.DEDO)
+	if mio and mio.st == NAME and msg_t <= 0: _teclado_grande(mio); return
 	for i in 8: _panel(i)
+	if Pads.tactil and Red.invitado(): hot.append([Kit.pildora(self, Vector2(1692, 108), 376, 54, "SOLO COMO CONTROL: SÍ" if Red.mando else "SOLO COMO CONTROL: NO", Kit.MINT.darkened(.2) if Red.mando else Color("#5a4a70"), 24), "mando"])
 	var rd := P.filter(func(s): return s.st == READY).size(); var hum := P.filter(func(s): return s.st in [CHAR, NAME, READY]).size()
 	if msg_t > 0: Kit.text(self, Kit.ui(), Vector2(960, 1030), msg, 36, Kit.YEL, 12)
 	elif rd == 1 and hum == 1 and not P.any(func(s): return s.st == BOT): Kit.text(self, Kit.ui(), Vector2(960, 1030), "Hacen falta al menos 2 jugadores: suma otro control o agrega bots", 36, Kit.YEL, 12)
-	elif rd > 0 and rd == hum: Kit.text(self, Kit.big(), Vector2(960, 1030), "¡TODOS LISTOS! PRESIONA SALTAR PARA PELEAR", int(38 + sin(t * 7) * 2), Kit.YEL, 14)
+	elif rd > 0 and rd == hum and slot_of(Pads.DEDO) != null: hot.append([Kit.pildora(self, Vector2(960, 1028), 660 + 10 * sin(t * 7), 78, "¡TODOS LISTOS! A PELEAR" if not Game.sport() else "¡TODOS LISTOS! A JUGAR", Kit.RED, 36), "start"])
+	elif rd > 0 and rd == hum and not (Pads.tactil and Red.invitado()): Kit.text(self, Kit.big(), Vector2(960, 1030), "¡TODOS LISTOS! PRESIONA SALTAR PARA PELEAR", int(38 + sin(t * 7) * 2), Kit.YEL, 14)
+	elif Pads.tactil: Kit.text(self, Kit.ui(), Vector2(960, 1030), "Toca un lugar para unirte. Cada control Bluetooth se une con A o X." if slot_of(Pads.DEDO) == null else "Falta que todos estén listos", 32, Kit.CREAM, 10)
 	elif Pads.xinput_count() >= 4 and not OS.has_environment("SDL_JOYSTICK_RAWINPUT"): Kit.text(self, Kit.ui(), Vector2(960, 1030), "¿Hay más de 4 controles de Xbox? Activa \"Más de 4 controles Xbox\" en Opciones", 32, Kit.CREAM, 10)
 	else: Kit.text(self, Kit.ui(), Vector2(960, 1030), "Control: A o X para unirse     Teclado 1: ESPACIO     Teclado 2: ENTER", 32, Kit.CREAM, 10)
 func _panel(i: int) -> void:
 	var s: Slot = P[i]; var r := rect(i); var c := r.get_center(); var col: Color = Color("#174a85") if s.st == EMPTY else Game.CHARS[s.chr].col.lerp(Kit.INK, .18)
+	if s.dev == Pads.DEDO and s.st == READY: hot.append([Rect2(r.position, Vector2(r.size.x, 300)), "head"])
 	if s.chr == "oveja" and s.st != EMPTY: col = Color("#b9a9c9")
 	if Game.teams() > 0 and s.st == READY: col = Game.TEAMS[s.team].col.lerp(Kit.INK, .12)
 	var g := r.grow(6 * sin(minf(1, s.pop) * PI)); Kit.wrapper(self, g, col, 13, s.st != NAME, 1.0 if s.st != EMPTY else .75)
 	match s.st:
 		EMPTY:
-			var k := .75 + .25 * sin(t * 3 + i); Kit.text(self, Kit.big(), c + Vector2(0, -34), Idioma.t("J%d") % (i + 1), 70, Color(Kit.CREAM, .22)); Kit.text(self, Kit.ui(), c + Vector2(0, 50), "Presiona SALTAR", 34, Color(Kit.CREAM, k), 6); Kit.text(self, Kit.ui(), c + Vector2(0, 92), "para unirte", 34, Color(Kit.CREAM, k), 6)
-		BOT: _place(s, Rect2(c.x - 140, r.position.y + 6, 280, 280)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, 40, Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "BOT", 30, Kit.YEL, 8)
+			var k := .75 + .25 * sin(t * 3 + i); Kit.text(self, Kit.big(), c + Vector2(0, -34), Idioma.t("J%d") % (i + 1), 70, Color(Kit.CREAM, .22)); Kit.text(self, Kit.ui(), c + Vector2(0, 50), "Toca aquí" if Pads.tactil else "Presiona SALTAR", 34, Color(Kit.CREAM, k), 6); Kit.text(self, Kit.ui(), c + Vector2(0, 92), "para unirte", 34, Color(Kit.CREAM, k), 6); _toca(r, "jump")
+		BOT: _place(s, Rect2(c.x - 140, r.position.y + 6, 280, 280)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, 40, Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "BOT", 30, Kit.YEL, 8); _toca(r, "jump")
 		CHAR:
 			_place(s, Rect2(c.x - 145, r.position.y + 4, 290, 290)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 96), Game.CHARS[s.chr].name, 42, Kit.CREAM, 12)
 			for sd in [-1, 1]: var ax: float = c.x + sd * (150 + sin(t * 6) * 6); var ay := c.y - 40; draw_colored_polygon(PackedVector2Array([Vector2(ax + sd * 34, ay), Vector2(ax - sd * 6, ay - 32), Vector2(ax - sd * 6, ay + 32)]), Kit.CREAM)
-			if Pads.mine(s.dev): Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["jump", "Elegir"], ["head", "Salir"]], 17)
-			else: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "Eligiendo desde otra PC...", 28, Kit.CREAM, 8)
+			if s.dev == Pads.DEDO:
+				hot.append([Kit.pildora(self, Vector2(c.x + 92, r.end.y - 36), 200, 54, "ELEGIR", Kit.MINT.darkened(.2), 30), "jump"]); hot.append([Kit.pildora(self, Vector2(c.x - 112, r.end.y - 36), 170, 54, "SALIR", Color("#5a4a70"), 26), "head"])
+				hot.append([Rect2(r.position, Vector2(r.size.x * .36, r.size.y)), "left"]); hot.append([Rect2(r.position + Vector2(r.size.x * .64, 0), Vector2(r.size.x * .36, r.size.y)), "right"]); hot.append([r, "jump"])
+			elif Pads.mine(s.dev): Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["jump", "Elegir"], ["head", "Salir"]], 17)
+			else: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "Eligiendo en otra pantalla...", 28, Kit.CREAM, 8)
 		NAME when not Pads.mine(s.dev):   # alguien de otra PC está escribiendo: no hace falta ver su teclado
 			_place(s, Rect2(c.x - 132, r.position.y + 30, 264, 264)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick if s.nick != "" else "...", Kit.fit(Kit.big(), s.nick if s.nick != "" else "...", 40, 370, true), Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "Escribiendo su nombre...", 28, Kit.CREAM, 8)
 		NAME: _keyboard(s, r)
 		READY:
 			_place(s, Rect2(c.x - 132, r.position.y + 50, 264, 264)); Kit.text(self, Kit.big(), Vector2(c.x, r.end.y - 84), s.nick, Kit.fit(Kit.big(), s.nick, 44, 370, true), Kit.CREAM, 12, Kit.INK, 0, true); Kit.text(self, Kit.big(), Vector2(c.x, r.position.y + 36), "¡LISTO!", 34, Kit.YEL, 10)
+			if Game.teams() > 0 and s.dev == Pads.DEDO: hot.append([Rect2(r.position + Vector2(0, 300), Vector2(r.size.x * .5, 100)), "left"]); hot.append([Rect2(r.position + Vector2(r.size.x * .5, 300), Vector2(r.size.x * .5, 100)), "right"])
 			if Game.teams() > 0: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), Idioma.t("‹  EQUIPO %s  ›") % Idioma.t(Game.TEAMS[s.team].name), 30, Kit.CREAM, 8)
+			elif s.dev == Pads.DEDO: hot.append([Kit.pildora(self, Vector2(c.x - 102, r.end.y - 34), 190, 50, "CAMBIAR", Color("#5a4a70"), 25), "head"]); hot.append([Kit.pildora(self, Vector2(c.x + 102, r.end.y - 34), 190, 50, "+ BOT", Color("#5a4a70"), 25), "drop"])
 			elif Pads.mine(s.dev): Kit.hints(self, Vector2(c.x, r.end.y - 38), s.dev, [["head", "Nombre"], ["drop", "Sumar bot"]], 16)
-			else: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "En otra PC", 28, Kit.CREAM, 8)
+			else: Kit.text(self, Kit.ui(), Vector2(c.x, r.end.y - 38), "En otra pantalla", 28, Kit.CREAM, 8)
+func _toca(r: Rect2, a: String) -> void: if Pads.tactil and slot_of(Pads.DEDO) == null: hot.append([r, a])
+## Para escribir con los dedos el teclado ocupa toda la pantalla.
+func _teclado_grande(s: Slot) -> void:
+	for o in P: if o.pic: o.pic.visible = false
+	var ch: Color = Game.CHARS[s.chr].col; Kit.rrect(self, Rect2(90, 158, 1740, 900), ch.lerp(Kit.INK, .45), 40, 6, Kit.INK, 8); _place(s, Rect2(110, 128, 230, 230)); var nb := Rect2(360, 184, 1130, 120); Kit.rrect(self, nb, Kit.CREAM, 28, 6, Kit.INK, 5)
+	var fs := Kit.fit(Kit.big(), s.nick if s.nick != "" else "A", 74, nb.size.x - 80, true); Kit.text(self, Kit.big(), nb.get_center(), s.nick, fs, Color(Kit.INK, .45) if s.first else Kit.INK, 0, Kit.INK, 0, true)
+	if fmod(t, .8) < .5: var x := nb.get_center().x + Kit.width(Kit.big(), s.nick, fs, true) * .5 + 8; draw_line(Vector2(x, nb.position.y + 24), Vector2(x, nb.end.y - 24), Kit.RED, 7)
+	hot.append([Kit.pildora(self, Vector2(1665, 244), 290, 116, "LISTO", Kit.MINT.darkened(.1), 46), "start"]); var kw := 164.0; var kh := 128.0
+	for y in 4: for i in KB[y].length(): var q := Rect2(128 + i * (kw + 3), 336 + y * (kh + 10), kw - 6, kh); Kit.rrect(self, q, Color(Kit.CREAM, .95), 22, 0, Kit.INK, 6); Kit.text(self, Kit.big(), q.get_center(), KB[y][i], 54, Kit.INK); hot.append([q, "letra:" + KB[y][i]])
+	for b in [[300.0, 300.0, "TILDE", "drop"], [840.0, 740.0, "ESPACIO", "punch"], [1480.0, 480.0, "BORRAR", "head"]]: hot.append([Kit.pildora(self, Vector2(b[0], 966), b[1], 120, b[2], Color("#5a4a70") if b[3] != "punch" else Color("#8d7aa8"), 38), b[3]])
 func _place(s: Slot, r: Rect2) -> void:
 	if s.pic: s.pic.visible = true; s.pic.position = r.position; s.pic.size = r.size
 	if s.view: s.view.get_node("doll").pose = "cheer" if s.st == READY else ("wave" if s.st == CHAR else "idle")

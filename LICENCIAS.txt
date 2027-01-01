@@ -22,6 +22,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
+SOLO EN LA VERSIÓN ANDROID (el texto completo de Apache-2.0 está más abajo)
+
+- AndroidX (activity, annotation, collection, core, fragment, lifecycle y otros)
+    (c) The Android Open Source Project
+    Licencia: Apache-2.0
+
+- Kotlin standard library y kotlinx.coroutines
+    (c) JetBrains s.r.o. and Kotlin Programming Language contributors
+    Licencia: Apache-2.0
+
+- Google Play Expansion y Licensing (parte de la plantilla de Godot)
+    (c) The Android Open Source Project, Google Inc.
+    Licencia: Apache-2.0
+
+- Android Frame Pacing (Swappy)
+    (c) The Android Open Source Project
+    Licencia: Apache-2.0
+
+- JSpecify
+    (c) The JSpecify Authors
+    Licencia: Apache-2.0
+
+- LLVM libc++
+    (c) LLVM Project contributors
+    Licencia: Apache-2.0 WITH LLVM-exception
+
+
 COMPONENTES DE TERCEROS INCLUIDOS EN EL MOTOR
 
 - Godot Engine

@@ -1,0 +1,25 @@
+# pausa y remate con los dedos
+wait .4
+gd G.cfg.merge({"mode": "clasico", "arena": "volcan", "bots": 2, "remate": 2, "rounds": 1, "sorpresa": 0, "teams": 0}, true); main.go("lobby")
+wait 1.5
+toca 260 350
+wait .2
+toca 358 516
+wait .2
+toca 1665 244
+wait .5
+toca 960 1028
+wait 4.3
+gd for q in m.fighters: if q.pd.bot: q.pd.dev = -99; q.stamina = 1.0
+toca 2094 66
+wait .3
+shot pausa
+toca 960 400
+wait .3
+gd G.test_skip = false
+gd for q in m.fighters.duplicate(): if q.pd.dev != -3: q.die("caida")
+wait 5.0
+shot remate
+toca 260 905
+wait .6
+shot remate2

@@ -2,12 +2,13 @@ config_version=5
 
 [application]
 config/name="¡GOMAZO!"
-config/version="1.4"
+config/version="1.5"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 run/main_scene="res://main.tscn"
 boot_splash/bg_color=Color(0.169, 0.071, 0.188, 1)
 boot_splash/show_image=false
 config/icon="res://icon.png"
+config/quit_on_go_back=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Gomazo"
 
@@ -23,7 +24,8 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/mode=3
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="keep_height"
+window/handheld/orientation=4
 
 [physics]
 3d/physics_engine="Jolt Physics"
@@ -38,7 +40,7 @@ jolt_physics_3d/limits/max_bodies=2048
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/vram_compression/import_etc2_astc=false
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2

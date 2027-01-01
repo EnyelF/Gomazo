@@ -5,7 +5,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; Red.main = self
 	if relaunch(): return
 	ui = CanvasLayer.new(); ui.layer = 10; add_child(ui); top = CanvasLayer.new(); top.layer = 30; add_child(top)
-	curtain = Control.new(); curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_child(curtain); curtain.draw.connect(func(): if wt >= 0: Hud.draw_wipe(curtain, wt))
+	curtain = Control.new(); curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_child(curtain); var ta := Tactil.new(); ta.main = self; add_child(ta); curtain.draw.connect(func(): if wt >= 0: Hud.draw_wipe(curtain, wt))
 	Pads.action.connect(_act); Pads.pads_changed.connect(_pads); _swap("title")
 ## Más de 4 controles de Xbox: Windows solo entrega 4 por XInput, así que se reinicia leyendo los controles en crudo.
 func relaunch() -> bool:
@@ -54,11 +54,20 @@ func _demo() -> void:
 	match_ = MatchScene.new(); match_.demo = true; match_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(match_)
 func _process(dt: float) -> void:
 	if wt >= 0:
-		wt += minf(dt / maxf(Engine.time_scale, .01), .05) * 2.0; curtain.queue_redraw()
+		Kit.marco(curtain); wt += minf(dt / maxf(Engine.time_scale, .01), .05) * 2.0; curtain.queue_redraw()
 		if wt >= 1.0 and not wdone: wdone = true; wt = 1.0; wcb.call()
 		if wt >= 1.25: busy = false
 		if wt >= 2.0: wt = -1.0
 	if not cur in ["match", "results", "sala"] and not Red.invitado() and not busy and not Game.test: _unknown()
+## Botón "atrás" de Android, y pausa si se sale del juego a mitad de una partida.
+func _notification(q: int) -> void:
+	if q == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if busy: return
+		Pads.last = Pads.DEDO; var s := focus()
+		if s and s.can_back(): s.back()
+		elif cur == "match": _act(Pads.DEDO, "start")
+		elif cur == "title": menu("salir")
+	elif q == NOTIFICATION_APPLICATION_PAUSED and cur == "match" and match_ and over.is_empty() and not Red.invitado() and not match_.state in ["info", "arma"] and match_.stage == null and not get_tree().paused: pause()
 func _unknown() -> void:
 	for d in Pads.connected():
 		if not asked.has(d) and Pads.needs_setup(d) and not over.any(func(o): return o is Wizard): asked[d] = true; wizard(d); return

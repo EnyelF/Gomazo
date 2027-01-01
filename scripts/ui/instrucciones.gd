@@ -37,7 +37,7 @@ static func _stick(c: CanvasItem, o: Vector2, r: float, d: int, t: float) -> voi
 	for k in 4: var u := Vector2.from_angle(k * PI / 2); c.draw_colored_polygon(PackedVector2Array([o + u * r * 1.42, o + u * r * 1.14 + u.orthogonal() * r * .2, o + u * r * 1.14 - u.orthogonal() * r * .2]), Kit.INK)
 
 func paint(c: Control) -> void:
-	var t: float = m.st; var k := Kit.back(t * 2.6); var d := dev(); c.draw_rect(Rect2(0, 0, 1920, 1080), Color(Kit.INK, .46 * minf(1.0, t * 4.0)))
+	var t: float = m.st; var k := Kit.back(t * 2.6); var d := dev(); c.draw_rect(Kit.todo(), Color(Kit.INK, .46 * minf(1.0, t * 4.0)))
 	# título, categoría y ronda
 	var nm: String = mo.name; var s := Kit.fit(Kit.big(), nm, 74, 1040); var w := maxf(Kit.width(Kit.big(), nm, s) + 200, 640) * maxf(k, .15); Kit.wrapper(c, Rect2(960 - w * .5, 44, w, 122), Kit.RED, 17); if k > .8: Kit.text(c, Kit.big(), Vector2(960, 108), nm, s, Kit.CREAM, 18)
 	var cw := Kit.width(Kit.big(), ct.name, 27) + 54; Kit.rrect(c, Rect2(960 - cw * .5, 18, cw, 46), ct.col, 23, 4, Kit.INK, 4); Kit.text(c, Kit.big(), Vector2(960, 41), ct.name, 27, Kit.CREAM, 9)
@@ -74,5 +74,9 @@ func _people(c: Control, t: float, k: float) -> void:
 func _clock(c: Control, t: float, d: int) -> void:
 	var u := clampf(1.0 - t / m.INFO, 0.0, 1.0); var o := Vector2(1774, 930); var n := ceili(m.INFO - t); var b := 1.0 + (.18 * (1.0 - fmod(t, 1.0)) if n <= 3 else 0.0)
 	c.draw_circle(o, 74 * b, Kit.INK); c.draw_circle(o, 66 * b, Kit.CREAM); c.draw_arc(o, 56 * b, -PI / 2, -PI / 2 + TAU * u, 48, Kit.RED if n <= 3 else Kit.MINT, 16 * b, true); Kit.text(c, Kit.big(), o, str(maxi(0, n)), int(54 * b), Kit.RED if n <= 3 else Kit.INK)
+	if Pads.tactil:   # se toca en cualquier lado para decir "listo"
+		Tactil.zona(Kit.pildora(c, Vector2(1180, 1030), 300, 72, "OMITIR", Color("#5a4a70"), 28).grow(14), "start")
+		if Tactil.usa(): var ya: bool = m.ready_.keys().any(func(p): return p.dev == Pads.DEDO); Kit.pildora(c, Vector2(800, 1030), 400, 72 + (4.0 * sin(t * 6.0) if not ya else 0.0), "¡LISTO!" if ya else "ESTOY LISTO", Kit.MINT.darkened(.35 if ya else .12), 32); Tactil.zona(Kit.todo(), "jump")
+		return
 	if hs.is_empty(): return
 	Kit.hints(c, Vector2(960, 1042), d, [["jump", "ESTOY LISTO"], ["start", "OMITIR"]], 22)

@@ -1,8 +1,10 @@
 extends Screen
 ## Opciones. Los cambios se aplican al instante.
 var from_pause := false; var bump := 0.0
-var rows := [["lang", "IDIOMA / LANGUAGE", ["ESPAÑOL", "ENGLISH"], ""], ["quality", "CALIDAD", ["BAJA", "MEDIA", "ALTA"], "Baja para PC viejas. Alta suaviza bordes y sombras."], ["music", "MÚSICA", 10, ""], ["sfx", "EFECTOS", 10, ""], ["fullscreen", "PANTALLA COMPLETA", null, ""], ["rumble", "VIBRACIÓN", null, "Solo en controles que la tienen."], ["shake", "TEMBLOR DE CÁMARA", null, ""], ["more_pads", "MÁS DE 4 CONTROLES XBOX", null, "Windows limita los controles de Xbox a 4. Actívalo si conectas 5 o más. El juego se reinicia al volver."]]
-func opened() -> void: if from_pause: rows.pop_back()
+var rows := [["lang", "IDIOMA / LANGUAGE", ["ESPAÑOL", "ENGLISH"], ""], ["quality", "CALIDAD", ["BAJA", "MEDIA", "ALTA"], "Baja para PC viejas. Alta suaviza bordes y sombras."], ["music", "MÚSICA", 10, ""], ["sfx", "EFECTOS", 10, ""], ["fullscreen", "PANTALLA COMPLETA", null, ""], ["rumble", "VIBRACIÓN", null, "En controles y celulares que la tienen."], ["shake", "TEMBLOR DE CÁMARA", null, ""], ["more_pads", "MÁS DE 4 CONTROLES XBOX", null, "Windows limita los controles de Xbox a 4. Actívalo si conectas 5 o más. El juego se reinicia al volver."]]
+func opened() -> void:
+	rows = rows.filter(func(r): return not (r[0] == "more_pads" and (from_pause or OS.get_name() != "Windows") or r[0] == "fullscreen" and OS.has_feature("mobile")))
+	if Pads.tactil: rows.insert(2, ["botones", "BOTONES EN PANTALLA", ["CHICOS", "MEDIANOS", "GRANDES"], "El tamaño de la palanca y de los botones para tocar."])
 func act(_d: int, a: String) -> void:
 	match a:
 		"up": sel = posmod(sel - 1, rows.size() + 1); snd()
@@ -18,7 +20,10 @@ func _bye() -> void:
 	if not from_pause and main.relaunch(): return
 	main.back(self)
 func hover(i) -> void: if i >= 0 and sel != i: sel = i
-func click(i) -> void: sel = i; act(0, "jump")
+func click(i) -> void:
+	sel = i
+	if i < rows.size() and rows[i][2] is int and toco.x > 1000: Game.opt[rows[i][0]] = clampi(int((toco.x - 1026) / 47.0) + 1, 0, 10); bump = 1; Sfx.volumes(); Sfx.play("ui_ok"); return   # el caramelo que se tocó
+	act(0, "jump")
 func _ch(d: int, wrap := false) -> void:
 	if sel >= rows.size(): return
 	var k: String = rows[sel][0]; if k == "lang": bump = 1; Game.toggle_lang(); snd(); return
@@ -32,7 +37,7 @@ func _ch(d: int, wrap := false) -> void:
 	if k == "rumble" and v: for q in Pads.connected(): Pads.rumble(q, .7, .7, .25)
 func step(dt: float) -> void: bump = maxf(0, bump - dt * 5)
 func paint() -> void:
-	draw_rect(Rect2(0, 0, W, H), Color("#0f6b58")) if from_pause else Kit.stripes(self, size, Color("#0f6b58"), Color("#127863"), t); title("OPCIONES")
+	draw_rect(Kit.todo(), Color("#0f6b58")) if from_pause else Kit.stripes(self, size, Color("#0f6b58"), Color("#127863"), t); title("OPCIONES")
 	for i in rows.size():
 		var r = rows[i]; var on := sel == i; var y := 170.0 + i * 88; var bx := Rect2(360, y, 1200, 76); Kit.rrect(self, bx, Kit.CREAM if on else Color("#0a4d40"), 20, 5 if on else 0, Kit.YEL, 7); Kit.text(self, Kit.ui(), Vector2(405, y + 38), r[1], 36, Kit.INK if on else Kit.CREAM, 0, Kit.INK, -1); hot.append([bx, i]); var v = Game.opt[r[0]] if r[0] != "lang" else int(Idioma.en)
 		if r[2] is int: for n in 10: Kit.candy(self, Vector2(1050 + n * 47, y + 38), 13 * (1 + (.35 * bump if on and n == v - 1 else 0.0)), Kit.RED if on else Kit.YEL, n < v)

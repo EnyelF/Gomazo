@@ -1,5 +1,5 @@
-¡GOMAZO! 1.4  -  pelea de gomitas para 2 a 8 jugadores, en una PC o en línea
-====================================================================
+¡GOMAZO! 1.5  -  pelea de gomitas para 2 a 8 jugadores, en PC, celular o en línea
+================================================================================
 
 COMO JUGAR
 1. Descomprime el zip y abre GOMAZO.exe (no hay que instalar nada).
@@ -9,6 +9,27 @@ COMO JUGAR
    personaje, escribe su nombre con el teclado en pantalla y marca LISTO.
 4. Si faltan jugadores, presiona TIRAR EL ARMA (Y / triángulo) en esa pantalla
    para sumar bots.
+
+EN CELULARES Y TABLETAS ANDROID
+Necesita Android 7 o más nuevo.
+1. Pasa GOMAZO.apk al celular (por cable, Drive, WhatsApp...) y ábrelo.
+2. Android avisa que no viene de la tienda: elige CONFIGURACIÓN y permite instalar
+   apps desde esa aplicación. Si Play Protect pregunta, MÁS DETALLES > INSTALAR DE
+   TODOS MODOS.
+- La palanca aparece donde apoyas el pulgar izquierdo. A la derecha están SALTAR
+  (flecha), GOLPEAR (puño), AGARRAR (mano) y CABEZAZO (carita). TIRAR EL ARMA
+  aparece cuando tienes una. El botón que conviene se ilumina.
+- Desliza el pulgar de SALTAR a GOLPEAR para la patada voladora. Si empiezas en
+  AGARRAR y deslizas a otro botón, sigues agarrando: así se lanza y se trepa.
+- El tamaño de los botones se cambia en OPCIONES > BOTONES EN PANTALLA.
+- También sirven los controles Bluetooth: varias personas en una tableta, o en un
+  celular conectado a la tele.
+- CADA UNO CON SU CELULAR: una persona crea la sala (en la PC o en un celular) y los
+  demás, conectados al mismo wifi, la ven en JUGAR EN LÍNEA y entran con un toque,
+  sin escribir el código.
+- EL CELULAR COMO CONTROL: dentro de la sala toca SOLO COMO CONTROL y mira la
+  partida en la PC o la tele. Sirve cuando faltan controles.
+- Un celular también puede crear la sala, pero conviene que la cree una PC.
 
 IDIOMA
 El juego está en español y en inglés. La primera vez usa el idioma de Windows.
@@ -100,12 +121,14 @@ otras más. Funciona en todos los minijuegos. En las reglas se elige A VECES, EN
 RONDA o NO.
 
 JUGAR EN LÍNEA (beta)
-Cada quien en su casa y con su pantalla, hasta 8 jugadores. En cada PC pueden
-jugar una o varias personas. Todos necesitan la misma versión del juego.
+Cada quien en su casa y con su pantalla, hasta 8 jugadores, mezclando PC y
+celulares. En cada PC pueden jugar una o varias personas. Todos necesitan la misma
+versión del juego.
 1. Una persona elige JUGAR EN LÍNEA > CREAR UNA SALA y les pasa el código a los
    demás. Conviene que sea quien tenga la mejor PC y la mejor conexión, porque la
    partida corre ahí. Si cierra el juego, se cierra la sala.
-2. Los demás eligen JUGAR EN LÍNEA > ENTRAR CON UN CÓDIGO.
+2. Los demás eligen JUGAR EN LÍNEA > ENTRAR CON UN CÓDIGO. Si están en la misma
+   casa, la sala les aparece sola y basta con elegirla.
 3. Quien creó la sala elige las reglas; después, cada persona elige su personaje.
 - Si Windows pregunta por el firewall la primera vez, elige PERMITIR.
 - NO PUEDE ENTRAR: a los pocos segundos le aparece un código a quien intenta
@@ -118,7 +141,7 @@ jugar una o varias personas. Todos necesitan la misma versión del juego.
   descargas. Quemados y ¡Pared a la vista! son los que más lo sienten.
 - Si a alguien se le corta internet, lo reemplaza un bot y recupera su personaje
   cuando vuelve.
-- PRIVACIDAD: las PC se conectan directo entre sí, y el código lleva la dirección
+- PRIVACIDAD: los juegos se conectan directo entre sí, y el código lleva la dirección
   de internet de quien creó la sala. Compártelo solo con amigos y no lo muestres
   en un directo. Para averiguar esa dirección, el juego consulta un servicio
   público de Google y otro de Cloudflare; no se les manda nada más.
@@ -138,7 +161,8 @@ CONECTAR CONTROLES
 
 SI VA LENTO
 OPCIONES > CALIDAD > BAJA. Necesita Windows 10 u 11 de 64 bits y una placa de
-video (o gráficos integrados) con OpenGL 3.3.
+video (o gráficos integrados) con OpenGL 3.3. En Android baja solo la calidad si
+la pelea no va fluida; ayuda jugar con pocos bots.
 
 ARCHIVOS
 Las opciones y los nombres se guardan en %APPDATA%\Gomazo.

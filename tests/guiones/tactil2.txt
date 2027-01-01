@@ -1,0 +1,53 @@
+# pelea, ayudas, combinación para despertar, remate, pausa, opciones, controles y salas en una pantalla táctil ancha
+wait .5
+toca 330 678
+wait 1.4
+shot controles
+gd main.go("options")
+wait 1.4
+shot opciones
+gd main.go("online")
+wait 1.4
+shot linea
+gd Red.radar_t = 50.0; Red.cercanas = {"K7M2QX8D4T": ["ENYEL", Red.VER, 99999999], "K7M2QX8D4R": ["MAGO", 1, 99999999]}
+wait .1
+shot linea2
+gd Pads.last = Pads.DEDO; main.screen.modo = "codigo"
+wait .3
+shot codigo
+gd G.set_meta("con_info", 1); G.cfg.merge({"mode": "clasico", "arena": "sushi", "bots": 3, "remate": 2, "rounds": 1, "sorpresa": 0, "teams": 0}, true); main.go("lobby")
+wait 1.6
+toca 260 350
+wait .3
+toca 358 516
+wait .3
+toca 1665 244
+wait .5
+toca 960 1028
+wait 1.6
+shot instrucciones
+toca 800 1030
+wait .25
+shot instrucciones_listo
+wait 4.6
+shot pelea
+apoya 0 200 800
+desliza 0 300 760
+apoya 1 1570 730
+wait .4
+shot agarra
+levanta 1
+levanta 0
+gd var f = m.fighters.filter(func(q): return q.pd.dev == -3)[0]; f.knock_out()
+wait 1.0
+shot combo
+toca 1850 66
+wait .5
+shot pausa
+toca 960 400
+wait .4
+gd for f in m.fighters.duplicate(): if f.pd.dev != -3: f.die("caida")
+wait 5
+shot remate
+wait 1
+shot remate2

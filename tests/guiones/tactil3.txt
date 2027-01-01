@@ -1,0 +1,23 @@
+# el celular como control de la sala (sin 3D), simulando que se está adentro
+wait .5
+gd G.cfg.merge({"mode": "clasico", "arena": "volcan", "bots": 3, "remate": 2, "rounds": 1, "sorpresa": 0, "teams": 0}, true); main.go("lobby")
+wait 1.6
+toca 260 350
+wait .3
+toca 358 516
+wait .3
+toca 1665 244
+wait .5
+toca 960 1028
+wait 4.5
+gd Red.set_process(false); Red.set_physics_process(false); Red.mando = true; Red.rol = Red.INVITADO; Red.estado = "dentro"; Red.lag = 9
+wait .3
+shot mando
+gd var f = m.fighters.filter(func(q): return q.pd.dev == -3)[0]; f.knock_out()
+wait 1.2
+shot mando_combo
+gd Red.rol = Red.NADA; Red.mando = false; Red.rol = Red.INVITADO; Red.estado = "dentro"; main.open(main.make("pause"))
+wait .4
+shot pausa_sala
+gd Red.rol = Red.NADA; main.close(main.over[-1])
+wait .2

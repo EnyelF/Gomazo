@@ -1,5 +1,5 @@
-¡GOMAZO! 1.4  -  gummy brawler for 2 to 8 players, on one PC or online
-==================================================================
+¡GOMAZO! 1.5  -  gummy brawler for 2 to 8 players, on PC, phone or online
+========================================================================
 
 HOW TO PLAY
 1. Unzip and open GOMAZO.exe (nothing to install).
@@ -8,6 +8,25 @@ HOW TO PLAY
 3. PLAY > choose the rules > each player presses JUMP to join, picks a
    character, types their name on the on-screen keyboard and selects DONE.
 4. Short on players? Press DROP WEAPON (Y / triangle) on that screen to add bots.
+
+ON ANDROID PHONES AND TABLETS
+Needs Android 7 or newer.
+1. Send GOMAZO.apk to the phone (cable, Drive, WhatsApp...) and open it.
+2. Android warns that it isn't from the store: choose SETTINGS and allow that app to
+   install apps. If Play Protect asks, MORE DETAILS > INSTALL ANYWAY.
+- The stick shows up wherever you rest your left thumb. On the right: JUMP (arrow),
+  PUNCH (fist), GRAB (hand) and HEADBUTT (face). DROP WEAPON appears when you have
+  one. The most useful button lights up.
+- Slide your thumb from JUMP to PUNCH for the flying kick. If you start on GRAB and
+  slide to another button you keep grabbing: that's how you throw and climb.
+- Change the button size in OPTIONS > ON-SCREEN BUTTONS.
+- Bluetooth controllers work too: several people on one tablet, or on a phone
+  connected to the TV.
+- EVERYONE ON THEIR OWN PHONE: one person creates the room (on the PC or a phone) and
+  the others, on the same wifi, see it in PLAY ONLINE and join with one tap, no code.
+- YOUR PHONE AS A CONTROLLER: inside the room tap CONTROLLER ONLY and watch the match
+  on the PC or TV. Handy when you're short on controllers.
+- A phone can create the room too, but a PC is a better choice.
 
 LANGUAGE
 The game is in English and Spanish. The first time it uses Spanish if Windows is
@@ -98,12 +117,13 @@ heads, double punch, spring feet, soapy floor, lights out and more. It works in
 every minigame. In the rules you can choose SOMETIMES, EVERY ROUND or NO.
 
 PLAYING ONLINE (beta)
-Everyone at home on their own screen, up to 8 players. One or more people can play
-on each PC. Everybody needs the same version of the game.
+Everyone at home on their own screen, up to 8 players, mixing PCs and phones. One or
+more people can play on each PC. Everybody needs the same version of the game.
 1. One person chooses PLAY ONLINE > CREATE A ROOM and sends the code to the rest.
    Best if it's whoever has the best PC and connection, because the match runs
    there. If they close the game, the room closes.
-2. The others choose PLAY ONLINE > JOIN WITH A CODE.
+2. The others choose PLAY ONLINE > JOIN WITH A CODE. If they are in the same house,
+   the room shows up by itself and they just pick it.
 3. Whoever created the room sets the rules; then everyone picks a character.
 - If Windows asks about the firewall the first time, choose ALLOW.
 - SOMEONE CAN'T GET IN: after a few seconds they'll see a code on their screen.
@@ -116,7 +136,7 @@ on each PC. Everybody needs the same version of the game.
   downloads both help. Dodgeball and Wall incoming! suffer the most.
 - If someone's internet drops, a bot fills in and they get their character back
   when they return.
-- PRIVACY: the PCs connect directly to each other, and the code contains the
+- PRIVACY: the games connect directly to each other, and the code contains the
   internet address of whoever created the room. Share it only with friends and
   don't show it on stream. To find out that address, the game asks a public Google
   service and a Cloudflare one; nothing else is sent to them.
@@ -136,7 +156,8 @@ CONNECTING CONTROLLERS
 
 IF IT RUNS SLOWLY
 OPTIONS > QUALITY > LOW. You need 64-bit Windows 10 or 11 and a graphics card (or
-integrated graphics) with OpenGL 3.3.
+integrated graphics) with OpenGL 3.3. On Android the quality drops by itself if the
+match isn't smooth; playing with fewer bots helps.
 
 FILES
 Options and names are saved in %APPDATA%\Gomazo.

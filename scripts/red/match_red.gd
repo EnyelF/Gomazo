@@ -7,6 +7,7 @@ var nodos := {}; var recursos := {}; var pistas := {}; const ADIVINA := 24.0; va
 const PERMITIDAS := ["StandardMaterial3D", "ShaderMaterial", "BoxMesh", "SphereMesh", "CylinderMesh", "PlaneMesh", "QuadMesh", "TorusMesh", "CapsuleMesh", "PrismMesh", "TextMesh", "ArrayMesh", "MultiMesh", "ImageTexture", "Environment", "Sky", "Gradient", "GradientTexture1D", "GradientTexture2D", "Curve", "FastNoiseLite", "NoiseTexture2D"]
 
 func _ready() -> void:
+	add_to_group("partida")
 	party = Game.party(); mode = Game.cfg.mode; camr = Camera3D.new(); camr.fov = 42; camr.far = 220; camr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(camr); camr.current = true; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hud = load("res://scripts/ui/hud.gd").new(); hud.m = self; add_child(hud); state = "carga"
 func _exit_tree() -> void:
@@ -150,7 +151,9 @@ func _alta(q: Array) -> void:
 			n = ClassDB.instantiate(c)
 			for k in d: if not k.begins_with("_s"): n.set(k, dec(d[k]))
 			if n is Label3D: n.text = Red.traduce(n.text)
-			if n is DirectionalLight3D and Game.opt.quality == 0: n.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			if n is DirectionalLight3D:
+				if Game.opt.quality == 0: n.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+				if n.shadow_enabled: n.add_to_group("sol"); n.shadow_enabled = Game.alivio < 2
 	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; nodos[q[0]] = n
 	if c != "Fighter" and n is Node3D: n.transform = q[3]; n.visible = q[4]
 	if not n.is_inside_tree(): par.add_child(n)

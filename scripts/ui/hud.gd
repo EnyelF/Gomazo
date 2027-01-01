@@ -1,7 +1,7 @@
 class_name Hud extends CanvasLayer
 ## Marcador, nombres sobre los muñecos, avisos y carteles de ronda.
 var m; var c: Control; var t := 0.0; var feed_l: Array = []; var al := ""; var al_t := 0.0; var ban := ""; var ban2 := ""; var ban_c := Kit.YEL; var ban_t := -1.0; var tags := {}; var wipe_t := -1.0; var wipe_cb: Callable; var wiped := false; var go_t := 0.0
-func _ready() -> void: layer = 5; c = Control.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c); c.draw.connect(_draw_all); visible = not m.demo
+func _ready() -> void: layer = 5; c = Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c); Kit.marco(c); c.draw.connect(_draw_all); visible = not m.demo
 var gl := {}; var gl_t := 0.0; var tip_t := {}
 func round_start() -> void:
 	Red.hud("round_start", []); ban = Game.MODES[m.mode].name; ban2 = Game.MODES[m.mode].short; gl_t = 0.0; ban_c = Kit.YEL; ban_t = 0.0; feed_l.clear(); al_t = 0; tags.clear()
@@ -29,8 +29,10 @@ func _process(dt: float) -> void:
 		wipe_t += r * 1.5
 		if wipe_t >= 1.0 and not wiped: wiped = true; wipe_cb.call()
 		if wipe_t >= 2.0: wipe_t = -1
+	Kit.marco(c)
 	if visible: c.queue_redraw()
 func _draw_all() -> void:
+	Tactil.zonas.clear()
 	if m.world == null: return
 	if m.state in ["info", "arma"]:
 		if m.instr: m.instr.paint(c)
@@ -55,13 +57,14 @@ func _draw_all() -> void:
 ## Cortina de caramelos rayada: 0→1 tapa, 1→2 destapa.
 static func draw_wipe(cv: CanvasItem, k: float) -> void:
 	for i in 9:
-		var d := (i % 2) * .12; var a := Kit.ease_out(clampf((k - d) / .85, 0, 1)); var b := Kit.ease_out(clampf((k - 1.05 - d) / .8, 0, 1)); var x0 := -60.0 + b * 2060; var x1 := -60.0 + a * 2060; if x1 - x0 < 2: continue
-		if i % 2: var tmp := 1920 - x1; x1 = 1920 - x0; x0 = tmp
-		cv.draw_rect(Rect2(x0, i * 120.0, x1 - x0, 121), [Kit.RED, Kit.YEL, Kit.PURP, Kit.MINT, Kit.PINK][i % 5])
+		var L := 1920.0 + 2 * Kit.orilla; var d := (i % 2) * .12; var a := Kit.ease_out(clampf((k - d) / .85, 0, 1)); var b := Kit.ease_out(clampf((k - 1.05 - d) / .8, 0, 1)); var x0 := -60.0 + b * (L + 140); var x1 := -60.0 + a * (L + 140); if x1 - x0 < 2: continue
+		if i % 2: var tmp := L - x1; x1 = L - x0; x0 = tmp
+		cv.draw_rect(Rect2(x0 - Kit.orilla, i * 120.0, x1 - x0, 121), [Kit.RED, Kit.YEL, Kit.PURP, Kit.MINT, Kit.PINK][i % 5])
 func _banner() -> void:
 	var k := Kit.back(ban_t * 3.0); var y := 170.0 if m.state == "intro" else 230.0; var s := Kit.fit(Kit.big(), ban, 84, 1300); var w := Kit.width(Kit.big(), ban, s) + 190; Kit.wrapper(c, Rect2(960 - w * .5 * k, y - 80, w * k, 160), Kit.RED if m.state == "intro" else ban_c.lerp(Kit.INK, .15), 17)
 	if k > .7: Kit.text(c, Kit.big(), Vector2(960, y - 14), ban, s, Kit.CREAM, 20); Kit.text(c, Kit.ui(), Vector2(960, y + 48), ban2, 34, Kit.CREAM, 8)
 func _score() -> void:
+	if Pads.tactil: _score_chico(); return
 	var ps: Array = Game.players; var n := ps.size(); var w := minf(226, 1800.0 / n - 10); var x := 960 - (w + 10) * n * .5 + 5; var goal: int = Game.cfg.rounds
 	for p in ps:
 		var on: bool = m.fighters.any(func(f): return f.alive and f.pd == p); var r := Rect2(x, 978, w, 78); Kit.rrect(c, r, (p.color().lerp(Kit.INK, .30) if on else Color("#4a3a55")), 18, 4, Kit.INK, 5); c.draw_circle(r.position + Vector2(38, 34), 37, Kit.INK); c.draw_circle(r.position + Vector2(38, 34), 33, p.color().lightened(.35) if on else Color("#7a6a85")); c.draw_texture_rect(Portraits.tex[p.chr], Rect2(r.position + Vector2(-4, -12), Vector2(84, 84)), false, Color.WHITE if on else Color(.55, .5, .6)); Kit.text(c, Kit.big(), r.position + Vector2(82, 25), p.name, Kit.fit(Kit.big(), p.name, 21, w - 94, true), Kit.CREAM, 6, Kit.INK, -1, true)
@@ -72,22 +75,32 @@ func _score() -> void:
 		if p.guest and vt == "" and m.state == "fin": pass
 		if not on and m._respawning(): Kit.text(c, Kit.ui(), r.position + Vector2(38, 34), "...", 40, Kit.CREAM, 8)
 		x += w + 10
+## En pantallas táctiles el marcador va más angosto, entre los pulgares: cara y puntaje.
+func _score_chico() -> void:
+	var ps: Array = Game.players; var n := ps.size(); var w := clampf((1920.0 + 2.0 * Kit.orilla - 1240.0) / n - 8.0, 84.0, 170.0); var x := 960.0 - (w + 8) * n * .5 + 4
+	for p in ps:
+		var on: bool = m.fighters.any(func(f): return f.alive and f.pd == p); var r := Rect2(x, 1000, w, 62); Kit.rrect(c, r, (p.color().lerp(Kit.INK, .30) if on else Color("#4a3a55")), 18, 4, Kit.INK, 5); c.draw_texture_rect(Portraits.tex[p.chr], Rect2(r.position + Vector2(-6, -16), Vector2(74, 74)), false, Color.WHITE if on else Color(.55, .5, .6))
+		var kg: float = {"colina": m.HILL_GOAL, "corona": 18.0, "escalada": Escalada.GOAL}.get(m.mode, 0.0); var vt: String = m.modo.value_tx(p) if m.modo and m.state != "fin" else ""; var tx := vt if vt != "" else str(p.score)
+		if kg > 0.0 and m.state != "fin": tx = str(ceili(maxf(0.0, kg - p.kth)))
+		if w >= 84.0: Kit.text(c, Kit.big(), r.position + Vector2(62 + (w - 66) * .5, 33), tx, Kit.fit(Kit.big(), tx, 32, w - 64), Kit.YEL if on else Kit.CREAM, 9)
+		if p.dev == Pads.DEDO and not p.bot: c.draw_colored_polygon(PackedVector2Array([Vector2(x + w * .5, 982), Vector2(x + w * .5 - 13, 962), Vector2(x + w * .5 + 13, 962)]), Kit.YEL)
+		x += w + 8
 func _feed() -> void:
-	var y := 60.0
+	var y := 60.0 if not Pads.tactil or Kit.orilla > 110.0 else 150.0   # deja lugar al botón de pausa
 	for f in feed_l:
 		var a := minf(1, f.t * 2); var tx: String = f.b.name + (" " + f.w if f.a == null else ""); var wb := Kit.width(Kit.ui(), tx, 28, true); var x := 1880.0; Kit.rrect(c, Rect2(x - wb - 74 - (150 if f.a else 0) - (Kit.width(Kit.ui(), f.a.name, 28, true) - 74 if f.a else 0.0), y - 26, wb + 86 + (150 if f.a else 0) + (Kit.width(Kit.ui(), f.a.name, 28, true) - 74 if f.a else 0.0), 52), Color(Kit.INK, .72 * a), 26)
 		Kit.text(c, Kit.ui(), Vector2(x - 10, y), tx, 28, Color(f.b.color().lightened(.3), a), 6, Color(Kit.INK, a), 1, true); c.draw_texture_rect(Portraits.tex[f.b.chr], Rect2(x - wb - 66, y - 28, 54, 54), false, Color(1, 1, 1, a))
 		if f.a: var q := x - wb - 88; c.draw_colored_polygon(PackedVector2Array([Vector2(q + 14, y), Vector2(q - 8, y - 11), Vector2(q - 8, y + 11)]), Color(Kit.RED, a)); Kit.text(c, Kit.ui(), Vector2(q - 18, y), f.a.name, 28, Color(f.a.color().lightened(.3), a), 6, Color(Kit.INK, a), 1, true)
 		y += 60
 func _tags() -> void:
-	var cam: Camera3D = m.camr; var L: Array = []; var n: int = m.fighters.size(); var fs := 27 if n <= 4 else 23
+	var cam: Camera3D = m.camr; var L: Array = []; var n: int = m.fighters.size(); var fs := (27 if n <= 4 else 23) + (6 if Pads.tactil else 0); var bo := Kit.orilla
 	for f in m.fighters:
 		if not f.alive or f.b.is_empty(): continue
 		var wp: Vector3 = f.b.head.get_global_transform_interpolated().origin + Vector3(0, .62 if f.pd.chr != "mago" else .92, 0); if f.carried_by: wp.y += .15
 		if f.dangle: wp = f.pos() - Vector3(0, .85, 0)   # el dulce tapa la cabeza: el nombre va abajo
 		if cam.is_position_behind(wp): continue
-		var p := cam.unproject_position(wp); var q := Vector2(clampf(p.x, 80, 1840), clampf(p.y, 60, 950)); L.append({"f": f, "p": q, "w": Kit.width(Kit.big(), f.pd.name, fs, true) + 12, "off": p.distance_to(q) > 60, "raw": p})
-	for g in m.ghosts: if is_instance_valid(g): var gp: Vector3 = g.global_position + Vector3(0, .6, 0); if not cam.is_position_behind(gp): Kit.text(c, Kit.big(), cam.unproject_position(gp), g.pd.name, 17, Color(g.pd.color().lightened(.4), .8), 6, Color(Kit.INK, .7), 0, true)
+		var p := Kit.en(cam, wp); var q := Vector2(clampf(p.x, 80 - bo, 1840 + bo), clampf(p.y, 60, 950)); L.append({"f": f, "p": q, "w": Kit.width(Kit.big(), f.pd.name, fs, true) + 12, "off": p.distance_to(q) > 60, "raw": p})
+	for g in m.ghosts: if is_instance_valid(g): var gp: Vector3 = g.global_position + Vector3(0, .6, 0); if not cam.is_position_behind(gp): Kit.text(c, Kit.big(), Kit.en(cam, gp), g.pd.name, 17, Color(g.pd.color().lightened(.4), .8), 6, Color(Kit.INK, .7), 0, true)
 	L.sort_custom(func(a, b): return a.p.y > b.p.y)
 	for i in L.size():   # que no se pisen los nombres
 		for k in i: if absf(L[i].p.x - L[k].p.x) < (L[i].w + L[k].w) * .5 and absf(L[i].p.y - L[k].p.y) < fs * 1.25: L[i].p.y = L[k].p.y - fs * 1.25
@@ -123,7 +136,7 @@ func _combo(f, p: Vector2) -> void:
 		return
 	var ws := []; var w := 26.0
 	for a in f.combo: var g := maxf(56.0, Kit.glyph_w(21, f.pd.dev, a) + 14); ws.append(g); w += g
-	var y := p.y - 66.0 if p.y > 190.0 else p.y + 76.0; var x := clampf(p.x, w * .5 + 12, 1908 - w * .5) + (sin(t * 70.0) * 9.0 if f.combo_bad > 0.0 else 0.0); var r := Rect2(x - w * .5, y - 34, w, 68)
+	var y := p.y - 66.0 if p.y > 190.0 else p.y + 76.0; var x := clampf(p.x, w * .5 + 12 - Kit.orilla, 1908 + Kit.orilla - w * .5) + (sin(t * 70.0) * 9.0 if f.combo_bad > 0.0 else 0.0); var r := Rect2(x - w * .5, y - 34, w, 68)
 	Kit.rrect(c, r, Kit.CREAM if f.combo_bad <= 0.0 else Kit.RED, 24, 5, Kit.INK, 5); Kit.text(c, Kit.big(), Vector2(x, y - 58 if p.y > 190.0 else y + 58), "¡DESPIERTA!" if f.ko else "¡SUÉLTATE!", 27, Kit.YEL, 11)
 	var qx := x - w * .5 + 13
 	for i in n:

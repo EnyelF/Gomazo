@@ -1,12 +1,15 @@
 extends Node
 ## Entrada para hasta 8 jugadores: controles (Xbox, PlayStation, genéricos USB/Bluetooth) y 2 personas en el teclado.
 ## Cada dispositivo se identifica con un número: 0..15 = control, -1 = teclado izquierdo, -2 = teclado derecho,
-## 200 en adelante = control de alguien que juega desde otra PC.
+## -3 = los dedos en una pantalla táctil, 200 en adelante = control de alguien que juega desde otra pantalla.
 
 signal action(dev: int, act: String)      # pulsación nueva (incluye left/right/up/down con repetición)
 signal raw(dev: int, ev: InputEvent)      # evento crudo, para el asistente de configuración
 signal pads_changed()
 signal pulso(dev: int, act: String)       # pulsación nueva, sin las repeticiones: es lo que viaja a la sala
+
+const DEDO := -3
+var tactil := false       # hay pantalla táctil: se dibujan los controles y los menús se tocan
 
 const ACTS := ["jump", "punch", "head", "grab", "drop", "start", "select"]
 const ACT_NAMES := {"jump": "SALTAR", "punch": "GOLPEAR / USAR ARMA", "head": "CABEZAZO / PATADA", "grab": "AGARRAR", "drop": "SOLTAR ARMA", "start": "PAUSA"}
@@ -37,7 +40,8 @@ var _rep := {}           # dev -> [acción, tiempo]
 var muted := {}          # dispositivos cuyo mapa se está configurando
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS; process_physics_priority = -100
+	process_mode = Node.PROCESS_MODE_ALWAYS; process_physics_priority = -100; tactil = OS.has_feature("mobile") and DisplayServer.is_touchscreen_available() or OS.has_environment("GOMAZO_TACTIL")
+	if tactil: last = DEDO
 	Input.joy_connection_changed.connect(func(d, on):
 		if not on: reset(d); ctrl.erase(d)
 		pads_changed.emit())
@@ -64,8 +68,9 @@ func map_of(dev: int) -> Dictionary: return far[dev].map if far.has(dev) and not
 ## Un control sin mapa conocido puede tener los botones cruzados: conviene configurarlo.
 func needs_setup(dev: int) -> bool: return dev >= 0 and dev < LEJOS and not custom.has(guid(dev)) and not Input.is_joy_known(dev)
 
-## "xbox", "ps", "gen" o "key": define qué dibujo de botón se muestra.
+## "xbox", "ps", "gen", "key" o "touch": define qué dibujo de botón se muestra.
 func kind(dev: int) -> String:
+	if dev == DEDO: return "touch"
 	if dev < 0: return "key"
 	if dev >= LEJOS: return far[dev].kind if far.has(dev) else "xbox"
 	if dev >= 100: return ["xbox", "ps"][dev - 100]      # muestra para la pantalla de ayuda
@@ -137,6 +142,15 @@ func _process(dt: float) -> void:
 		_rep[d][1] -= rdt
 		if _rep[d][1] <= 0.0: _rep[d][1] = 0.11; action.emit(d, _rep[d][0])
 
+## Lo que hacen los dedos: hacia dónde va la palanca y qué botones están apretados.
+func dedo(mv: Vector2, on: Dictionary) -> void:
+	var g: Dictionary = _dig.get(DEDO, {}); var v := mv if mv.length() > .16 else Vector2.ZERO
+	for q in [["left", -v.x], ["right", v.x], ["up", -v.y], ["down", v.y]]: _put(DEDO, q[0], q[1] > (.4 if g.get(q[0], false) else .55))
+	for a in ACTS: _put(DEDO, a, on.get(a, false))
+	get_ctrl(DEDO).move = v.normalized() * clampf((v.length() - .16) / .66, .25, 1.0) if v != Vector2.ZERO else v
+## Un toque corto, como apretar y soltar un botón.
+func toque(dev: int, a: String) -> void: _put(dev, a, false); _put(dev, a, true); _put(dev, a, false)
+
 ## Control a distancia: qué está apretado y cuántas veces se apretó cada botón desde el último aviso.
 func remoto(dev: int, mv: Vector2, held: int, veces: Array) -> void:
 	for i in TODAS.size():
@@ -162,4 +176,5 @@ func flush() -> void:
 func rumble_all(weak: float, strong: float, t: float) -> void: for p in Game.players: if not p.bot: rumble(p.dev, weak, strong, t)
 func rumble(dev: int, weak: float, strong: float, t: float) -> void:
 	if dev >= LEJOS: Red.vibra(dev, weak, strong, t); return
+	if dev == DEDO and Game.opt.rumble: Input.vibrate_handheld(int(clampf(t, .02, .6) * 1000.0), clampf(maxf(weak, strong), .1, 1.0))
 	if dev >= 0 and Game.opt.rumble: Input.start_joy_vibration(dev, weak, strong, t)

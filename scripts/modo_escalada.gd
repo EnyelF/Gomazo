@@ -131,6 +131,6 @@ func focus() -> Array: return [node.position + Vector3(0, -.6, 0)]
 func draw_hud(h) -> void:
 	if who == null or not is_instance_valid(who): return
 	var cam: Camera3D = m.camr; var wp := node.get_global_transform_interpolated().origin + Vector3(0, 1.05, 0); if cam.is_position_behind(wp): return
-	var p := cam.unproject_position(wp); p = Vector2(clampf(p.x, 90, 1830), clampf(p.y, 90, 900)); var k := clampf(who.pd.kth / GOAL, 0, 1); var left := ceili(maxf(0.0, GOAL - who.pd.kth)); var R := 40.0
+	var p := Kit.en(cam, wp); p = Vector2(clampf(p.x, 90, 1830), clampf(p.y, 90, 900)); var k := clampf(who.pd.kth / GOAL, 0, 1); var left := ceili(maxf(0.0, GOAL - who.pd.kth)); var R := 40.0
 	h.c.draw_circle(p, R + 7, Kit.INK); h.c.draw_circle(p, R, Kit.CREAM); h.c.draw_arc(p, R - 5, -PI / 2, -PI / 2 + TAU * k, 40, who.pd.color() if mood != "doble" else Kit.YEL, 11, true); Kit.text(h.c, Kit.big(), p, str(left), 34, Kit.RED if left <= 3 else Kit.INK)
 	if mood == "manteca": var y := p.y - 78.0; Kit.text(h.c, Kit.big(), Vector2(p.x, y), "¡APORREA!", 28, Kit.YEL, 10); if not who.pd.bot and Pads.mine(who.pd.dev): Kit.glyph(h.c, Vector2(p.x, y - 44 - absf(sin(h.t * 16)) * 9), 22, who.pd.dev, "jump")

@@ -15,10 +15,15 @@ func _init() -> void:
 			"axis": var e := InputEventJoypadMotion.new(); e.device = int(p[1]); e.axis = int(p[2]); e.axis_value = float(p[3]); Input.parse_input_event(e); await wait(.06)
 			"key": await key(OS.find_keycode_from_string(p[1]))
 			"mouse": await mouse(float(p[1]), float(p[2]))
+			"toca": await dedo(9, float(p[1]), float(p[2]), true); await wait(.05); await dedo(9, float(p[1]), float(p[2]), false); await wait(.05)   # x y en 1920 x 1080
+			"apoya": await dedo(int(p[1]), float(p[2]), float(p[3]), true)
+			"desliza": var ds := InputEventScreenDrag.new(); ds.index = int(p[1]); ds.position = _px(float(p[2]), float(p[3])); Input.parse_input_event(ds); await wait(.03)
+			"levanta": await dedo(int(p[1]), 0, 0, false)
 			"type": await typ(int(p[1]), p[2])
 			"cfg": G.cfg[p[1]] = str_to_var(p[2])
 			"forced": main.match_.forced = p[1]
 			"print": print(p[1], " → ", main.cur, " busy=", main.busy, " roster=", main.roster.map(func(q): return "%s/%s/%s/t%d%s" % [q.name, q.chr, q.dev, q.team, "/bot" if q.bot else ""]))
+			"gd": var gs := GDScript.new(); gs.source_code = "extends RefCounted\nfunc f(main, G, m):\n\t" + step.strip_edges().substr(3); gs.reload(); await gs.new().f(main, G, main.match_)
 			"eval": var x := Expression.new(); x.parse(" ".join(p.slice(1)), ["main", "G"]); print(p.slice(1), " = ", x.execute([main, G], self))
 	quit()
 func wait(s: float) -> void:
@@ -27,6 +32,8 @@ func wait(s: float) -> void:
 func btn(d: int, b: int, n := 1) -> void:
 	for i in n:
 		for on in [true, false]: var e := InputEventJoypadButton.new(); e.device = d; e.button_index = b; e.pressed = on; Input.parse_input_event(e); await wait(.034)
+func _px(x: float, y: float) -> Vector2: return root.get_final_transform() * Vector2(x + maxf(0.0, (root.get_visible_rect().size.x - 1920.0) * .5), y)   # sirve con franjas a los lados o arriba
+func dedo(i: int, x: float, y: float, on: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = _px(x, y); e.pressed = on; Input.parse_input_event(e); await wait(.034)
 func mouse(x: float, y: float) -> void:
 	var k := Vector2(root.size) / Vector2(1920, 1080); var mm := InputEventMouseMotion.new(); mm.position = Vector2(x, y) * k; mm.global_position = mm.position; Input.parse_input_event(mm); await wait(.05)
 	for on in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = on; e.position = Vector2(x, y) * k; e.global_position = e.position; Input.parse_input_event(e); await wait(.034)

@@ -113,7 +113,7 @@ func _amistad() -> void:
 
 # ---------------------------------------------------------------- letreros
 func paint(c: Control) -> void:
-	var bar := 92.0 * Kit.ease_out(t * 2.0); c.draw_rect(Rect2(0, 0, 1920, bar), Kit.INK.darkened(.4)); c.draw_rect(Rect2(0, 1080 - bar, 1920, bar), Kit.INK.darkened(.4))
+	var bar := 92.0 * Kit.ease_out(t * 2.0); var bx := Kit.todo(); c.draw_rect(Rect2(bx.position.x, 0, bx.size.x, bar), Kit.INK.darkened(.4)); c.draw_rect(Rect2(bx.position.x, 1080 - bar, bx.size.x, bar), Kit.INK.darkened(.4))
 	if crack >= 0.0:
 		var o := Vector2(960, 520); var rs := RandomNumberGenerator.new(); rs.seed = 5
 		for i in 15:
@@ -122,13 +122,16 @@ func paint(c: Control) -> void:
 			c.draw_polyline(pts, Color(1, 1, 1, .75), 4.0, true)
 	if ph == "intro" or ph == "elige":
 		var q := Kit.back(t * 2.6); var s := int(150 * q * (1.0 + .04 * sin(t * 14))) + 1; Kit.text(c, Kit.big(), Vector2(960 + sin(t * 47) * 3, 172 + cos(t * 41) * 3), "¡REMÁTALO!", s, Kit.RED, 46, Kit.INK)
-		for e in [[wp, win], [lp, lose]]: var wpz: Vector3 = e[0].position + Vector3(0, 2.05, 0); var np: Vector2 = m.camr.unproject_position(wpz); Kit.text(c, Kit.big(), np, e[1].name, 30, e[1].color().lightened(.3), 13, Kit.INK, 0, true); if e[1] == lose: var tg := "VA SEGUNDO" if not last else "2.º PUESTO"; var tw := Kit.width(Kit.big(), tg, 22) + 44; Kit.rrect(c, Rect2(np.x - tw * .5, np.y - 60, tw, 38), Color("#c9d3e6"), 19, 4, Kit.INK, 3); Kit.text(c, Kit.big(), Vector2(np.x, np.y - 41), tg, 22, Kit.INK, 0, Kit.INK)
+		for e in [[wp, win], [lp, lose]]: var wpz: Vector3 = e[0].position + Vector3(0, 2.05, 0); var np: Vector2 = Kit.en(m.camr, wpz); Kit.text(c, Kit.big(), np, e[1].name, 30, e[1].color().lightened(.3), 13, Kit.INK, 0, true); if e[1] == lose: var tg := "VA SEGUNDO" if not last else "2.º PUESTO"; var tw := Kit.width(Kit.big(), tg, 22) + 44; Kit.rrect(c, Rect2(np.x - tw * .5, np.y - 60, tw, 38), Color("#c9d3e6"), 19, 4, Kit.INK, 3); Kit.text(c, Kit.big(), Vector2(np.x, np.y - 41), tg, 22, Kit.INK, 0, Kit.INK)
 	if ph == "elige" and not win.bot and Pads.mine(win.dev):
 		var k := Kit.ease_out(pt * 4.0); var w := 340.0; var x0 := 960.0 - w * 2.5 - 24
-		for i in 5: var r := Rect2(x0 + i * (w + 12), 860 + (1 - k) * 260, w, 96); Kit.rrect(c, r, Kit.CREAM, 24, 5, Kit.INK, 7); Kit.glyph(c, r.position + Vector2(52, 48), 31, win.dev, OPT[i][0]); Kit.text(c, Kit.big(), r.position + Vector2(104 if OPT[i][0] == "grab" else 94, 48), OPT[i][1], Kit.fit(Kit.big(), OPT[i][1], 31, w - (122 if OPT[i][0] == "grab" else 112)), Kit.RED, 0, Kit.INK, -1)
+		for i in 5:
+			var r := Rect2(x0 + i * (w + 12), 860 + (1 - k) * 260, w, 96); Kit.rrect(c, r, Kit.CREAM, 24, 5, Kit.INK, 7); Kit.glyph(c, r.position + Vector2(52, 48), 31, win.dev, OPT[i][0]); if win.dev == Pads.DEDO: Tactil.zona(r.grow(8), OPT[i][0])
+			Kit.text(c, Kit.big(), r.position + Vector2(104 if OPT[i][0] == "grab" else 94, 48), OPT[i][1], Kit.fit(Kit.big(), OPT[i][1], 31, w - (122 if OPT[i][0] == "grab" else 112)), Kit.RED, 0, Kit.INK, -1)
 		var u := clampf(1.0 - pt / WAIT, 0, 1); Kit.rrect(c, Rect2(560, 976, 800, 20), Kit.INK, 10); Kit.rrect(c, Rect2(563, 979, maxf(14, 794 * u), 14), Kit.YEL if u > .35 else Kit.RED, 7)
 	if labt >= 0.0:
 		var k2 := Kit.back(labt * 3.2); Kit.text(c, Kit.big(), Vector2(960, 215), lab, int(158 * k2) + 1, Kit.YEL if choice == 5 else Kit.RED, 50, Kit.INK)
 		if labt > .3: Kit.text(c, Kit.ui(), Vector2(960, 1034), sub, 46, Kit.CREAM, 0)
-	if flash > 0.0: c.draw_rect(Rect2(0, 0, 1920, 1080), Color(1, 1, 1, minf(1.0, flash) * .9))
-	if labt < 0.0: Kit.text(c, Kit.ui(), Vector2(1840, 1040), "Saltar: START / ESC", 26, Color(Kit.CREAM, .65), 0, Kit.INK, 1)
+	if flash > 0.0: c.draw_rect(Kit.todo(), Color(1, 1, 1, minf(1.0, flash) * .9))
+	if labt < 0.0 and Pads.tactil: Tactil.zona(Kit.pildora(c, Vector2(1790 + Kit.orilla * .7, 1030), 210, 62, "OMITIR", Color("#5a4a70"), 24).grow(16), "start")
+	elif labt < 0.0: Kit.text(c, Kit.ui(), Vector2(1840, 1040), "Saltar: START / ESC", 26, Color(Kit.CREAM, .65), 0, Kit.INK, 1)

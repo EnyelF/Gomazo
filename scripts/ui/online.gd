@@ -7,6 +7,7 @@ func opened() -> void:
 	if Red.anfitrion(): modo = "sala"
 	elif Red.estado == "fallo": modo = "codigo" if Red.codigo != "" else "menu"; tx = Red.codigo
 	if modo == "menu" and Red.error == "" : sel = 0
+func _exit_tree() -> void: Red.no_mirar()
 func _cambio() -> void: if Red.estado == "fallo" and modo == "sala": modo = "menu"
 func lista() -> Array:
 	match modo:
@@ -46,6 +47,7 @@ func click(i) -> void:
 		"borrar": tx = tx.left(-1)
 		"listo": _listo()
 		"cancelar": Red.salir(false)
+		_ when i is String and i.begins_with("cerca:"): modo = "codigo"; tx = i.substr(6); Red.error = ""; Red.entrar(tx)
 		"copiar_r": DisplayServer.clipboard_set(Codigo.bonito(Red.resp)); copiado = 2.0
 func _pegar() -> void: tx = Codigo.limpio(DisplayServer.clipboard_get()).left(12); press = 1.0
 func _fila(y: int) -> int: return KB[y].length() if y < 3 else 5
@@ -77,10 +79,13 @@ func _input(e: InputEvent) -> void:   # con teclado se escribe directo
 	if e.keycode in [KEY_ENTER, KEY_KP_ENTER] and tx.length() >= 10: _listo(); get_viewport().set_input_as_handled(); return
 	var ch := Codigo.limpio(String.chr(e.unicode)) if e.unicode > 32 else ""
 	if ch != "" and tx.length() < 12: tx += ch; press = 1.0; Pads.last = -9; snd("key"); get_viewport().set_input_as_handled()
-func step(dt: float) -> void: press = maxf(0, press - dt * 6); bad = maxf(0, bad - dt * 2.5); copiado -= dt
+func step(dt: float) -> void:
+	if modo == "menu": Red.mirar(dt)
+	else: Red.no_mirar()
+	press = maxf(0, press - dt * 6); bad = maxf(0, bad - dt * 2.5); copiado -= dt
 
 func paint() -> void:
-	Kit.stripes(self, size, Color("#a34a12"), Color("#b3551a"), t); title("JUGAR EN LÍNEA", "Cada uno en su casa y en su pantalla. Gratis: una de las PC hace de sala." if modo == "menu" else "")
+	Kit.stripes(self, size, Color("#a34a12"), Color("#b3551a"), t); title("JUGAR EN LÍNEA", "Cada uno en su casa y en su pantalla. Gratis: uno de ustedes hace de sala." if modo == "menu" else "")
 	match modo:
 		"menu": _menu()
 		"sala": _sala()
@@ -94,8 +99,15 @@ func _botones(x: float, y: float, w: float, h: float, gap: float) -> void:
 func _nota(p: Vector2, s: String, col := Kit.CREAM, sz := 28, w := 1500.0) -> int: return Instrucciones.para(self, Kit.ui(), p, s, sz, w, col, 0, 1.2, 8)
 func _menu() -> void:
 	_botones(960, 300, 860, 130, 180)
-	if Red.error != "": _nota(Vector2(960, 690), Red.error, Kit.YEL, 34)
-	var r := Rect2(310, 770, 1300, 210); Kit.rrect(self, r, Color(Kit.INK, .55), 26); _nota(Vector2(960, 812), "Quien crea la sala le pasa el código a sus amigos. Conviene que la cree quien tenga la mejor PC y la mejor conexión.", Kit.CREAM, 30, 1200)
+	if Red.error != "": _nota(Vector2(960, 240), Red.error, Kit.YEL, 32)
+	var l := Red.cercanas.keys(); l.sort(); var n := mini(3, l.size())
+	if n == 0: Kit.text(self, Kit.ui(), Vector2(960, 690), Idioma.t("Buscando salas en tu misma red") + ".".repeat(int(t * 2) % 4), 28, Color(Kit.CREAM, .6), 6)
+	else: Kit.text(self, Kit.big(), Vector2(960, 645), "SALAS EN TU MISMA RED", 26, Kit.YEL, 9)
+	for i in n:
+		var q: Array = Red.cercanas[l[i]]; var igual: bool = q[1] == Red.VER; var nm: String = (Idioma.t("SALA DE %s") % q[0]) if q[0] != "" else Codigo.bonito(l[i]); var b := Rect2(960 + (i - (n - 1) * .5) * 480.0 - 225, 670, 450, 80)
+		Kit.wrapper(self, b.grow(2.0 * sin(t * 5.0) if igual else 0.0), Kit.MINT.darkened(.12) if igual else Color("#7a6a85"), 12); Kit.text(self, Kit.big(), b.get_center(), nm if igual else "TIENE OTRA VERSIÓN", Kit.fit(Kit.big(), nm if igual else "TIENE OTRA VERSIÓN", 32, 370, igual), Kit.CREAM, 10, Kit.INK, 0, igual)
+		if igual: hot.append([b, "cerca:" + l[i]])
+	var r := Rect2(310, 770, 1300, 210); Kit.rrect(self, r, Color(Kit.INK, .55), 26); _nota(Vector2(960, 812), "Quien crea la sala le pasa el código a sus amigos. Conviene que la cree quien tenga la PC más potente y la mejor conexión.", Kit.CREAM, 30, 1200)
 	_nota(Vector2(960, 912), "El código lleva la dirección de internet de quien crea la sala: compártelo solo con amigos y no lo muestres en un directo.", Kit.YEL, 27, 1200)
 func _sala() -> void:
 	var r := Rect2(360, 178, 1200, 300); Kit.wrapper(self, r, Kit.CREAM, 16, false); Kit.text(self, Kit.big(), Vector2(960, 222), "CÓDIGO DE LA SALA", 32, Kit.RED)
@@ -109,7 +121,7 @@ func _sala() -> void:
 		else: e = ["Si a alguien no le funciona, usa AYUDAR A ALGUIEN A ENTRAR", Color("#7a4a10")]
 	Kit.text(self, Kit.ui(), Vector2(960, 436), e[0], Kit.fit(Kit.ui(), e[0], 30, 1120), e[1])
 	_botones(690, 530, 760, 92, 118)
-	var q := Rect2(1120, 524, 470, 462); Kit.rrect(self, q, Color(Kit.INK, .6), 26); Kit.text(self, Kit.big(), Vector2(q.get_center().x, 566), "EN LA SALA", 30, Kit.YEL, 8); var y := 626.0; Kit.text(self, Kit.ui(), Vector2(1150, y), "Esta PC (la sala)", 28, Kit.CREAM, 0, Kit.INK, -1); y += 48
+	var q := Rect2(1120, 524, 470, 462); Kit.rrect(self, q, Color(Kit.INK, .6), 26); Kit.text(self, Kit.big(), Vector2(q.get_center().x, 566), "EN LA SALA", 30, Kit.YEL, 8); var y := 626.0; Kit.text(self, Kit.ui(), Vector2(1150, y), "Tú (la sala)", 28, Kit.CREAM, 0, Kit.INK, -1); y += 48
 	for c in Red.clis:
 		if not c.ok: continue
 		Kit.text(self, Kit.ui(), Vector2(1150, y), Red._nombre(c), Kit.fit(Kit.ui(), Red._nombre(c), 28, 250, true), Kit.CREAM, 0, Kit.INK, -1, true)
@@ -126,11 +138,12 @@ func _teclado() -> void:
 	var y3 := 450.0 + 3 * (k + g); for x in 2: _tc(Rect2(x0 + x * (k + g), y3, k, k), KB[3][x], Vector2i(x, 3))
 	var ws := [250.0, 220.0, 300.0]; var xx := x0 + 2 * (k + g); for i in 3: _tc(Rect2(xx, y3, ws[i], k), ["BORRAR", "PEGAR", "LISTO"][i], Vector2i(2 + i, 3), i == 2); xx += ws[i] + g
 	var hd := Pads.last
-	if hd > -9: Kit.hints(self, Vector2(960, 892), hd, [["jump", "Tecla"], ["head", "Borrar"], ["drop", "Pegar"], ["start", "Listo"]], 21)
+	if hd == Pads.DEDO: pass
+	elif hd > -9: Kit.hints(self, Vector2(960, 892), hd, [["jump", "Tecla"], ["head", "Borrar"], ["drop", "Pegar"], ["start", "Listo"]], 21)
 	else: Kit.text(self, Kit.ui(), Vector2(960, 892), "Con el teclado se escribe directo. Ctrl + V pega el código.", 30, Kit.CREAM, 8)
 	if ayuda: _nota(Vector2(960, 950), "Si tu amigo no puede entrar, en su pantalla aparece un código para ti. Escríbelo aquí y deja la sala abierta.", Kit.CREAM, 28, 1400)
 func _tc(r: Rect2, s: String, id: Vector2i, ok := false) -> void:
-	var on := cx == id.x and cy == id.y; if on: r = r.grow(6 - press * 6)
+	var on := cx == id.x and cy == id.y and (Pads.last != Pads.DEDO or press > 0.0); if on: r = r.grow(6 - press * 6)
 	Kit.rrect(self, r, Kit.YEL if on else (Kit.MINT if ok else Color(Kit.CREAM, .93)), 16, 5 if on else 0, Kit.INK, 6); Kit.text(self, Kit.big(), r.get_center(), s, 46 if s.length() == 1 else 32, Kit.INK); hot.append([r, id])
 func _espera() -> void:
 	var r := Rect2(360, 240, 1200, 230); Kit.wrapper(self, r, Kit.CREAM, 16, false); var s: String = {"buscando": "BUSCANDO LA SALA", "entrando": "ENTRANDO", "dentro": "¡YA ESTÁS DENTRO!"}.get(Red.estado, ""); Kit.text(self, Kit.big(), Vector2(960, 320), Idioma.t(s) + (".".repeat(int(t * 3) % 4) if Red.estado != "dentro" else ""), 60, Kit.RED); Kit.text(self, Kit.big(), Vector2(960, 405), Codigo.bonito(Red.codigo), 44, Kit.INK, 0, Kit.INK, 0, true)
@@ -140,4 +153,5 @@ func _espera() -> void:
 			_nota(Vector2(960, 566), "El router de tu amigo no te deja pasar. Dile que elija AYUDAR A ALGUIEN A ENTRAR y escriba este código:", Kit.CREAM, 30, 1300); Kit.text(self, Kit.big(), Vector2(960, 700), Codigo.bonito(Red.resp), 84, Kit.YEL, 16, Kit.INK, 0, true)
 			_nota(Vector2(960, 862), "No cierres esta pantalla: vas a entrar solo.", Kit.CREAM, 28); var b := Rect2(795, 770, 330, 64); Kit.wrapper(self, b, Kit.PURP, 10); Kit.text(self, Kit.big(), b.get_center(), "¡COPIADO!" if copiado > 0.0 else "COPIAR", 26, Kit.CREAM, 8); hot.append([b, "copiar_r"])
 		else: _nota(Vector2(960, 600), "No hay respuesta. Revisen que la sala siga abierta y que el código sea el mismo. Si no funciona, prueben que la sala la cree la otra persona.", Kit.CREAM, 32, 1240)
-	Kit.hints(self, Vector2(960, 960), Pads.last if Pads.last > -9 else -1, [["head", "CANCELAR"]], 24)
+	if Pads.last != Pads.DEDO: Kit.hints(self, Vector2(960, 960), Pads.last if Pads.last > -9 else -1, [["head", "CANCELAR"]], 24); hot.append([Rect2(800, 930, 320, 60), "cancelar"])
+	else: hot.append([Kit.pildora(self, Vector2(960, 985), 340, 84, "CANCELAR", Kit.PINK.darkened(.2), 32), "cancelar"])

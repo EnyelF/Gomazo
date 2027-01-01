@@ -1,0 +1,37 @@
+# todo con los dedos en una pantalla de celular (21:9): portada, reglas, personaje, nombre, pelea. Usar con GOMAZO_TACTIL=1 RES=1600x720
+wait .6
+shot portada
+toca 330 452
+wait 1.6
+shot reglas
+toca 700 254
+wait .2
+toca 1000 187
+wait .2
+shot reglas2
+cfg mode "clasico"
+cfg bots 3
+cfg arena "volcan"
+toca 640 966
+wait 1.8
+shot personajes
+toca 260 350
+wait .6
+shot elegir
+toca 440 330
+wait .3
+toca 358 516
+wait .6
+shot nombre
+toca 210 400
+toca 380 400
+toca 380 540
+shot nombre2
+toca 1665 244
+wait .6
+print nombre
+shot listo
+toca 960 1028
+wait 3.0
+print pelea
+shot pelea

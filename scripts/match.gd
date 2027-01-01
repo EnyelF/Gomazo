@@ -44,6 +44,7 @@ const HILL_GOAL := 20.0
 const TIMED := ["colina", "corona", "escalada"]   # se ganan sumando segundos
 
 func _ready() -> void:
+	if not demo: add_to_group("partida")
 	party = not demo and Game.party(); mode = "clasico" if demo or party else Game.cfg.mode; Game.test_mode(self); camr = Camera3D.new(); camr.fov = 42; camr.far = 220; camr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(camr); camr.current = true
 	hud = load("res://scripts/ui/hud.gd").new(); hud.m = self; add_child(hud)
 	for p in Game.players: p.reset_stats()

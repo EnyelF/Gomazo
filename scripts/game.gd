@@ -70,7 +70,7 @@ class PlayerData:
 	func color() -> Color: return TEAMS[team].col if team >= 0 else CHARS[chr].col
 	func reset_stats() -> void: score = 0; kth = 0.0; sup = 0.0; tips = {}; stats = {"crits": 0, "supers": 0, "goals": 0, "dulce": 0.0, "sab": 0, "wake": 0, "catches": 0, "sweets": 0, "fin": 0, "hits": 0, "dmg": 0.0, "kos": 0, "kos_taken": 0, "outs": 0, "self_outs": 0, "throws": 0, "weapons": 0, "ghost": 0, "alive_t": 0.0}
 
-var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false, "lang": ""}   # lang: "" = el del sistema, "es" o "en"
+var opt := {"quality": 1, "music": 7, "sfx": 9, "fullscreen": true, "rumble": true, "shake": true, "more_pads": false, "lang": "", "botones": 1}   # lang: "" = el del sistema, "es" o "en"
 var cfg := {"mode": "fiesta", "mix": 0, "teams": 0, "rounds": 3, "arena": "azar", "weapons": 2, "bots": 0, "bot_level": 1, "friendly": false, "size": 0, "remate": 2, "sorpresa": 1}
 var names := {}              # último nombre usado por dispositivo
 var players: Array = []
@@ -85,7 +85,9 @@ func _enter_tree() -> void:
 	font_ui = load("res://fonts/ui.tres") if ResourceLoader.exists("res://fonts/ui.tres") else ThemeDB.fallback_font
 	load_cfg()
 
-func _ready() -> void: apply_video()
+func _ready() -> void:
+	if OS.has_feature("mobile"): Engine.max_fps = 60   # las pantallas de 120 gastan el doble de batería
+	apply_video(); get_window().size_changed.connect(_forma); _forma()
 
 ## Llama a cb(quien) dentro de t segundos de juego (respeta la pausa) solo si "quien" sigue existiendo.
 func later(t: float, who: Object, cb: Callable) -> void:
@@ -100,7 +102,9 @@ func fx_mul() -> float: return [0.5, 1.0, 1.4][opt.quality]
 
 func load_cfg() -> void:
 	var c := ConfigFile.new()
-	if c.load(SAVE) != OK: Idioma.usar(opt.lang); return
+	if c.load(SAVE) != OK:
+		if OS.has_feature("mobile"): cfg.bots = 3; opt.quality = 0   # en un celular lo normal es jugar solo
+		Idioma.usar(opt.lang); return
 	for k in opt: opt[k] = c.get_value("opt", k, "es" if k == "lang" else opt[k])   # quien ya jugaba sigue en español
 	Idioma.usar(opt.lang)
 	for k in cfg: cfg[k] = c.get_value("cfg", k, cfg[k])
@@ -122,6 +126,21 @@ func apply_video() -> void:
 	Pads.custom = get_meta("pads", {}) if has_meta("pads") else Pads.custom
 	if has_meta("pads"): remove_meta("pads")
 	var vp := get_viewport(); var q: int = opt.quality
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; vp.scaling_3d_scale = [0.7, 1.0, 1.0][q]
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; vp.scaling_3d_scale = [0.7, 1.0, 1.0][q] * [1.0, .82, .66, .52][alivio]
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 2, 3][q])
-	if not test and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not test and DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+## Pantallas más anchas que 16:9 (celulares, monitores ultra anchos): se ve más escenario a los lados. Más cuadradas: franjas arriba y abajo.
+func _forma() -> void:
+	var w := get_window(); if w.size.y > 0: w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP if w.size.x / float(w.size.y) < 1.77 else Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT
+## En celulares: si una pelea no llega a los cuadros que tiene que dar, se dibuja más liviana (primero menos puntos, después sin sombras).
+var alivio := 0; var _cuenta := 0.0; var _malos := 0; var _antes := 0.0; var _tope := false; const MAL := 46.0
+func _process(dt: float) -> void:
+	if not OS.has_feature("mobile") and not OS.has_environment("GOMAZO_ALIVIO") or alivio >= 3 or _tope: return
+	var m = get_tree().get_first_node_in_group("partida")
+	if m == null or m.state != "pelea" or get_tree().paused or get_viewport().disable_3d: _cuenta = 0.0; _malos = 0; return
+	_cuenta += dt / maxf(Engine.time_scale, .01); if _cuenta < 1.5: return
+	var fps := Engine.get_frames_per_second(); _cuenta = .5; _malos = _malos + 1 if fps < MAL else 0; if _malos < 3: return
+	_malos = 0
+	if alivio > 0 and fps < _antes * 1.07: alivio = 0; _tope = true   # aliviar no ayudó (ahorro de batería, pantalla a 30): mejor que se vea bien
+	else: alivio += 1; _antes = fps
+	apply_video(); get_tree().set_group("sol", "shadow_enabled", alivio < 2)

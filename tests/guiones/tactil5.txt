@@ -1,0 +1,16 @@
+# muchos jugadores, arma en la mano, equipos y sorpresas en pantalla táctil
+wait .4
+gd G.cfg.merge({"mode": "futbol", "arena": "azar", "bots": 7, "remate": 0, "rounds": 1, "sorpresa": 1, "teams": 2}, true); main.go("lobby")
+wait 1.5
+toca 260 350
+wait .2
+toca 358 516
+wait .2
+toca 1665 244
+wait .5
+shot equipos
+toca 960 1028
+wait 5
+gd m.fighters.filter(func(q): return q.pd.dev == -3)[0].take_weapon("sarten") if m.fighters[0].has_method("take_weapon") else null
+wait .3
+shot futbol

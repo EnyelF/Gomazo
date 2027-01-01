@@ -17,17 +17,19 @@ func step(dt: float) -> void:
 		hold[d] = hold.get(d, 0.0) + dt if Pads.any_pressed(d) else 0.0
 		if hold[d] > 2.0 and main.focus() == self: hold[d] = 0.0; main.wizard(d)
 func paint() -> void:
-	draw_rect(Rect2(0, 0, W, H), Color("#43207a")) if from_pause else Kit.stripes(self, size, Color("#43207a"), Color("#4c278a"), t)
+	draw_rect(Kit.todo(), Color("#43207a")) if from_pause else Kit.stripes(self, size, Color("#43207a"), Color("#4c278a"), t)
 	for i in 2: var r := Rect2(560 + i * 410, 40, 390, 88); Kit.wrapper(self, r, Kit.RED if page == i else Color("#2f1457"), 13); Kit.text(self, Kit.big(), r.get_center(), ["CONTROLES", "ARMAS"][i], 42 if page == i else 36, Kit.CREAM if page == i else Color(Kit.CREAM, .6), 12); hot.append([r, i])
 	if page == 0: _ctl()
 	else: _arm()
 func _ctl() -> void:
-	var cols := [["XBOX", 100, 620.0], ["PLAYSTATION", 101, 850.0], ["TECLADO 1", -1, 1100.0], ["TECLADO 2", -2, 1350.0]]; Kit.rrect(self, Rect2(60, 176, 1430, 640), Kit.INK, 26); for c in cols: Kit.text(self, Kit.big(), Vector2(c[2], 218), c[0], 25, Kit.YEL)
+	var cols := [["XBOX", 100, 620.0], ["PLAYSTATION", 101, 850.0], ["TECLADO 1", -1, 1100.0], ["TECLADO 2", -2, 1350.0]]
+	if Pads.tactil: cols = [["EN PANTALLA", -3, 700.0], ["XBOX", 100, 980.0], ["PLAYSTATION", 101, 1260.0]]
+	Kit.rrect(self, Rect2(60, 176, 1430, 640), Kit.INK, 26); for c in cols: Kit.text(self, Kit.big(), Vector2(c[2], 218), c[0], 25, Kit.YEL)
 	for i in ROWS.size():
 		var y := 290.0 + i * 76; if i % 2 == 0: Kit.rrect(self, Rect2(76, y - 36, 1398, 72), Color(1, 1, 1, .07), 16)
 		Kit.text(self, Kit.ui(), Vector2(104, y), ROWS[i][1], 34, Kit.CREAM, 0, Kit.INK, -1)
 		for c in cols:
-			if ROWS[i][0] == "mover": Kit.text(self, Kit.ui(), Vector2(c[2], y), {100: "Palanca / cruceta", 101: "Palanca / cruceta", -1: "W A S D", -2: "Flechas"}[c[1]], 28, Kit.CREAM)
+			if ROWS[i][0] == "mover": Kit.text(self, Kit.ui(), Vector2(c[2], y), {100: "Palanca / cruceta", 101: "Palanca / cruceta", -1: "W A S D", -2: "Flechas", -3: "Palanca"}[c[1]], 28, Kit.CREAM)
 			else: Kit.glyph(self, Vector2(c[2], y), 24, c[1], ROWS[i][0])
 	var tips := [["PATADA VOLADORA", "Salta y presiona GOLPEAR en el aire: si conecta, es golpe crítico."], ["SÚPER GOMAZO", "Cada golpe acertado llena la barra amarilla. Llena, tu próximo puño manda a volar."], ["AGARRAR", "Las cosas, de un toque. A un rival hay que sujetarlo un rato, o noquearlo antes. GOLPEAR lanza."], ["TREPAR", "Mantén AGARRAR y camina contra una pared. SALTAR toma impulso y CABEZAZO patea hacia abajo."], ["DESPERTAR", "Noqueado o cargado, completa los botones que salen sobre tu personaje."], ["ZAFAR", "Si te sujetan, te atan o te congelan, presiona SALTAR muy rápido."]]
 	for i in 6: var ty := 843.0 + i * 39; Kit.candy(self, Vector2(92, ty), 11, [Kit.RED, Kit.YEL, Kit.MINT, Kit.PINK, Kit.CREAM, Kit.SKY][i]); Kit.text(self, Kit.big(), Vector2(122, ty), tips[i][0], 24, [Kit.RED.lightened(.25), Kit.YEL, Kit.MINT, Kit.PINK, Kit.CREAM, Kit.SKY][i], 8, Kit.INK, -1); Kit.text(self, Kit.ui(), Vector2(492, ty), tips[i][1], 29, Kit.CREAM, 6, Kit.INK, -1)

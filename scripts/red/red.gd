@@ -2,7 +2,7 @@ extends Node
 ## Salas online. La PC que crea la sala juega la partida de verdad; las demás mandan sus botones y reciben lo que pasa.
 ## No hay servidores propios: el código de sala lleva la dirección de quien la creó.
 signal cambio()
-const VER := 1               # se cambia cuando dos versiones del juego ya no se entienden
+const VER := 2               # se cambia cuando dos versiones del juego ya no se entienden
 const PUERTA_CASA := 24800   # para encontrarse dentro de la misma red
 const STUN := [["stun.l.google.com", 19302], ["stun.cloudflare.com", 3478]]   # solo contestan "te veo en esta dirección"
 const LENTO := 150; const MUY_LENTO := 250   # ms desde los que se avisa
@@ -16,6 +16,8 @@ var rol := NADA; var estado := ""; var error := ""; var codigo := ""; var dados:
 var puerta := 0; var llave := 0; var ip_casa := ""; var ip_fuera := ""; var puerta_fuera := 0; var abierta := false; var simetrica := false
 var clis: Array[Cli] = []; var idos := {}; var espejo: Espejo; var cola: Array = []; var cur_e := ""; var lob_e = null; var pulso_en := 0; var pausa_e := false
 var udp: PacketPeerUDP; var casa: PacketPeerUDP; var t := 0.0; var fase_t := 0.0; var stun_ip := {}; var stun_r := []; var stun_en := 0.0; var viva_en := 0.0; var upnp_h: Thread; var upnp_o: UPNP; var perfora := []; var upnp_r = null
+var mando := false           # el celular hace solo de control: la partida se mira en la otra pantalla
+var radar: PacketPeerUDP; var radar_t := 0.0; var cercanas := {}   # salas abiertas en la misma red: código -> [nombre, versión, hora]
 var avisos: Array = []       # [texto, segundos que le quedan]
 var prueba := {}             # solo para las pruebas: {"ip", "stun", "casa", "upnp"}
 # --- invitado
@@ -42,10 +44,10 @@ func _est(e: String, err := "") -> void: estado = e; error = err; fase_t = 0.0; 
 
 # ================================================================ abrir y cerrar
 func crear() -> void:
-	salir(false); rol = ANFITRION; llave = randi() % 128; codigo = ""; abierta = false; simetrica = false; ip_fuera = ""; puerta_fuera = 0; ip_casa = _mi_ip(); clis.clear(); idos.clear(); cur_e = ""; lob_e = null; cola.clear(); dados.clear()
+	salir(false); no_mirar(); rol = ANFITRION; llave = randi() % 128; codigo = ""; abierta = false; simetrica = false; ip_fuera = ""; puerta_fuera = 0; ip_casa = _mi_ip(); clis.clear(); idos.clear(); cur_e = ""; lob_e = null; cola.clear(); dados.clear()
 	udp = PacketPeerUDP.new(); puerta = 0
 	for i in 16: if udp.bind(Codigo.PUERTA + i) == OK: puerta = Codigo.PUERTA + i; break
-	if puerta == 0: _est("fallo", "No se pudo abrir la sala en esta PC"); rol = NADA; return
+	if puerta == 0: _est("fallo", "No se pudo abrir la sala"); rol = NADA; return
 	_stun_ya(); casa = PacketPeerUDP.new(); casa.set_broadcast_enabled(true); casa.bind(PUERTA_CASA)
 	if prueba.get("upnp", true): upnp_r = null; upnp_h = Thread.new(); upnp_h.start(_upnp.bind(puerta))
 	else: upnp_r = {}
@@ -62,7 +64,7 @@ func _mi_ip() -> String:
 func _abrir() -> bool:
 	if udp: udp.close(); udp = null
 	enet = ENetConnection.new()
-	if enet.create_host_bound("*", puerta, 12, 3) != OK: _est("fallo", "No se pudo abrir la sala en esta PC"); return false
+	if enet.create_host_bound("*", puerta, 12, 3) != OK: _est("fallo", "No se pudo abrir la sala"); return false
 	enet.compress(ENetConnection.COMPRESS_RANGE_CODER); return true
 func _codigo() -> void:
 	var ip := ip_fuera; var p := puerta_fuera
@@ -180,7 +182,28 @@ func _anf(dt: float) -> void:
 ## Alguien de la misma casa pregunta a los gritos quién tiene la sala: se le contesta directo.
 func _casa() -> void:
 	while casa and casa.get_available_packet_count() > 0:
-		var q := casa.get_packet().get_string_from_ascii(); if q.begins_with("GOMAZO? ") and q.substr(8) in dados: casa.set_dest_address(casa.get_packet_ip(), casa.get_packet_port()); casa.put_packet(("GOMAZO! %s %d" % [q.substr(8), puerta]).to_ascii_buffer())
+		var q := casa.get_packet().get_string_from_ascii(); if q == "GOMAZO?" and codigo != "": casa.set_dest_address(casa.get_packet_ip(), casa.get_packet_port()); casa.put_packet(("GOMAZO+ %d %s %s" % [VER, codigo, _mi_nombre().uri_encode()]).to_ascii_buffer())
+		if q.begins_with("GOMAZO? ") and q.substr(8) in dados: casa.set_dest_address(casa.get_packet_ip(), casa.get_packet_port()); casa.put_packet(("GOMAZO! %s %d" % [q.substr(8), puerta]).to_ascii_buffer())
+## Le habla a toda la red de la casa. Algunos aparatos ignoran la dirección general, así que también va a la de cada red.
+func _gritar(u: PacketPeerUDP, s: String) -> void:
+	var a := [prueba.get("difusion", "255.255.255.255")]
+	if not prueba.has("difusion"): for ip in IP.get_local_addresses(): if Codigo.ip_n(ip) > 0 and Codigo.privada(ip) and not ip.begins_with("127."): a.append(ip.get_slice(".", 0) + "." + ip.get_slice(".", 1) + "." + ip.get_slice(".", 2) + ".255")
+	for d in a: u.set_dest_address(d, PUERTA_CASA); u.put_packet(s.to_ascii_buffer())
+## Con qué nombre ven la sala los que están en la misma casa.
+func _mi_nombre() -> String:
+	if main: for p in main.roster: if not p.bot and Pads.mine(p.dev): return p.name
+	for d in [Pads.last, -1, Pads.DEDO]: var n: String = Game.names.get("kb%d" % d, ""); if n != "": return n
+	return ""
+## Busca salas en la misma red mientras se está en el menú.
+func mirar(dt: float) -> void:
+	if rol != NADA: no_mirar(); return
+	if radar == null: radar = PacketPeerUDP.new(); radar.set_broadcast_enabled(true); radar.bind(0); radar_t = 0.0; cercanas.clear()
+	radar_t -= dt; if radar_t <= 0.0: radar_t = 1.0; _gritar(radar, "GOMAZO?")
+	while radar.get_available_packet_count() > 0:
+		var q := radar.get_packet().get_string_from_ascii().left(200).split(" "); if q.size() < 3 or q[0] != "GOMAZO+" or Codigo.leer(q[2]).is_empty(): continue
+		if cercanas.size() < 6 or cercanas.has(q[2]): cercanas[q[2]] = [Codigo_nick(q[3].uri_decode()) if q.size() > 3 else "", int(q[1]), ms()]
+	for k in cercanas.keys(): if ms() - cercanas[k][2] > 4000: cercanas.erase(k)
+func no_mirar() -> void: if radar: radar.close(); radar = null; cercanas.clear()
 ## Ayuda para routers cerrados: se toca la puerta del invitado desde acá para que el router lo deje pasar.
 func ayudar(cod: String) -> bool:
 	var d := Codigo.leer(cod); if d.is_empty() or enet == null: return false
@@ -231,9 +254,10 @@ func _pide(c: Cli, q: Array) -> void:
 			if not c.ok or q.size() < 3 or not q[1] is int or q[1] < 0 or q[1] > 7 or not q[2] is Dictionary: return
 			var o: Dictionary = q[2]; var mp := {}; var pm = o.get("map", {})
 			if pm is Dictionary: for a in pm: if a is String and a in Pads.ACTS and pm[a] is Array and pm[a].size() == 2 and pm[a][0] in ["b", "a"] and pm[a][1] is int: mp[a] = [pm[a]]
-			var dev: int = 200 + c.n * 8 + q[1]; Pads.far[dev] = {"kind": o.kind if o.get("kind") in ["xbox", "ps", "gen", "key"] else "xbox", "kb": o.kb if o.get("kb") in [-1, -2] else dev, "map": mp, "nick": Codigo_nick(str(o.get("nick", "")))}
+			var dev: int = 200 + c.n * 8 + q[1]; Pads.far[dev] = {"kind": o.kind if o.get("kind") in ["xbox", "ps", "gen", "key", "touch"] else "xbox", "kb": o.kb if o.get("kb") in [-1, -2] else dev, "map": mp, "nick": Codigo_nick(str(o.get("nick", "")))}
 			c.cnt[q[1]] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; if main: main.volvio(dev)
 			ev(["lejos", dev, Pads.far[dev]])
+		"letra": if c.ok and q.size() > 2 and q[1] is int and q[2] is String and q[2].length() == 1 and main and main.cur == "lobby" and main.screen and main.screen.has_method("letra"): main.screen.letra(200 + c.n * 8 + clampi(q[1], 0, 7), q[2])
 		"chau": c.peer.peer_disconnect_later(9)
 static func Codigo_nick(s: String) -> String:   # solo letras que el juego sabe dibujar
 	var o := ""
@@ -313,7 +337,7 @@ func _cuadro(m: MatchScene, mov: Array, now: int) -> void:
 # ================================================================ el invitado
 func entrar(cod: String) -> bool:
 	var d := Codigo.leer(cod); if d.is_empty(): error = "Ese código no es válido: revísalo letra por letra"; cambio.emit(); return false
-	salir(false); rol = INVITADO; cfg0 = Game.cfg; Game.cfg = Game.cfg.duplicate(); destino = d; llave = d.llave; codigo = Codigo.limpio(cod); intentos = 0; resp = ""; _buscar(); return true
+	salir(false); no_mirar(); mando = false; rol = INVITADO; cfg0 = Game.cfg; Game.cfg = Game.cfg.duplicate(); destino = d; llave = d.llave; codigo = Codigo.limpio(cod); intentos = 0; resp = ""; _buscar(); return true
 func _buscar() -> void:
 	udp = PacketPeerUDP.new(); puerta = 0
 	for i in 30: var p := 26000 + randi() % 20000; if udp.bind(p) == OK: puerta = p; break
@@ -334,7 +358,7 @@ func _corte(dato: int) -> void:
 		var tx: String = {1: "Tienen versiones distintas del juego: descarguen la misma", 2: "Ese código ya no sirve: pide uno nuevo", 3: "La sala está llena"}.get(dato, "Se cerró la sala"); salir(main != null and main.cur != "online"); _est("fallo", tx); aviso(tx, 6.0)
 func _inv(dt: float) -> void:
 	if estado == "buscando":
-		_stun_paso(dt); if int(fase_t * 6.0) != int((fase_t - dt) * 6.0): casa.set_dest_address(prueba.get("difusion", "255.255.255.255"), PUERTA_CASA); if prueba.get("en_casa", true): casa.put_packet(("GOMAZO? %s" % codigo).to_ascii_buffer())
+		_stun_paso(dt); if int(fase_t * 6.0) != int((fase_t - dt) * 6.0): if prueba.get("en_casa", true): _gritar(casa, "GOMAZO? %s" % codigo)
 		var cerca := false
 		while casa.get_available_packet_count() > 0:
 			var q := casa.get_packet().get_string_from_ascii().split(" "); if q.size() == 3 and q[0] == "GOMAZO!" and q[1] == codigo: destino = {"ip": casa.get_packet_ip(), "puerta": int(q[2])}; cerca = true
@@ -418,7 +442,7 @@ func _orden(q: Array, tarde: float) -> void:
 ## Los números de control que son míos se ven como los míos.
 const DEL_JEFE := 448   # los controles de la PC de la sala, vistos desde otra
 func a_mio(d: int) -> int:
-	if d < 200 and d > -9: return DEL_JEFE + clampi(d + 2, 0, 31)
+	if d < 200 and d > -9: return DEL_JEFE + clampi(d + 3, 0, 31)
 	if d < 200 or d / 8 - 25 != yo: return d
 	for k in disp: if disp[k] == d % 8: return k
 	return d
@@ -440,7 +464,7 @@ func _dibuja() -> void: if main and main.match_ is MatchRed: main.match_.pintar(
 ## ¿Estos botones van a la otra PC, o los usa un menú de esta?
 func _pasa(dev: int, a: String) -> bool:
 	if estado != "dentro" or main == null or not main.over.is_empty() or a == "select": return false
-	if main.cur == "lobby": return main.screen != null and (a != "start" or dev >= 0) and (a != "head" or main.screen.slot_of(dev) != null)
+	if main.cur == "lobby": return main.screen != null and (a != "start" or dev >= 0 or dev == Pads.DEDO) and (a != "head" or main.screen.slot_of(dev) != null)
 	if main.cur == "match": return a != "start" or main.match_ is MatchRed and (main.match_.state in ["info", "arma"] or main.match_.stage != null)
 	return false
 func _pulso(dev: int, a: String) -> void:
@@ -452,6 +476,7 @@ func _pulso(dev: int, a: String) -> void:
 	if main.match_ is MatchRed: main.match_.anticipa(dev, a)
 	var i := Pads.TODAS.find(a); cnt[dev][i] = cnt[dev][i] + 1 & 255
 ## Un toque de botón que no salió de un botón (ESC en la sala de personajes vale como VOLVER).
+func letra(dev: int, ch: String) -> void: if disp.has(dev): _manda(jefe, 0, _emp(0, [["letra", disp[dev], ch]]), true)
 func toca(dev: int, a: String) -> void: if disp.has(dev): var i := Pads.TODAS.find(a); cnt[dev][i] = cnt[dev][i] + 1 & 255
 func _presenta(dev: int) -> void:
 	cnt[dev] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; var mp := {}; if dev >= 0 and Pads.custom.has(Pads.guid(dev)): var o: Dictionary = Pads.map_of(dev); for a in Pads.ACTS: if o.has(a): mp[a] = [o[a][0][0], int(o[a][0][1])]

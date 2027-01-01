@@ -36,7 +36,9 @@ func act(_d: int, a: String) -> void:
 func hover(i) -> void: if i is int and sel != i: sel = i
 func click(i) -> void:
 	if i is String: act(0, i); return
-	sel = i; act(0, "jump")
+	sel = i
+	if i < rows.size(): _ch(-1 if toco.x > 560 and toco.x < 880 else 1)   # la flecha de la izquierda va para atrás
+	else: act(0, "jump")
 func _ch(d: int) -> void:
 	if sel >= rows.size(): return
 	var r = rw(sel); if locked(r[0]) != "": snd("ui_back"); return
@@ -58,7 +60,7 @@ func paint() -> void:
 	if not Game.sport(): _para(Vector2(1540, 572), "Uno distinto en cada ronda" if Game.party() else "Un escenario distinto en cada ronda" if id == "azar" else Arena.tip_of(id), 26, 460)
 	draw_line(Vector2(1320, 634), Vector2(1760, 634), Color(Kit.INK, .3), 4)
 	var k: String = rw(sel)[0] if sel < rows.size() else "mode"; var tip: String = TIPS.get(k, ""); Kit.text(self, Kit.big(), Vector2(1540, 672), mo.name if tip == "" else rw(sel)[1], Kit.fit(Kit.big(), mo.name if tip == "" else rw(sel)[1], 28, 460), Kit.RED); _para(Vector2(1540, 716), tip if tip != "" else mo.tip, 27, 460)
-	Kit.text(self, Kit.ui(), Vector2(1540, 966), "Cambiar: izquierda / derecha", 28, Kit.CREAM, 6)
+	Kit.text(self, Kit.ui(), Vector2(1540, 966), "Toca una flecha para cambiar" if Pads.tactil else "Cambiar: izquierda / derecha", 28, Kit.CREAM, 6)
 func _para(p: Vector2, tx: String, s: int, w: float) -> void:
 	var ln := ""; var y := p.y
 	for wd in Idioma.t(tx).split(" "):
